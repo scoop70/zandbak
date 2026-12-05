@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spanje Kerst 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, helder reisoverzicht voor twee reizigers
+   IDEA: een reiskaart zoals op de achterkant van een reisgids, met kerstverlichting-accent
+   PICTURE: eigen SVG-kaart van ZO-Spanje met de drie verblijven en de autoritten
+   COLOUR and TYPE: zee-blauw, zandkleurig land, kerstrood accent; Fraunces + Work Sans
+   LAYOUT: titel, grote kaart, daaronder een dagschema met hangende datums */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#14181d);--ink:light-dark(#1d2226,#eef0f2);--mute:light-dark(#5d656c,#a4adb5);--sea:light-dark(#bcd9ea,#17324a);--land:light-dark(#f1e3c4,#3a3428);--edge:light-dark(#d8c49a,#5a4f3b);--red:#d7263d;--card:light-dark(#fff,#1d2329);--line:light-dark(#e6dfd0,#2c333a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,52px)}
+.sub{color:var(--mute);margin:4px 0 0}
+.who{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.map svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Spanje Kerst 2026</h1>
+      <p class="sub">Ma 21 – do 31 december · Murcia, Los Alcázares en Elche · 10 nachten</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="map"><svg id="map" viewBox="0 0 985 850" role="img" aria-label="Kaart van Zuidoost-Spanje met verblijven en routes"></svg></div>
+      <div class="legend" id="legend"></div>
+      <p class="note">Kustlijn vereenvoudigd en hotellocaties bij benadering; afstanden en rijtijden zijn schattingen via de hoofdwegen (A-7, AP-7, RM-19).</p>
+    </div>
+<style>
+.days{display:flex;flex-direction:column;gap:14px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.day:hover,.day.on{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
+.day:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dh h2{font-size:20px}
+.dh span{font-size:13px;color:var(--mute);white-space:nowrap}
+.ev{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:2px 10px;margin-top:10px;font-size:15px}
+.ev b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev small{display:block;color:var(--mute);font-size:13px}
+.warn{margin-top:10px;font-size:14px;background:color-mix(in srgb,var(--red) 12%,transparent);border-left:3px solid var(--red);padding:8px 10px;border-radius:6px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tot b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;white-space:nowrap}
+.tot span{font-size:13px;color:var(--mute)}
+</style>
+    <div>
+      <div class="days" id="days"></div>
+      <div class="tot" id="tot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const K=1000,LON0=-1.40,LAT1=38.40,C=Math.cos(38*Math.PI/180);
+const P=([lon,lat])=>[((lon-LON0)*C*K).toFixed(1),((LAT1-lat)*K).toFixed(1)];
+const path=a=>a.map((p,i)=>(i?'L':'M')+P(p).join(',')).join('')+'';
+
+const coast=[[-0.39,38.40],[-0.40,38.38],[-0.41,38.355],[-0.44,38.345],[-0.48,38.338],[-0.50,38.32],[-0.52,38.29],[-0.53,38.26],[-0.51,38.215],[-0.555,38.19],[-0.60,38.16],[-0.63,38.12],[-0.655,38.08],[-0.67,38.03],[-0.69,37.975],[-0.71,37.93],[-0.725,37.90],[-0.76,37.86],[-0.785,37.83],[-0.77,37.81],[-0.755,37.78],[-0.74,37.73],[-0.72,37.68],[-0.69,37.635],[-0.72,37.615],[-0.76,37.60],[-0.80,37.585],[-0.86,37.58],[-0.93,37.575],[-0.98,37.585],[-1.03,37.565],[-1.10,37.55],[-1.40,37.55],[-1.40,38.40]];
+const marMenor=[[-0.78,37.825],[-0.79,37.80],[-0.82,37.77],[-0.85,37.745],[-0.845,37.71],[-0.83,37.68],[-0.80,37.655],[-0.76,37.65],[-0.735,37.665],[-0.745,37.71],[-0.755,37.75],[-0.765,37.79],[-0.775,37.815]];
+const towns=[["Alicante",-0.481,38.345,-8,-14,"end"],["Elx / Elche",-0.698,38.267,0,0,""],["Murcia",-1.130,37.984,0,0,""],["Cartagena",-0.986,37.605,0,-16,"middle"],["Torrevieja",-0.682,37.978,12,6,"start"],["Orihuela",-0.944,38.085,-10,6,"end"],["Mar Menor",-0.792,37.69,0,0,"lbl"]];
+
+const ALC=[-0.558,38.282];
+const stays=[
+ {n:1,name:"Hotel RH Murcia Centro",place:"Murcia",at:[-1.1335,37.9855],dx:0,dy:42,anchor:"middle"},
+ {n:2,name:"Villa Casalca",place:"Los Alcázares",at:[-0.858,37.742],dx:-16,dy:6,anchor:"end"},
+ {n:3,name:"Hotel Huerto del Cura",place:"Elx / Elche",at:[-0.6906,38.2654],dx:-10,dy:-22,anchor:"end"}];
+const legs=[
+ {id:0,col:"#d7263d",label:"21 dec · ALC → Murcia",km:80,min:55,pts:[ALC,[-0.62,38.255],[-0.70,38.24],[-0.81,38.245],[-0.90,38.17],[-0.944,38.10],[-1.02,38.04],[-1.1335,37.9855]]},
+ {id:1,col:"#e3a21a",label:"24 dec · Murcia → Los Alcázares",km:50,min:40,pts:[[-1.1335,37.9855],[-1.08,37.93],[-1.02,37.88],[-0.95,37.82],[-0.90,37.78],[-0.858,37.742]]},
+ {id:2,col:"#2a8a66",label:"30 dec · Los Alcázares → Elche",km:85,min:60,pts:[[-0.858,37.742],[-0.86,37.80],[-0.83,37.86],[-0.79,37.93],[-0.75,38.00],[-0.72,38.10],[-0.70,38.20],[-0.6906,38.2654]]},
+ {id:3,col:"#7b55c2",label:"31 dec · Elche → ALC",km:12,min:15,pts:[[-0.6906,38.2654],[-0.63,38.275],ALC]}];
+
+const svg=document.getElementById('map');
+const [ax,ay]=P(ALC);
+let h=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".35"/></filter></defs>`;
+h+=`<path d="${path(coast)}Z" fill="var(--land)" stroke="var(--edge)" stroke-width="2"/>`;
+h+=`<path d="${path(marMenor)}Z" fill="var(--sea)" stroke="var(--edge)" stroke-width="1.5"/>`;
+h+=`<text x="900" y="600" fill="color-mix(in srgb,var(--ink) 45%,transparent)" font-size="26" font-style="italic" text-anchor="end" font-family="Fraunces,serif">Middellandse Zee</text>`;
+for(const [t,lon,lat,dx,dy,a] of towns){const [x,y]=P([lon,lat]);
+ if(a==="lbl"){h+=`<text x="${x}" y="${y}" font-size="17" font-style="italic" text-anchor="middle" fill="color-mix(in srgb,var(--ink) 55%,transparent)">${t}</text>`;continue}
+ if(a)h+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--mute)"/><text x="${+x+dx}" y="${+y+dy}" font-size="20" text-anchor="${a}" fill="var(--mute)">${t}</text>`}
+/* vlucht naar/van Rotterdam: richting ~15° oost van noord, de kaart uit */
+const fx=+ax+95,fy=0;
+h+=`<g id="flight"><path d="M${ax},${ay} Q${+ax+70},${ay/2} ${fx},${fy}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="8 7" opacity=".7"/>
+<rect x="${+ax+50}" y="${+ay+70}" width="262" height="62" rx="8" fill="var(--card)" stroke="var(--line)"/>
+<text x="${+ax+64}" y="${+ay+96}" font-size="18" font-weight="600" fill="var(--ink)">✈ Rotterdam ⇄ Alicante</text>
+<text x="${+ax+64}" y="${+ay+120}" font-size="16" fill="var(--mute)">± 1.570 km · 2 u 25 · Transavia</text></g>`;
+for(const l of legs)h+=`<path class="leg" data-leg="${l.id}" d="${path(l.pts)}" fill="none" stroke="${l.col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+h+=`<g filter="url(#sh)"><circle cx="${ax}" cy="${ay}" r="15" fill="var(--ink)"/><text x="${ax}" y="${+ay+6}" font-size="16" text-anchor="middle" fill="var(--bg)">✈</text></g>
+<text x="${+ax+20}" y="${+ay+30}" font-size="19" font-weight="600" fill="var(--ink)">ALC</text>`;
+for(const s of stays){const [x,y]=P(s.at);
+ h+=`<g class="stay" data-stay="${s.n}" filter="url(#sh)"><circle cx="${x}" cy="${y}" r="17" fill="var(--red)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${+y+6}" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">${s.n}</text></g>
+ <text x="${+x+s.dx}" y="${+y+s.dy}" font-size="19" font-weight="600" text-anchor="${s.anchor}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${s.name}</text>`}
+svg.innerHTML=h;
+
+document.getElementById('legend').innerHTML=legs.map(l=>`<span><i style="background:${l.col}"></i>${l.label} · ±${l.km} km, ±${l.min} min</span>`).join('');
+
+const days=[
+ {d:"Ma 21 december",tag:"aankomst",legs:[0],stay:1,ev:[["16:10","Vlucht HV 5053 Rotterdam → Alicante","Aankomst 18:35"],["± 19:30","Huurauto, rijden naar Murcia","± 80 km, ± 55 min via A-7"],["± 20:30","Inchecken Hotel RH Murcia Centro","Pl. de San Pedro 5, Murcia · check-in vanaf 15:00"]],foot:"3 nachten in Murcia"},
+ {d:"Do 24 december",tag:"Nochebuena",legs:[1],stay:2,ev:[["11:00","Uitchecken Hotel RH Murcia Centro",""],["","Rijden naar Los Alcázares","± 50 km, ± 40 min via RM-19"],["16:00","Inchecken Villa Casalca","calle Santiago Pérez Soto 51, Los Alcázares"]],foot:"6 nachten aan de Mar Menor, inclusief Kerst"},
+ {d:"Wo 30 december",tag:"verhuizen",legs:[2],stay:3,ev:[["11:00","Uitchecken Villa Casalca",""],["","Rijden naar Elche","± 85 km, ± 60 min via AP-7"],["15:00","Inchecken Hotel Huerto del Cura","Carrer Porta de la Morera 14, Elx"]],foot:"1 nacht in Elche"},
+ {d:"Do 31 december",tag:"vertrek",legs:[3],stay:3,ev:[["± 08:15","Vertrek naar luchthaven Alicante","± 12 km, ± 15 min · auto inleveren"],["10:20","Vlucht HV 5054 Alicante → Rotterdam","Aankomst 12:55"]],warn:"Let op: de standaard check-out is 11:00, maar je vlucht vertrekt om 10:20. Reken op vertrek uit het hotel rond 08:00–08:15 en reken vooraf af."}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const box=document.getElementById('days');
+box.innerHTML=days.map((d,i)=>`<article class="day" tabindex="0" data-i="${i}"><div class="dh"><h2>${esc(d.d)}</h2><span>${esc(d.tag)}</span></div>
+${d.ev.map(e=>`<div class="ev"><b>${esc(e[0])}</b><div>${esc(e[1])}${e[2]?`<small>${esc(e[2])}</small>`:''}</div></div>`).join('')}
+${d.foot?`<div class="ev"><b></b><div><small>${esc(d.foot)}</small></div></div>`:''}${d.warn?`<div class="warn">${esc(d.warn)}</div>`:''}</article>`).join('');
+document.getElementById('tot').innerHTML=[["10","nachten"],["± 230 km","autorijden"],["3","verblijven"]].map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+const legEls=[...svg.querySelectorAll('.leg')],stayEls=[...svg.querySelectorAll('.stay')];
+function pick(i){
+ [...box.children].forEach((c,j)=>c.classList.toggle('on',j===i));
+ const d=days[i];
+ legEls.forEach(p=>{const on=d.legs.includes(+p.dataset.leg);p.setAttribute('opacity',on?'1':'.2');p.setAttribute('stroke-width',on?'9':'5')});
+ stayEls.forEach(g=>g.setAttribute('opacity',+g.dataset.stay===d.stay?'1':'.45'));
+}
+function reset(){[...box.children].forEach(c=>c.classList.remove('on'));legEls.forEach(p=>{p.setAttribute('opacity','.9');p.setAttribute('stroke-width','6')});stayEls.forEach(g=>g.setAttribute('opacity','1'))}
+let cur=-1;
+box.addEventListener('click',e=>{const a=e.target.closest('.day');if(!a)return;const i=+a.dataset.i;if(i===cur){cur=-1;reset()}else{cur=i;pick(i)}});
+box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('.day')?.click()}});
+}
+</script>
+</body>
+</html>
