@@ -65,7 +65,7 @@ h1{font-size:clamp(30px,4.6vw,48px)}
 </div>
 
 <style>
-.stays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 @media(max-width:880px){.stays{grid-template-columns:minmax(0,1fr)}}
 .st{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:16px;cursor:pointer}
 .st:focus-visible{outline:3px solid var(--c);outline-offset:2px}
@@ -76,7 +76,7 @@ h1{font-size:clamp(30px,4.6vw,48px)}
 .band2{padding-top:0}
 </style>
 <div class="wrap band2">
-  <h2 style="font-size:28px;margin-bottom:14px">Per verblijf</h2>
+  <h2 style="font-size:28px;margin-bottom:14px">Per verblijf en uitstapje</h2>
   <div class="stays" id="stays"></div>
 </div>
 
@@ -134,15 +134,18 @@ const nat=[
  {name:"Calblanque",at:[-0.745,37.605],r:3},
  {name:"Lagunas de La Mata y Torrevieja",at:[-0.705,38.005],r:4.2},
  {name:"Salinas de Santa Pola",at:[-0.615,38.185],r:3.4},
- {name:"El Hondo",at:[-0.755,38.180],r:3.4}];
+ {name:"El Hondo",at:[-0.755,38.180],r:3.4},
+ {name:"Humedal del Ajauque y Rambla Salada (ZEPA)",at:[-1.115,38.125],r:2.2},
+ {name:"Río Chícamo (Natura 2000, LIC)",at:[-1.060,38.186],r:1.0,lic:true}];
 const urb=[
  {name:"Murcia",at:[-1.130,37.986],r:3.6},{name:"Elx / Elche",at:[-0.700,38.266],r:2.8},{name:"Alicante",at:[-0.495,38.360],r:3.8},
  {name:"Los Alcázares",at:[-0.853,37.744],r:1.6},{name:"Torrevieja",at:[-0.683,37.980],r:2.6},{name:"Cartagena",at:[-0.985,37.610],r:2.8},
- {name:"Orihuela",at:[-0.944,38.085],r:1.6},{name:"Santa Pola",at:[-0.560,38.195],r:1.6},{name:"San Javier / Santiago de la Ribera",at:[-0.800,37.800],r:1.8}];
+ {name:"Orihuela",at:[-0.944,38.085],r:1.6},{name:"Santa Pola",at:[-0.560,38.195],r:1.6},{name:"San Javier / Santiago de la Ribera",at:[-0.800,37.800],r:1.8},{name:"Abanilla",at:[-1.042,38.205],r:0.9}];
 const stays=[
  {n:1,name:"Hotel RH Murcia Centro",at:[-1.1335,37.9855],dates:"21–24 dec"},
  {n:2,name:"Villa Casalca, Los Alcázares",at:[-0.858,37.742],dates:"24–30 dec"},
- {n:3,name:"Hotel Huerto del Cura, Elche",at:[-0.6906,38.2654],dates:"30–31 dec"}];
+ {n:3,name:"Hotel Huerto del Cura, Elche",at:[-0.6906,38.2654],dates:"30–31 dec"},
+ {n:4,name:"Desierto de Abanilla",at:[-1.075,38.190],dates:"dagtrip, ± 35 min vanaf Murcia",trip:true}];
 const route=[[[-0.558,38.282],[-0.62,38.255],[-0.70,38.24],[-0.81,38.245],[-0.90,38.17],[-0.944,38.10],[-1.02,38.04],[-1.1335,37.9855]],[[-1.1335,37.9855],[-1.08,37.93],[-1.02,37.88],[-0.95,37.82],[-0.90,37.78],[-0.858,37.742]],[[-0.858,37.742],[-0.86,37.80],[-0.83,37.86],[-0.79,37.93],[-0.75,38.00],[-0.72,38.10],[-0.70,38.20],[-0.6906,38.2654]],[[-0.6906,38.2654],[-0.63,38.275],[-0.558,38.282]]];
 
 const inCircle=(z,x,y)=>{const [cx,cy]=P(z.at);return Math.hypot(x-cx,y-cy)<=z.r*U};
@@ -155,13 +158,14 @@ function judge(x,y){
   if(t===2){r.push(["var(--no)",`${d.name}: binnenste zone. Coördinatie verplicht op elke hoogte${d.mil?" (via Ejército del Aire)":" (via ENAIRE/Aena)"}.`]);lvl=Math.min(lvl,1)}
   else if(t===1){r.push(["var(--mid)",`${d.name}: buitenste zone. Zonder coördinatie mag je hier tot 45 m. Voor 45–60 m is coördinatie nodig.`]);lvl=Math.min(lvl,2)}}
  for(const m of mil)if(inCircle(m,x,y)){r.push(["#222",`${m.name}: militair terrein, verboden zonder uitdrukkelijke toestemming.`]);lvl=1}
- for(const z of nat)if(z.poly?inPoly(z.poly,x,y):inCircle(z,x,y)){r.push(["var(--nat)",`${z.name}: beschermd natuurgebied. Recreatief vliegen is hier meestal verboden of vergunningplichtig (vogels!).`]);lvl=Math.min(lvl,1)}
+ let lic=false;
+ for(const z of nat)if(z.poly?inPoly(z.poly,x,y):inCircle(z,x,y)){if(z.lic){lic=true;r.push(["var(--nat)",`${z.name}: Natura 2000-gebied (habitatrichtlijn). Een algemeen droneverbod heb ik hier niet gevonden, maar dieren verstoren is verboden. Start en land buiten de rivierbedding, vlieg kort en houd afstand van vogels en wandelaars.`])}else{r.push(["var(--nat)",`${z.name}: beschermd natuurgebied. Recreatief vliegen is hier meestal verboden of vergunningplichtig (vogels!).`]);lvl=Math.min(lvl,1)}}
  for(const z of urb)if(inCircle(z,x,y))r.push(["var(--urb)",`${z.name}: bebouwd gebied. Meld je vlucht 5 dagen vooraf bij Interior en vlieg niet boven gebouwen of groepen mensen.`]);
  const land=onLand(x,y);
  if(!land&&!r.length)r.push(["var(--mute)","Boven zee. Opstijgen en landen kan alleen vanaf de kust, en de Neo 2 moet binnen zicht blijven."]);
- if(land&&lvl===3)r.push(["var(--ok)","Buiten de vliegveld- en militaire zones. In gecontroleerd luchtruim mag je zonder coördinatie vliegen tot 60 m, mits binnen zicht."]);
+ if(land&&lvl===3)r.push(["var(--ok)","Buiten de vliegveld- en militaire zones. Tot 60 m binnen zicht mag je hier zonder coördinatie, ook als het punt in gecontroleerd luchtruim (CTR) ligt. Kijk in ENAIRE wel of er een militaire oefenzone (TSA) actief is."]);
  const urban=r.some(e=>e[0]==="var(--urb)");
- const v=lvl===1?["var(--no)","Niet vliegen zonder toestemming"]:lvl===2?["var(--mid)",urban?"Max 45 m, plus melding Interior":"Max 45 m"]:["var(--ok)",urban?"Tot 60 m, plus melding Interior":"Tot 60 m binnen zicht"];
+ const v=lvl===1?["var(--no)","Niet vliegen zonder toestemming"]:lvl===2?["var(--mid)",urban?"Max 45 m, plus melding Interior":"Max 45 m"]:["var(--ok)",urban?"Tot 60 m, plus melding Interior":lic?"Tot 60 m, voorzichtig (Natura 2000)":"Tot 60 m binnen zicht"];
  return{v,r};
 }
 
@@ -182,7 +186,7 @@ for(const l of route)h+=`<path d="${pth(l)}" fill="none" stroke="var(--ink)" str
 const lab=(t,x,y,a="middle",s=17,w=600)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${esc(t)}</text>`;
 const adl={LEAL:[0,-30],LELC:[60,-58],LEMI:[0,62],LERI:[0,-40]};
 for(const d of ads){const[ox,oy]=adl[d.id];h+=lab(d.id,d.c[0]+ox,d.c[1]+oy,"middle",18,700)}
-for(const s of stays){const[x,y]=P(s.at);h+=`<g filter="url(#sh)"><circle cx="${x}" cy="${y}" r="16" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="17" font-weight="700" text-anchor="middle" fill="var(--bg)">${s.n}</text></g>`}
+for(const s of stays){const[x,y]=P(s.at);if(s.trip)h+=lab("Desierto de Abanilla",x-22,y-22,"end",17,700);h+=`<g filter="url(#sh)"><circle cx="${x}" cy="${y}" r="16" fill="${s.trip?"var(--ok)":"var(--ink)"}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="17" font-weight="700" text-anchor="middle" fill="var(--bg)">${s.n}</text></g>`}
 h+=`<text x="940" y="640" fill="color-mix(in srgb,var(--ink) 45%,transparent)" font-size="26" font-style="italic" text-anchor="end" font-family="Fraunces,serif">Middellandse Zee</text>`;
 h+=`<g id="pin" style="display:none" filter="url(#sh)"><circle r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle r="4" fill="var(--ink)"/></g>`;
 svg.innerHTML=h;
@@ -200,6 +204,7 @@ svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt
 
 const notes={1:"Ligt in de buitenste zone van vliegbasis Alcantarilla (baan geschat). De binnenstad is bebouwd gebied. Kies een park of open terrein buiten het centrum en meld je vlucht bij Interior.",
 2:"Los Alcázares ligt vrijwel recht in de naderingslijn van baan 05 van vliegbasis San Javier, ongeveer 4 km voor de drempel. Hier mag je niet vliegen zonder coördinatie met de luchtmacht. Ook de Mar Menor is beschermd. Vlieg op uitstapjes buiten deze rode zone, bijvoorbeeld meer dan 7,5 km naast de baanas, en check dat in ENAIRE.",
+4:"Ligt ver buiten alle vliegveld- en militaire zones: zo'n 30 km van vliegbasis Alcantarilla en buiten de CTR van San Javier. Wat het luchtruim betreft mag je hier tot 60 m binnen zicht vliegen. Let wel op de grond: het Natura 2000-gebied Río Chícamo (Paraje del Tale) loopt door de badlands en iets zuidelijker ligt de ZEPA Rambla Salada. Start buiten de rivierbedding, en check in ENAIRE of er een militaire oefenzone (TSA) actief is. De plek op de kaart is bij benadering.",
 3:"Ligt in de buitenste zone van luchthaven Alicante, op ongeveer 9,6 km voorbij baandrempel 10, dus net binnen de grens. Zonder coördinatie mag je hier tot 45 m. Het Palmeral is een UNESCO-gebied midden in de stad, dus ook melding Interior. Op 31 december vertrek je vroeg, dus vliegen ligt eerder op 30 december."};
 document.getElementById('stays').innerHTML=stays.map(s=>{const[x,y]=P(s.at),{v}=judge(x,y);return`<article class="st" tabindex="0" data-n="${s.n}" style="--c:${v[0]}"><small>${s.n} · ${esc(s.dates)}</small><h3>${esc(s.name)}</h3><div class="v">${esc(v[1])}</div><p>${esc(notes[s.n])}</p></article>`}).join('');
 const stEl=document.getElementById('stays');
