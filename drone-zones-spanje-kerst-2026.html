@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dronezones Spanje Kerst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: helder, praktisch vliegadvies; geen juridisch advies
+   IDEA: een luchtvaartkaart (VFR-chart) voor een 151 g drone, langs de kerstroute
+   PICTURE: eigen SVG-kaart ZO-Spanje met art. 41-vliegveldboxen, militair, natuur, stad; tik-om-te-checken
+   COLOUR and TYPE: zee-blauw, zand land, rood = nee, oranje = max 45 m, groen = natuur, paars = stad
+   LAYOUT: titel, kaart + checkpaneel, per-verblijf oordeel, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#14181d);--ink:light-dark(#1d2226,#eef0f2);--mute:light-dark(#5d656c,#a4adb5);--sea:light-dark(#bcd9ea,#17324a);--land:light-dark(#f4ead3,#39342a);--edge:light-dark(#d8c49a,#5a4f3b);--card:light-dark(#fff,#1d2329);--line:light-dark(#e6dfd0,#2c333a);--no:#d7263d;--mid:#ef8a17;--nat:#2a8a5a;--urb:#7b55c2;--ok:#2f9e5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font-size:clamp(30px,4.6vw,48px)}
+.sub{color:var(--mute);margin:6px 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:2px solid}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:22px;margin-bottom:6px}
+.coord{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.verdict{font-family:Fraunces,Georgia,serif;font-size:26px;margin:8px 0 6px}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rules li{padding:8px 10px;border-radius:8px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+</style>
+<div class="wrap">
+  <h1>Waar mag de Neo 2 vliegen langs de kerstroute?</h1>
+  <p class="sub">DJI Neo 2 (151 g, klasse C0), korte vluchten binnen zicht, maximaal 60 m. Tik op de kaart om een plek te checken.</p>
+
+  <div class="grid">
+    <div>
+      <div class="map"><svg id="map" viewBox="0 0 985 850" role="img" aria-label="Dronezones Zuidoost-Spanje"></svg></div>
+      <div class="legend">
+        <span><i style="background:color-mix(in srgb,var(--no) 35%,transparent);border-color:var(--no)"></i>Vliegveld: coördinatie verplicht, elke hoogte</span>
+        <span><i style="background:color-mix(in srgb,var(--mid) 30%,transparent);border-color:var(--mid)"></i>Vliegveld: zonder coördinatie max 45 m</span>
+        <span><i style="background:#222;border-color:#222"></i>Militaire basis: verboden</span>
+        <span><i style="background:color-mix(in srgb,var(--nat) 30%,transparent);border-color:var(--nat)"></i>Beschermde natuur (indicatief)</span>
+        <span><i style="background:transparent;border-color:var(--urb);border-style:dashed"></i>Bebouwd gebied: melding Interior</span>
+        <span><i style="background:var(--land);border-color:var(--edge)"></i>Overig land: tot 60 m binnen zicht</span>
+      </div>
+      <p class="note">Zones berekend uit art. 41 RD 517/2024 en baandrempels uit de AIP (LEAL, LELC, LEMI). De baan van Alcantarilla (LERI) is geschat. Natuur- en stadsgrenzen zijn indicatief. Maatgevend is altijd <a href="https://drones.enaire.es/">ENAIRE Drones</a>.</p>
+    </div>
+    <div class="panel" id="panel" aria-live="polite">
+      <h2>Tik op de kaart</h2>
+      <p class="hint">Je krijgt dan het oordeel voor dat punt: welke zones er gelden en tot welke hoogte je zonder extra toestemming mag. Of kies hieronder een verblijf.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+.stays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:880px){.stays{grid-template-columns:minmax(0,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:16px;cursor:pointer}
+.st:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.st h3{font-size:20px}
+.st .v{font-weight:600;color:var(--c);margin:6px 0}
+.st p{margin:6px 0 0;font-size:15px}
+.st small{color:var(--mute);font-size:13px}
+.band2{padding-top:0}
+</style>
+<div class="wrap band2">
+  <h2 style="font-size:28px;margin-bottom:14px">Per verblijf</h2>
+  <div class="stays" id="stays"></div>
+</div>
+
+<style>
+.check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0;padding:0;list-style:none}
+@media(max-width:700px){.check{grid-template-columns:minmax(0,1fr)}}
+.check li{padding-left:28px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}
+.check b{display:block}
+.src{font-size:13px;color:var(--mute);margin-top:22px}
+</style>
+<div class="wrap band2">
+  <h2 style="font-size:28px;margin-bottom:14px">Checklist vóór vertrek</h2>
+  <ul class="check">
+    <li><b>Operator-ID op de drone</b>Je Nederlandse registratie (RDW) geldt in de hele EU. Het nummer moet zichtbaar op de Neo 2 staan.</li>
+    <li><b>Stadsvluchten uiterlijk 16 december melden</b>Vliegen in bebouwd gebied (ook stadsstranden) meld je minstens 5 kalenderdagen vooraf bij het Ministerio del Interior. Voor Murcia vanaf 21 december is dat dus uiterlijk 16 december.</li>
+    <li><b>Niet boven gebouwen of mensenmassa's</b>Niet boven huizen, binnenplaatsen of andermans terrein zonder toestemming van de eigenaar. Rond Kerst (Nochebuena) en Oud & Nieuw zijn er veel mensen op straat.</li>
+    <li><b>Voor elke vlucht ENAIRE Drones checken</b>Hier staan ook tijdelijke beperkingen (NOTAM's) en natuurzones die op deze kaart niet staan. De geozones in DJI Fly kunnen afwijken.</li>
+    <li><b>Binnen zicht, max 60 m</b>In het gecontroleerde luchtruim (CTR Alicante en San Javier) mag je buiten de vliegveldzones zonder coördinatie vliegen, mits binnen zicht en tot 60 m.</li>
+    <li><b>Verzekering</b>Ga na of je aansprakelijkheidsverzekering drones in het buitenland dekt. Veel polissen sluiten drones uit.</li>
+  </ul>
+  <p class="src">Bronnen: RD 517/2024 (art. 40–42) via BOE; ENAIRE, Zonas geográficas; AIP España (LEAL, LELC, LEMI, LERI); DJI Neo 2 specs. Dit is een hulpmiddel voor de planning, geen juridisch advies.</p>
+</div>
+
+<script>
+{
+const LON0=-1.40,LAT1=38.40,K=1000,C=Math.cos(38*Math.PI/180),U=K/111.32; // U = svg-eenheden per km
+const P=([lon,lat])=>[(lon-LON0)*C*K,(LAT1-lat)*K];
+const inv=(x,y)=>[x/(C*K)+LON0,LAT1-y/K];
+const pts=a=>a.map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join(' ');
+const pth=a=>'M'+a.map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join('L');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const coast=[[-0.39,38.40],[-0.40,38.38],[-0.41,38.355],[-0.44,38.345],[-0.48,38.338],[-0.50,38.32],[-0.52,38.29],[-0.53,38.26],[-0.51,38.215],[-0.555,38.19],[-0.60,38.16],[-0.63,38.12],[-0.655,38.08],[-0.67,38.03],[-0.69,37.975],[-0.71,37.93],[-0.725,37.90],[-0.76,37.86],[-0.785,37.83],[-0.77,37.81],[-0.755,37.78],[-0.74,37.73],[-0.72,37.68],[-0.69,37.635],[-0.72,37.615],[-0.76,37.60],[-0.80,37.585],[-0.86,37.58],[-0.93,37.575],[-0.98,37.585],[-1.03,37.565],[-1.10,37.55],[-1.40,37.55],[-1.40,38.40]];
+const marMenor=[[-0.78,37.825],[-0.79,37.80],[-0.82,37.77],[-0.85,37.745],[-0.845,37.71],[-0.83,37.68],[-0.80,37.655],[-0.76,37.65],[-0.735,37.665],[-0.745,37.71],[-0.755,37.75],[-0.765,37.79],[-0.775,37.815]];
+
+/* Art. 41: openbare en militaire vliegvelden. Binnen: 6 km voorbij baaneinden, 5 km elke kant (SFC–45 m). Buiten: 10 km / 7,5 km (45–900 m). */
+const ads=[
+ {id:"LEAL",name:"Luchthaven Alicante-Elche",a:[-0.5750,38.2845],b:[-0.5413,38.2798]},
+ {id:"LELC",name:"Base Aérea San Javier (militair)",a:[-0.821556,37.767722],b:[-0.802833,37.782194],mil:true},
+ {id:"LEMI",name:"Luchthaven Región de Murcia (Corvera)",a:[-1.13683,37.79367],b:[-1.1125,37.81267]},
+ {id:"LERI",name:"Base Aérea Alcantarilla (militair, baan geschat)",a:[-1.2423,37.9487],b:[-1.2193,37.9557],mil:true}];
+for(const d of ads){
+ const A=P(d.a),B=P(d.b),cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);
+ d.c=[cx,cy];d.u=[dx/L,dy/L];d.n=[-dy/L,dx/L];d.hl=L/2;
+ const box=(ext,w)=>{const h=d.hl+ext*U,W=w*U,[ux,uy]=d.u,[nx,ny]=d.n;return[[cx+ux*h+nx*W,cy+uy*h+ny*W],[cx+ux*h-nx*W,cy+uy*h-ny*W],[cx-ux*h-nx*W,cy-uy*h-ny*W],[cx-ux*h+nx*W,cy-uy*h+ny*W]]};
+ d.inner=box(6,5);d.outer=box(10,7.5);
+ d.test=(x,y)=>{const rx=x-cx,ry=y-cy,al=Math.abs(rx*d.u[0]+ry*d.u[1]),ac=Math.abs(rx*d.n[0]+ry*d.n[1]);
+  if(al<=d.hl+6*U&&ac<=5*U)return 2;if(al<=d.hl+10*U&&ac<=7.5*U)return 1;return 0};
+}
+const mil=[{name:"Base Aérea San Javier (terrein)",at:[-0.8125,37.775],r:1.6}];
+const nat=[
+ {name:"Mar Menor (ZEPA/ZEC)",poly:marMenor},
+ {name:"Salinas y Arenales de San Pedro del Pinatar",at:[-0.770,37.825],r:2.2},
+ {name:"Calblanque",at:[-0.745,37.605],r:3},
+ {name:"Lagunas de La Mata y Torrevieja",at:[-0.705,38.005],r:4.2},
+ {name:"Salinas de Santa Pola",at:[-0.615,38.185],r:3.4},
+ {name:"El Hondo",at:[-0.755,38.180],r:3.4}];
+const urb=[
+ {name:"Murcia",at:[-1.130,37.986],r:3.6},{name:"Elx / Elche",at:[-0.700,38.266],r:2.8},{name:"Alicante",at:[-0.495,38.360],r:3.8},
+ {name:"Los Alcázares",at:[-0.853,37.744],r:1.6},{name:"Torrevieja",at:[-0.683,37.980],r:2.6},{name:"Cartagena",at:[-0.985,37.610],r:2.8},
+ {name:"Orihuela",at:[-0.944,38.085],r:1.6},{name:"Santa Pola",at:[-0.560,38.195],r:1.6},{name:"San Javier / Santiago de la Ribera",at:[-0.800,37.800],r:1.8}];
+const stays=[
+ {n:1,name:"Hotel RH Murcia Centro",at:[-1.1335,37.9855],dates:"21–24 dec"},
+ {n:2,name:"Villa Casalca, Los Alcázares",at:[-0.858,37.742],dates:"24–30 dec"},
+ {n:3,name:"Hotel Huerto del Cura, Elche",at:[-0.6906,38.2654],dates:"30–31 dec"}];
+const route=[[[-0.558,38.282],[-0.62,38.255],[-0.70,38.24],[-0.81,38.245],[-0.90,38.17],[-0.944,38.10],[-1.02,38.04],[-1.1335,37.9855]],[[-1.1335,37.9855],[-1.08,37.93],[-1.02,37.88],[-0.95,37.82],[-0.90,37.78],[-0.858,37.742]],[[-0.858,37.742],[-0.86,37.80],[-0.83,37.86],[-0.79,37.93],[-0.75,38.00],[-0.72,38.10],[-0.70,38.20],[-0.6906,38.2654]],[[-0.6906,38.2654],[-0.63,38.275],[-0.558,38.282]]];
+
+const inCircle=(z,x,y)=>{const [cx,cy]=P(z.at);return Math.hypot(x-cx,y-cy)<=z.r*U};
+function inPoly(poly,x,y){const v=poly.map(P);let c=false;for(let i=0,j=v.length-1;i<v.length;j=i++){const[xi,yi]=v[i],[xj,yj]=v[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const onLand=(x,y)=>inPoly(coast,x,y)&&!inPoly(marMenor,x,y);
+
+function judge(x,y){
+ const r=[];let lvl=3; // 3 ok 60m, 2 = 45m, 1 = nee/toestemming
+ for(const d of ads){const t=d.test(x,y);
+  if(t===2){r.push(["var(--no)",`${d.name}: binnenste zone. Coördinatie verplicht op elke hoogte${d.mil?" (via Ejército del Aire)":" (via ENAIRE/Aena)"}.`]);lvl=Math.min(lvl,1)}
+  else if(t===1){r.push(["var(--mid)",`${d.name}: buitenste zone. Zonder coördinatie mag je hier tot 45 m. Voor 45–60 m is coördinatie nodig.`]);lvl=Math.min(lvl,2)}}
+ for(const m of mil)if(inCircle(m,x,y)){r.push(["#222",`${m.name}: militair terrein, verboden zonder uitdrukkelijke toestemming.`]);lvl=1}
+ for(const z of nat)if(z.poly?inPoly(z.poly,x,y):inCircle(z,x,y)){r.push(["var(--nat)",`${z.name}: beschermd natuurgebied. Recreatief vliegen is hier meestal verboden of vergunningplichtig (vogels!).`]);lvl=Math.min(lvl,1)}
+ for(const z of urb)if(inCircle(z,x,y))r.push(["var(--urb)",`${z.name}: bebouwd gebied. Meld je vlucht 5 dagen vooraf bij Interior en vlieg niet boven gebouwen of groepen mensen.`]);
+ const land=onLand(x,y);
+ if(!land&&!r.length)r.push(["var(--mute)","Boven zee. Opstijgen en landen kan alleen vanaf de kust, en de Neo 2 moet binnen zicht blijven."]);
+ if(land&&lvl===3)r.push(["var(--ok)","Buiten de vliegveld- en militaire zones. In gecontroleerd luchtruim mag je zonder coördinatie vliegen tot 60 m, mits binnen zicht."]);
+ const urban=r.some(e=>e[0]==="var(--urb)");
+ const v=lvl===1?["var(--no)","Niet vliegen zonder toestemming"]:lvl===2?["var(--mid)",urban?"Max 45 m, plus melding Interior":"Max 45 m"]:["var(--ok)",urban?"Tot 60 m, plus melding Interior":"Tot 60 m binnen zicht"];
+ return{v,r};
+}
+
+const svg=document.getElementById('map');
+let h=`<defs>
+<pattern id="hn" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="color-mix(in srgb,var(--nat) 16%,transparent)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--nat)" stroke-width="2.4" opacity=".55"/></pattern>
+<pattern id="hm" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="8" height="8" fill="#555"/><line x1="0" y1="0" x2="0" y2="8" stroke="#111" stroke-width="3"/></pattern>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".35"/></filter></defs>`;
+h+=`<path d="${pth(coast)}Z" fill="var(--land)" stroke="var(--edge)" stroke-width="2"/><path d="${pth(marMenor)}Z" fill="var(--sea)" stroke="var(--edge)" stroke-width="1.5"/>`;
+for(const z of nat)h+=z.poly?`<path d="${pth(z.poly)}Z" fill="url(#hn)" stroke="var(--nat)" stroke-width="1.5"/>`:(()=>{const[x,y]=P(z.at);return`<circle cx="${x}" cy="${y}" r="${z.r*U}" fill="url(#hn)" stroke="var(--nat)" stroke-width="1.5"/>`})();
+const poly=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+for(const d of ads)h+=`<polygon points="${poly(d.outer)}" fill="color-mix(in srgb,var(--mid) 20%,transparent)" stroke="var(--mid)" stroke-width="2"/>`;
+for(const d of ads)h+=`<polygon points="${poly(d.inner)}" fill="color-mix(in srgb,var(--no) 26%,transparent)" stroke="var(--no)" stroke-width="2.5"/>`;
+for(const d of ads){const A=P(d.a),B=P(d.b);h+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`}
+for(const m of mil){const[x,y]=P(m.at);h+=`<circle cx="${x}" cy="${y}" r="${m.r*U}" fill="url(#hm)" stroke="#111" stroke-width="2" opacity=".85"/>`}
+for(const z of urb){const[x,y]=P(z.at);h+=`<circle cx="${x}" cy="${y}" r="${z.r*U}" fill="none" stroke="var(--urb)" stroke-width="2" stroke-dasharray="6 5"/>`}
+for(const l of route)h+=`<path d="${pth(l)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>`;
+const lab=(t,x,y,a="middle",s=17,w=600)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${esc(t)}</text>`;
+const adl={LEAL:[0,-30],LELC:[60,-58],LEMI:[0,62],LERI:[0,-40]};
+for(const d of ads){const[ox,oy]=adl[d.id];h+=lab(d.id,d.c[0]+ox,d.c[1]+oy,"middle",18,700)}
+for(const s of stays){const[x,y]=P(s.at);h+=`<g filter="url(#sh)"><circle cx="${x}" cy="${y}" r="16" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="17" font-weight="700" text-anchor="middle" fill="var(--bg)">${s.n}</text></g>`}
+h+=`<text x="940" y="640" fill="color-mix(in srgb,var(--ink) 45%,transparent)" font-size="26" font-style="italic" text-anchor="end" font-family="Fraunces,serif">Middellandse Zee</text>`;
+h+=`<g id="pin" style="display:none" filter="url(#sh)"><circle r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle r="4" fill="var(--ink)"/></g>`;
+svg.innerHTML=h;
+
+const pin=document.getElementById('pin'),panel=document.getElementById('panel');
+function show(x,y,title){
+ const {v,r}=judge(x,y),[lon,lat]=inv(x,y);
+ pin.style.display='';pin.setAttribute('transform',`translate(${x},${y})`);
+ panel.innerHTML=`<h2>${esc(title||"Gekozen punt")}</h2><div class="coord">${lat.toFixed(4)}° N, ${Math.abs(lon).toFixed(4)}° W</div>
+ <div class="verdict" style="color:${v[0]}">${esc(v[1])}</div>
+ <ul class="rules">${r.map(e=>`<li style="--c:${e[0]}">${esc(e[1])}</li>`).join('')}</ul>
+ <p class="hint" style="margin-top:10px">Controleer dit punt vóór de vlucht in <a href="https://drones.enaire.es/">ENAIRE Drones</a>.</p>`;
+}
+svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());show(p.x,p.y)});
+
+const notes={1:"Ligt in de buitenste zone van vliegbasis Alcantarilla (baan geschat). De binnenstad is bebouwd gebied. Kies een park of open terrein buiten het centrum en meld je vlucht bij Interior.",
+2:"Los Alcázares ligt vrijwel recht in de naderingslijn van baan 05 van vliegbasis San Javier, ongeveer 4 km voor de drempel. Hier mag je niet vliegen zonder coördinatie met de luchtmacht. Ook de Mar Menor is beschermd. Vlieg op uitstapjes buiten deze rode zone, bijvoorbeeld meer dan 7,5 km naast de baanas, en check dat in ENAIRE.",
+3:"Ligt in de buitenste zone van luchthaven Alicante, op ongeveer 9,6 km voorbij baandrempel 10, dus net binnen de grens. Zonder coördinatie mag je hier tot 45 m. Het Palmeral is een UNESCO-gebied midden in de stad, dus ook melding Interior. Op 31 december vertrek je vroeg, dus vliegen ligt eerder op 30 december."};
+document.getElementById('stays').innerHTML=stays.map(s=>{const[x,y]=P(s.at),{v}=judge(x,y);return`<article class="st" tabindex="0" data-n="${s.n}" style="--c:${v[0]}"><small>${s.n} · ${esc(s.dates)}</small><h3>${esc(s.name)}</h3><div class="v">${esc(v[1])}</div><p>${esc(notes[s.n])}</p></article>`}).join('');
+const stEl=document.getElementById('stays');
+const pickStay=n=>{const s=stays[n-1],[x,y]=P(s.at);show(x,y,s.name);panel.scrollIntoView({behavior:'smooth',block:'nearest'})};
+stEl.addEventListener('click',e=>{const a=e.target.closest('.st');if(a)pickStay(+a.dataset.n)});
+stEl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st')){e.preventDefault();pickStay(+e.target.closest('.st').dataset.n)}});
+}
+</script>
+</body>
+</html>
