@@ -88,17 +88,73 @@ h1{font-size:clamp(30px,4.6vw,48px)}
 .check b{display:block}
 .src{font-size:13px;color:var(--mute);margin-top:22px}
 </style>
+<style>
+.aesa{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+@media(max-width:880px){.aesa{grid-template-columns:minmax(0,1fr)}}
+.zc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:14px 16px}
+.zc h3{font-size:18px;margin-bottom:4px}
+.zc .n{font-variant-numeric:tabular-nums;font-weight:600;color:var(--c);margin:2px 0 6px;font-size:15px}
+.zc p{margin:0;font-size:15px}
+.zc .ex{margin-top:8px;font-size:14px;color:var(--mute)}
+.lead{color:var(--mute);margin:0 0 16px;max-width:75ch}
+.tl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.tl li{flex:1 1 200px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.tl b{display:block;font-family:Fraunces,Georgia,serif;font-size:17px}
+</style>
+<div class="wrap band2">
+  <h2 style="font-size:28px;margin-bottom:8px">Zonetypes volgens de AESA-gids</h2>
+  <p class="lead">Samenvatting van de AESA-gids UAS-OPR-P01-DT16 (ed. 03) over geografische zones. Liggen er meerdere algemene zones over elkaar, dan gelden ze allemaal. Een specifieke zone (CIDETRA) vult die aan en gaat bij een conflict voor.</p>
+  <div class="aesa">
+    <article class="zc" style="--c:var(--no)"><h3>Vliegvelden (openbaar en militair)</h3>
+      <div class="n">SFC–45 m: 6 km voorbij de baankoppen, 5 km naast de as · 45–900 m: 10 km en 7,5 km</div>
+      <p>Alleen met coördinatie met de beheerder en zo nodig de luchtverkeersleiding. Die kan om tweewegradio vragen.</p>
+      <p class="ex">Op de kaart staan ze als rode en oranje boxen (LEAL, LELC, LEMI, LERI).</p></article>
+    <article class="zc" style="--c:var(--no)"><h3>Helihavens</h3>
+      <div class="n">Openbaar: 2,5 km rond de FATO tot 90 m · Beperkt gebruik: straal 2,5 km tot 90 m, 3,3 km tot 450 m</div>
+      <p>Ziekenhuizen hebben vaak een helihaven. Die staan niet op deze kaart.</p>
+      <p class="ex">Voorbeeld: vlieg je bij een ziekenhuis in Murcia of San Javier, zoek dan in ENAIRE naar het helikoptersymbool en houd 2,5 km afstand.</p></article>
+    <article class="zc" style="--c:var(--mid)"><h3>Gecontroleerd luchtruim (CTR) en FIZ</h3>
+      <div class="n">Zonder coördinatie: binnen zicht, max 60 m, buiten vliegveldzones</div>
+      <p>Hoger vliegen of buiten zicht vraagt een EARO-risicoanalyse bij ENAIRE, SKYWAY, SAERCO of Defensie.</p>
+      <p class="ex">Je maximum van 60 m met de Neo 2 sluit hier precies op aan.</p></article>
+    <article class="zc" style="--c:#222"><h3>Militair en staatsveiligheid</h3>
+      <div class="n">Alleen met uitdrukkelijke toestemming van de beheerder of Defensie</div>
+      <p>In fotografieverbodszones (ZRVF, AIP ENR 5.7) vraag je vooraf toestemming bij CECAF voor beelden.</p>
+      <p class="ex">Voorbeeld: vliegbasis San Javier en het marine-arsenaal van Cartagena. Daar niet filmen.</p></article>
+    <article class="zc" style="--c:#8a6d1f"><h3>Kritieke infrastructuur</h3>
+      <div class="n">Lijnvormig: 25 m aan elke kant · Overig: 10 m buffer · Hoogte: tot 50 m boven het hoogste punt</div>
+      <p>Energie, raffinaderij, brandstofopslag, havens, spoor en wegen, water-, gas- en stroomnetten. Buiten stadszones ook politie, kazernes en ziekenhuizen. Bij bruggen: ook 10 m onder het brugdek en rond de pijlers.</p>
+      <p class="ex">Voorbeeld: start niet naast de AP-7 of de RM-19, en blijf weg bij de raffinaderij van Escombreras en de ontziltingsfabrieken langs de kust. Te klein om op deze kaart te tekenen.</p></article>
+    <article class="zc" style="--c:var(--urb)"><h3>Bebouwd gebied</h3>
+      <div class="n">Tot 300 m boven het hoogste obstakel binnen 600 m · melding Interior minstens 5 kalenderdagen vooraf</div>
+      <p>Ook stranden en parken vallen eronder. In de open categorie mag je niet boven huizen, tuinen of binnenplaatsen vliegen. De Neo 2 (C0, onder 250 g) heeft geen vaste minimumafstand tot gebouwen.</p>
+      <p class="ex">Eén formulier dekt alle vluchten binnen een venster van 5 dagen.</p></article>
+    <article class="zc" style="--c:var(--nat)"><h3>Verboden, beperkte en natuurzones</h3>
+      <div class="n">AIP ENR 5.1 · natuur: vooraf overvlucht afstemmen met de beheerder</div>
+      <p>Tijdelijke zones staan in NOTAM's. Die check je in ENAIRE Drones of ICAROXXI.</p>
+      <p class="ex">Voorbeeld: Mar Menor, Calblanque en de zoutpannen van Santa Pola.</p></article>
+  </div>
+  <h3 style="font-size:20px;margin-top:22px">Coördinatie aanvragen (bijlage A)</h3>
+  <ul class="tl">
+    <li><b>Aanvraag</b>Doel, type vlucht, drone-gegevens (serienummer, remote ID) en waarom deze plek.</li>
+    <li><b>Max 1 maand</b>Zo lang hebben beheerder en luchtverkeersleiding voor hun antwoord.</li>
+    <li><b>Stilte = nee</b>Komt er binnen een maand geen antwoord, dan geldt dat als afwijzing.</li>
+    <li><b>Vandaag aanvragen?</b>Voor Los Alcázares (24–30 dec) is een maand niet meer haalbaar. Reken er niet op en vlieg buiten de rode zone.</li>
+  </ul>
+</div>
+
 <div class="wrap band2">
   <h2 style="font-size:28px;margin-bottom:14px">Checklist vóór vertrek</h2>
   <ul class="check">
     <li><b>Operator-ID op de drone</b>Je Nederlandse registratie (RDW) geldt in de hele EU. Het nummer moet zichtbaar op de Neo 2 staan.</li>
-    <li><b>Stadsvluchten uiterlijk 16 december melden</b>Vliegen in bebouwd gebied (ook stadsstranden) meld je minstens 5 kalenderdagen vooraf bij het Ministerio del Interior. Voor Murcia vanaf 21 december is dat dus uiterlijk 16 december.</li>
+    <li><b>Stadsvluchten op tijd melden</b>Vliegen in bebouwd gebied (ook stadsstranden) meld je minstens 5 kalenderdagen vooraf bij het Ministerio del Interior. Voor Murcia (vanaf 21 dec) is dat uiterlijk 16 december, voor Los Alcázares (vanaf 24 dec) uiterlijk 19 december en voor Elche (30 dec) uiterlijk 25 december.</li>
+    <li><b>Afstand tot wegen, spoor en installaties</b>Houd 25 m afstand van snelwegen en spoor en 10 m van energie- en waterinstallaties, tenzij de beheerder toestemming geeft.</li>
     <li><b>Niet boven gebouwen of mensenmassa's</b>Niet boven huizen, binnenplaatsen of andermans terrein zonder toestemming van de eigenaar. Rond Kerst (Nochebuena) en Oud & Nieuw zijn er veel mensen op straat.</li>
     <li><b>Voor elke vlucht ENAIRE Drones checken</b>Hier staan ook tijdelijke beperkingen (NOTAM's) en natuurzones die op deze kaart niet staan. De geozones in DJI Fly kunnen afwijken.</li>
     <li><b>Binnen zicht, max 60 m</b>In het gecontroleerde luchtruim (CTR Alicante en San Javier) mag je buiten de vliegveldzones zonder coördinatie vliegen, mits binnen zicht en tot 60 m.</li>
     <li><b>Verzekering</b>Ga na of je aansprakelijkheidsverzekering drones in het buitenland dekt. Veel polissen sluiten drones uit.</li>
   </ul>
-  <p class="src">Bronnen: RD 517/2024 (art. 40–42) via BOE; ENAIRE, Zonas geográficas; AIP España (LEAL, LELC, LEMI, LERI); DJI Neo 2 specs. Dit is een hulpmiddel voor de planning, geen juridisch advies.</p>
+  <p class="src">Bronnen: AESA, UAS-OPR-P01-DT16 ed. 03 (Guía de zonas geográficas UAS); RD 517/2024 (art. 40–43) via BOE; ENAIRE, Zonas geográficas; AIP España (LEAL, LELC, LEMI, LERI); DJI Neo 2 specs. Dit is een hulpmiddel voor de planning, geen juridisch advies.</p>
 </div>
 
 <script>
@@ -164,6 +220,7 @@ function judge(x,y){
  const land=onLand(x,y);
  if(!land&&!r.length)r.push(["var(--mute)","Boven zee. Opstijgen en landen kan alleen vanaf de kust, en de Neo 2 moet binnen zicht blijven."]);
  if(land&&lvl===3)r.push(["var(--ok)","Buiten de vliegveld- en militaire zones. Tot 60 m binnen zicht mag je hier zonder coördinatie, ook als het punt in gecontroleerd luchtruim (CTR) ligt. Kijk in ENAIRE wel of er een militaire oefenzone (TSA) actief is."]);
+ if(land)r.push(["#8a6d1f","Kritieke infrastructuur: houd 25 m afstand van snelweg en spoor en 10 m van installaties (energie, water, havens), tot 50 m boven het object. Niet op deze kaart getekend."]);
  const urban=r.some(e=>e[0]==="var(--urb)");
  const v=lvl===1?["var(--no)","Niet vliegen zonder toestemming"]:lvl===2?["var(--mid)",urban?"Max 45 m, plus melding Interior":"Max 45 m"]:["var(--ok)",urban?"Tot 60 m, plus melding Interior":lic?"Tot 60 m, voorzichtig (Natura 2000)":"Tot 60 m binnen zicht"];
  return{v,r};
