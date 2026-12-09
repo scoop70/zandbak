@@ -1,6 +1,6 @@
 // Objecten uit de dataset → 3D-entiteiten (fotopaneel, symbool, label, zichtlijn).
 import * as THREE from 'three';
-import { DEG, radecToUnit, radial, moonPosition, sunPosition, fmtLyShort } from './astro.js';
+import { DEG, radecToUnit, radial, moonPosition, sunPosition, fmtLyShort, SCENE_EPOCH } from './astro.js';
 
 const loader = new THREE.TextureLoader();
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -19,8 +19,8 @@ export class Entity {
     this.rect = null; this.state = 'hidden'; this.cluster = 0; this.exaggeration = 1;
 
     if (data.kind === 'moon' || data.kind === 'sun') {
-      // positie berekend voor het moment van openen (verandert dagelijks)
-      const m = data.kind === 'moon' ? moonPosition() : sunPosition();
+      // zon en maan voor hetzelfde moment: de volle maan die bij de maanfoto past
+      const m = data.kind === 'moon' ? moonPosition(SCENE_EPOCH) : sunPosition(SCENE_EPOCH);
       this.unit = radecToUnit(m.ra, m.dec); this.distanceLy = m.ly; this.now = m;
     } else if (data.kind === 'earth') {
       this.unit = new THREE.Vector3(); this.distanceLy = 0;

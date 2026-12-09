@@ -51,22 +51,25 @@ export const LOG_K = 1000, LOG_D0 = 1;
 export function radialLog(d) { return LOG_K * Math.log10(1 + d / LOG_D0); }
 export function radial(d, t) { return t <= 0 ? d : t >= 1 ? radialLog(d) : d + (radialLog(d) - d) * t; }
 
-/* ---------- Maan (vereenvoudigd, ~1° nauwkeurig) ---------- */
+/* ---------- Maan (hoofdtermen van de maanbaan, ~0,3° nauwkeurig) ---------- */
 export function moonPosition(date = new Date()) {
   const jd = date.getTime() / 86400000 + 2440587.5;
   const n = jd - 2451545.0;
   const L = (218.316 + 13.176396 * n) * DEG;
   const M = (134.963 + 13.064993 * n) * DEG;
   const F = (93.272 + 13.229350 * n) * DEG;
-  const lon = L + 6.289 * DEG * Math.sin(M);
-  const lat = 5.128 * DEG * Math.sin(F);
-  const km = 385001 - 20905 * Math.cos(M);
+  const D = (297.850 + 12.190749 * n) * DEG;      // gemiddelde elongatie
+  const Ms = (357.529 + 0.98560028 * n) * DEG;     // anomalie zon
+  const lon = L + DEG * (6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D)
+    + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(Ms) - 0.114 * Math.sin(2 * F));
+  const lat = DEG * (5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) + 0.278 * Math.sin(M - F) + 0.173 * Math.sin(2 * D - F));
+  const km = 385001 - 20905 * Math.cos(M) - 3699 * Math.cos(2 * D - M) - 2956 * Math.cos(2 * D);
   const eps = 23.4393 * DEG;
   const x = Math.cos(lat) * Math.cos(lon);
   const y = Math.cos(eps) * Math.cos(lat) * Math.sin(lon) - Math.sin(eps) * Math.sin(lat);
   const z = Math.sin(eps) * Math.cos(lat) * Math.sin(lon) + Math.cos(eps) * Math.sin(lat);
   let ra = Math.atan2(y, x) / DEG; if (ra < 0) ra += 360;
-  return { ra, dec: Math.asin(z) / DEG, km, ly: km / KM_PER_LY };
+  return { ra, dec: Math.asin(z) / DEG, km, ly: km / KM_PER_LY, lon: lon / DEG, date };
 }
 
 /* ---------- Zon (Almanac-benadering, ~0,01°) ---------- */
@@ -81,11 +84,25 @@ export function sunPosition(date = new Date()) {
   const dec = Math.asin(Math.sin(eps) * Math.sin(lon)) / DEG;
   const au = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
   const km = au * KM_PER_AU;
-  return { ra, dec, au, km, ly: km / KM_PER_LY };
+  return { ra, dec, au, km, ly: km / KM_PER_LY, lon: lon / DEG, date };
 }
 
+/** Moment van de volle maan het dichtst bij 'date' (elongatie maan–zon = 180°). */
+export function nearestFullMoon(date = new Date()) {
+  let t = date.getTime();
+  for (let i = 0; i < 12; i++) {
+    const d = ((moonPosition(new Date(t)).lon - sunPosition(new Date(t)).lon - 180) % 360 + 540) % 360 - 180;
+    t -= d / 12.1907 * 86400000; // synodische snelheid ≈ 12,19°/dag
+    if (Math.abs(d) < 1e-4) break;
+  }
+  return new Date(t);
+}
+
+/** Gemeenschappelijk moment voor zon, maan en aardbelichting: de volle maan van de maanfoto. */
+export const SCENE_EPOCH = nearestFullMoon(new Date());
+
 /** Zonsrichting (voor de dag/nacht-belichting van de aarde). */
-export function sunDirection(date = new Date(), out = new THREE.Vector3()) {
+export function sunDirection(date = SCENE_EPOCH, out = new THREE.Vector3()) {
   const s = sunPosition(date);
   return radecToUnit(s.ra, s.dec, out);
 }

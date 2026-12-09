@@ -27,10 +27,10 @@
       "distanceKm": 149597871,
       "distanceRange": [1.553e-5, 1.607e-5],
       "distanceSource": "1 astronomische eenheid = 149.597.871 km (IAU 2012); perihelium 147,1 – aphelium 152,1 miljoen km.",
-      "positionNote": "Positie en afstand worden berekend voor het huidige moment (benadering uit de Astronomical Almanac, ca. 0,01°).",
+      "positionNote": "Berekend voor hetzelfde moment als de maan: de volle maan die het dichtst bij vandaag ligt. Gezien vanaf de aarde staat de zon dan recht tegenover de maan – zoals bij je maanfoto.",
       "description": "Onze eigen ster, in wit licht met zonnevlekken – koelere gebieden met sterke magnetische velden. Het licht doet er ruim 8 minuten over naar de aarde; vergeleken met de Orionnevel staat de zon 85 miljoen keer dichterbij.",
       "photos": [
-        { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "date": "2026-01-02", "fovDeg": 1.483, "paUpDeg": 0, "estimated": true, "note": "Een dag vóór het perihelium (3 jan 2026): afstand 0,983 AE, zonneschijf 32,5′ = 702 px → beeldbreedte 1,483°. Zonne-as P = +1,3°, B0 = −3,2°. De vlekgroepen liggen vrijwel horizontaal, dus de zonne-evenaar ligt horizontaal: noord wijst boven óf onder (±10°). Zonder referentiebeeld van die dag (SDO) is dat niet te beslissen; voorlopig noord boven." }
+        { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "fovDeg": 1.46, "paUpDeg": 0, "estimated": true, "note": "Schaal uit de zonneschijf: 702 px ≈ gemiddelde diameter 32′ → beeldbreedte 1,46°. Oriëntatie: noord boven (geschat)." }
       ]
     },
     {
@@ -42,9 +42,9 @@
       "constellation": "wisselt dagelijks",
       "distanceLy": 4.063e-8,
       "distanceKm": 384400,
-      "distanceRange": [3.840e-8, 4.286e-8],
-      "distanceSource": "Gemiddelde afstand 384.400 km (perigeum 363.300 – apogeum 405.500 km).",
-      "positionNote": "Positie wordt berekend voor het huidige moment met een vereenvoudigde maanbaan (nauwkeurigheid ca. 1°).",
+      "distanceRange": [3.767e-8, 4.299e-8],
+      "distanceSource": "Gemiddeld 384.400 km; uitersten ca. 356.400 km (diepste perigeum) tot 406.700 km (verste apogeum). Volle manen bij het perigeum heten supermaan.",
+      "positionNote": "Je foto toont een volle maan. Daarom staat de maan op de positie van de volle maan die het dichtst bij vandaag ligt (hoofdtermen van de maanbaan, ca. 0,3°), samen met de zon voor datzelfde moment.",
       "description": "Volle maan met heldere strepenkraters Tycho en Copernicus. Op ware schaal staat de maan 1,3 lichtseconde van de aarde – 15 ordes van grootte dichterbij dan Andromeda.",
       "photos": [
         { "src": "images/maan.jpg", "originalFile": "IMG_3455.jpeg", "fovDeg": 0.70, "paUpDeg": 0, "estimated": true }

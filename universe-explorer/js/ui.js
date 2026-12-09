@@ -57,6 +57,7 @@ export function refreshInfo(e, actions, liveOnly = false) {
     rows.push(['RA / Dec', `${esc(fmtRA(ra))} / ${esc(fmtDec(dec))}`]);
     rows.push(['Galactisch l / b', `${fmtNum(g.l, 2)}° / ${fmtNum(g.b, 2)}°`]);
     if (d.constellation) rows.push(['Sterrenbeeld', esc(d.constellation)]);
+    if (e.now) rows.push(['Stand', esc(`volle maan van ${e.now.date.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`)]);
     if (d.positionNote) rows.push(['Positie', esc(d.positionNote)]);
     if (ph) {
       const fovPhys = 2 * e.distanceLy * Math.tan(ph.fovDeg * Math.PI / 360);
