@@ -83,7 +83,7 @@ body:not(.side-open) #side { transform: translateX(calc(-100% - 20px)); opacity:
 #info dt { color: var(--mute); } #info dd { margin: 0; font-variant-numeric: tabular-nums; }
 #info em { color: #e9b26a; font-style: normal; }
 
-#bar { left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 28px); }
+#bar { left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; display: flex; gap: 6px; align-items: center; padding: 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 28px); }
 .sky-only { display: none; gap: 6px; } body.sky .sky-only { display: inline-flex; }
 body.sky #btn-sky { background: var(--gold); color: #1a1407; }
 .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 10px; padding: 2px; margin: 0; }
@@ -113,7 +113,24 @@ body.sky #btn-sky { background: var(--gold); color: #1a1407; }
   body.side-open #info { display: none; }
   #bar { bottom: 8px; }
 }
-@media (max-width: 520px) { .brand p { display: none; } .brand h1 { font-size: 19px; } #bar button, .layers summary { padding: 0 10px; font-size: 13px; } }
+@media (max-width: 520px) { .brand p { display: none; } .brand h1 { font-size: 19px; } }
+
+/* Mobiel: bedieningsbalk over de volle breedte onderaan, twee gelijke rijen */
+@media (max-width: 600px) {
+  #bar { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; width: auto; max-width: none;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; }
+  #bar > button, .layers summary { width: 100%; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  .seg { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
+  .seg span { width: 100%; }
+  .layers, .layers summary { display: block; }
+  .layers summary { display: grid; }
+  .layers > div { right: -6px; bottom: 108px; }
+  body.sky .sky-only { position: fixed; right: 8px; bottom: 132px; flex-direction: column; padding: 6px; border-radius: 12px;
+    background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(14px); }
+  .sky-only button { width: 44px; }
+  #info { bottom: 128px; max-height: 48vh; }
+  #side { bottom: 128px; }
+}
 @media (prefers-reduced-motion: reduce) { #side { transition: none; } }
 .lbl.notext .txt { display: none; }
 .lbl.notext[data-mode=below] { visibility: hidden; }
