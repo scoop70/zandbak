@@ -30,7 +30,7 @@
       "positionNote": "Positie en afstand worden berekend voor het huidige moment (benadering uit de Astronomical Almanac, ca. 0,01°).",
       "description": "Onze eigen ster, in wit licht met zonnevlekken – koelere gebieden met sterke magnetische velden. Het licht doet er ruim 8 minuten over naar de aarde; vergeleken met de Orionnevel staat de zon 85 miljoen keer dichterbij.",
       "photos": [
-        { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "fovDeg": 1.46, "paUpDeg": 0, "estimated": true, "note": "Schaal bepaald uit de zonneschijf (702 px ≈ 32′); oriëntatie onbekend zonder opnamedatum." }
+        { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "date": "2026-01-02", "fovDeg": 1.483, "paUpDeg": 0, "estimated": true, "note": "Een dag vóór het perihelium (3 jan 2026): afstand 0,983 AE, zonneschijf 32,5′ = 702 px → beeldbreedte 1,483°. Zonne-as P = +1,3°, B0 = −3,2°. De vlekgroepen liggen vrijwel horizontaal, dus de zonne-evenaar ligt horizontaal: noord wijst boven óf onder (±10°). Zonder referentiebeeld van die dag (SDO) is dat niet te beslissen; voorlopig noord boven." }
       ]
     },
     {

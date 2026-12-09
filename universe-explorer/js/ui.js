@@ -63,6 +63,7 @@ export function refreshInfo(e, actions, liveOnly = false) {
       rows.push(['Beeldveld', `${fmtNum(ph.fovDeg, 2)}° breed ≈ ${esc(fmtLy(fovPhys))} op die afstand${ph.estimated ? ' <em>(geschat)</em>' : ''}`]);
       rows.push(['Oriëntatie', `bovenrand → PA ${fmtNum(ph.paUpDeg || 0)}°${ph.estimated ? ' <em>(geschat)</em>' : ' (bepaald)'}`]);
       rows.push(['Bestand', `${esc(ph.originalFile)}${ph.px ? ` · ${ph.px[0]}×${ph.px[1]} px` : ''}`]);
+      if (ph.date) rows.push(['Opnamedatum', esc(new Date(ph.date + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }))]);
       if (ph.note) rows.push(['Opname', esc(ph.note)]);
       rows.push(['Weergave', `<span data-live="ex">${esc(exText(e))}</span>`]);
     }
