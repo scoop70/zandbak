@@ -54,7 +54,7 @@ Direct naar een object: `index.html#m42`, `#m31`, `#maan` …
 }
 ```
 
-`kind`: `nebula`, `cluster`, `galaxy`, `reference`, `moon`. Meerdere foto's van één object horen in dezelfde `photos`-lijst.
+`kind`: `nebula`, `cluster`, `galaxy`, `reference`, `moon`, `sun` (maan en zon: positie wordt berekend voor het moment van openen). Meerdere foto's van één object horen in dezelfde `photos`-lijst.
 
 **Tip – plate-solving**: upload de foto naar astrometry.net. De oplossing geeft RA/Dec van het
 beeldcentrum, de pixelschaal (→ `fovDeg` = breedte_px × schaal / 3600) en de oriëntatie
@@ -66,4 +66,4 @@ beeldcentrum, de pixelschaal (→ `fovDeg` = breedte_px × schaal / 3600) en de 
   bepaald uit sterpatronen (NGC 6207 resp. M110).
 * Twee sterrenstelsel-foto's zijn nog niet geïdentificeerd en staan daarom niet in de ruimte.
 * De Melkweg is schematisch; alleen afstand tot het centrum en oriëntatie van het vlak zijn reëel.
-* Maanpositie: vereenvoudigde baan, ~1° nauwkeurig, berekend voor het moment van openen.
+* Maanpositie: vereenvoudigde baan, ~1° nauwkeurig; zonpositie ~0,01°. Beide berekend voor het moment van openen.

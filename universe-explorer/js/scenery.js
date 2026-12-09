@@ -128,7 +128,7 @@ export function createMilkyWay(R0 = 26670) {
 }
 
 /* Afstandsringen in het galactische vlak rond de aarde: de 'schaalbalk' van de 3D-kaart. */
-export const RING_DISTANCES = [1e-8, 1e-6, 1e-4, 0.01, 1, 10, 100, 1000, 10000, 100000, 1e6, 1e7];
+export const RING_DISTANCES = [1e-8, 1e-6, 1.5813e-5, 1.5813e-3, 1, 10, 100, 1000, 10000, 100000, 1e6, 1e7];
 export function createRings() {
   const pts = [];
   for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; pts.push(galToThree(Math.cos(a), Math.sin(a), 0)); }

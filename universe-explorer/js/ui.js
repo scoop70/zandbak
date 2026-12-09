@@ -52,7 +52,7 @@ export function refreshInfo(e, actions, liveOnly = false) {
     rows.push(['Afstand', `<b>${esc(fmtLy(e.distanceLy))}</b>`]);
     if (d.distanceRange) rows.push(['Spreiding', `${esc(fmtLyShort(d.distanceRange[0]))} – ${esc(fmtLyShort(d.distanceRange[1]))}`]);
     if (d.distanceSource) rows.push(['Bron', esc(d.distanceSource)]);
-    const ra = e.kind === 'moon' ? e.moonNow.ra : d.ra, dec = e.kind === 'moon' ? e.moonNow.dec : d.dec;
+    const ra = e.now ? e.now.ra : d.ra, dec = e.now ? e.now.dec : d.dec;
     const g = eqToGal(ra, dec);
     rows.push(['RA / Dec', `${esc(fmtRA(ra))} / ${esc(fmtDec(dec))}`]);
     rows.push(['Galactisch l / b', `${fmtNum(g.l, 2)}° / ${fmtNum(g.b, 2)}°`]);

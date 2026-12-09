@@ -17,6 +17,23 @@
       "description": "Het centrale referentiepunt van deze atlas. Alle posities zijn geocentrisch: richting uit RA/Dec, afstand langs de zichtlijn. De y-as van de 3D-ruimte wijst naar de hemelnoordpool."
     },
     {
+      "id": "zon",
+      "kind": "sun",
+      "name": "Zon",
+      "catalog": [],
+      "type": "Ster – gele dwerg (G2V)",
+      "constellation": "wisselt door het jaar (dierenriem)",
+      "distanceLy": 1.581e-5,
+      "distanceKm": 149597871,
+      "distanceRange": [1.553e-5, 1.607e-5],
+      "distanceSource": "1 astronomische eenheid = 149.597.871 km (IAU 2012); perihelium 147,1 – aphelium 152,1 miljoen km.",
+      "positionNote": "Positie en afstand worden berekend voor het huidige moment (benadering uit de Astronomical Almanac, ca. 0,01°).",
+      "description": "Onze eigen ster, in wit licht met zonnevlekken – koelere gebieden met sterke magnetische velden. Het licht doet er ruim 8 minuten over naar de aarde; vergeleken met de Orionnevel staat de zon 85 miljoen keer dichterbij.",
+      "photos": [
+        { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "fovDeg": 1.46, "paUpDeg": 0, "estimated": true, "note": "Schaal bepaald uit de zonneschijf (702 px ≈ 32′); oriëntatie onbekend zonder opnamedatum." }
+      ]
+    },
+    {
       "id": "maan",
       "kind": "moon",
       "name": "Maan",

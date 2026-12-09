@@ -26,7 +26,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .lbl[data-mode=below] .dot { display: none; }
 .lbl[data-mode=dot] { translate: -7px -50%; }
 .lbl .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); box-shadow: 0 0 0 3px rgba(127,166,201,.18), 0 0 12px rgba(127,166,201,.6); flex: none; }
-.lbl-galaxy .dot { background: #f0d9b5; } .lbl-reference .dot { background: #ffb36b; border-radius: 2px; } .lbl-moon .dot { background: #ddd; }
+.lbl-galaxy .dot { background: #f0d9b5; } .lbl-reference .dot { background: #ffb36b; border-radius: 2px; } .lbl-moon .dot { background: #ddd; } .lbl-sun .dot { background: #ff9a3c; box-shadow: 0 0 0 3px rgba(255,154,60,.25), 0 0 14px rgba(255,154,60,.8); }
 .lbl .txt { display: flex; flex-direction: column; align-items: inherit; line-height: 1.2; padding: 3px 7px; border-radius: 6px; background: rgba(2,4,10,.55); backdrop-filter: blur(4px); text-align: center; }
 .lbl[data-mode=dot] .txt { align-items: flex-start; text-align: left; }
 .lbl .nm { font-size: 13px; font-weight: 600; letter-spacing: .01em; }

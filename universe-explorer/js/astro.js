@@ -69,14 +69,25 @@ export function moonPosition(date = new Date()) {
   return { ra, dec: Math.asin(z) / DEG, km, ly: km / KM_PER_LY };
 }
 
-/** Zonsrichting (voor de dag/nacht-belichting van de aarde). */
-export function sunDirection(date = new Date(), out = new THREE.Vector3()) {
+/* ---------- Zon (Almanac-benadering, ~0,01°) ---------- */
+export const KM_PER_AU = 149597870.7;
+export function sunPosition(date = new Date()) {
   const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0;
   const g = (357.529 + 0.98560028 * n) * DEG;
   const q = 280.459 + 0.98564736 * n;
   const lon = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * DEG;
-  const eps = 23.439 * DEG;
-  return eqToThree(Math.cos(lon), Math.cos(eps) * Math.sin(lon), Math.sin(eps) * Math.sin(lon), out);
+  const eps = (23.439 - 0.00000036 * n) * DEG;
+  let ra = Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon)) / DEG; if (ra < 0) ra += 360;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lon)) / DEG;
+  const au = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
+  const km = au * KM_PER_AU;
+  return { ra, dec, au, km, ly: km / KM_PER_LY };
+}
+
+/** Zonsrichting (voor de dag/nacht-belichting van de aarde). */
+export function sunDirection(date = new Date(), out = new THREE.Vector3()) {
+  const s = sunPosition(date);
+  return radecToUnit(s.ra, s.dec, out);
 }
 
 /* ---------- Opmaak (nl-NL) ---------- */
@@ -84,12 +95,13 @@ const nf = (d) => new Intl.NumberFormat('nl-NL', { maximumFractionDigits: d });
 export function fmtLy(ly) {
   if (ly === 0) return '0 lj';
   if (ly < 1e-6) return `${nf(0).format(ly * KM_PER_LY)} km (${nf(2).format(ly * 31557600)} lichtseconde)`;
-  if (ly < 0.1) return `${nf(1).format(ly * 63241)} AE`;
+  if (ly < 0.1) return `${nf(ly * 63241 < 10 ? 3 : 0).format(ly * 63241)} AE (${nf(1).format(ly * 525960)} lichtminuut)`;
   if (ly >= 1e6) return `${nf(2).format(ly / 1e6)} miljoen lj`;
   return `${nf(ly < 10 ? 2 : 0).format(ly)} lj`;
 }
 export function fmtLyShort(ly) {
   if (ly < 1e-6) return `${nf(0).format(ly * KM_PER_LY)} km`;
+  if (ly < 0.1) return `${nf(ly * 63241 < 10 ? 2 : 0).format(ly * 63241)} AE`;
   if (ly >= 1e6) return `${nf(2).format(ly / 1e6)} mln lj`;
   return `${nf(ly < 10 ? 2 : 0).format(ly)} lj`;
 }

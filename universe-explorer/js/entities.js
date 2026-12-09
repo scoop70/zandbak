@@ -1,6 +1,6 @@
 // Objecten uit de dataset → 3D-entiteiten (fotopaneel, symbool, label, zichtlijn).
 import * as THREE from 'three';
-import { DEG, radecToUnit, radial, moonPosition, fmtLyShort } from './astro.js';
+import { DEG, radecToUnit, radial, moonPosition, sunPosition, fmtLyShort } from './astro.js';
 
 const loader = new THREE.TextureLoader();
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -18,9 +18,10 @@ export class Entity {
     this.pos = new THREE.Vector3();
     this.rect = null; this.state = 'hidden'; this.cluster = 0; this.exaggeration = 1;
 
-    if (data.kind === 'moon') {
-      const m = moonPosition();
-      this.unit = radecToUnit(m.ra, m.dec); this.distanceLy = m.ly; this.moonNow = m;
+    if (data.kind === 'moon' || data.kind === 'sun') {
+      // positie berekend voor het moment van openen (verandert dagelijks)
+      const m = data.kind === 'moon' ? moonPosition() : sunPosition();
+      this.unit = radecToUnit(m.ra, m.dec); this.distanceLy = m.ly; this.now = m;
     } else if (data.kind === 'earth') {
       this.unit = new THREE.Vector3(); this.distanceLy = 0;
     } else {
