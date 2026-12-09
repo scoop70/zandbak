@@ -1,0 +1,104 @@
+// Astronomische hulpfuncties: coördinaatstelsels, schaaltransformatie, maanpositie, opmaak.
+// Wereldassen (three.js): +x = RA 0h op de evenaar, +y = hemelnoordpool, -z = RA 6h.
+// Eenheid in lineaire modus: 1 = 1 lichtjaar.
+import * as THREE from 'three';
+
+export const DEG = Math.PI / 180;
+export const KM_PER_LY = 9.4607e12;
+
+/** Equatoriale cartesische vector (x→RA0, y→RA6h, z→NCP) naar three.js-assen. */
+export function eqToThree(x, y, z, out = new THREE.Vector3()) {
+  return out.set(x, z, -y);
+}
+
+/** Eenheidsvector voor RA/Dec in graden. */
+export function radecToUnit(raDeg, decDeg, out = new THREE.Vector3()) {
+  const a = raDeg * DEG, d = decDeg * DEG;
+  return eqToThree(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d), out);
+}
+
+// IAU-rotatiematrix ICRS → galactisch (Hipparcos, ESA 1997).
+const G = [
+  [-0.0548755604, -0.8734370902, -0.4838350155],
+  [ 0.4941094279, -0.4448296300,  0.7469822445],
+  [-0.8676661490, -0.1980763734,  0.4559837762],
+];
+
+/** RA/Dec → galactische lengte/breedte (graden). */
+export function eqToGal(raDeg, decDeg) {
+  const a = raDeg * DEG, d = decDeg * DEG;
+  const v = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+  const g = G.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  let l = Math.atan2(g[1], g[0]) / DEG; if (l < 0) l += 360;
+  return { l, b: Math.asin(g[2]) / DEG };
+}
+
+/** Galactische cartesische vector (x→GC, y→l=90°, z→NGP) naar three.js-assen. */
+export function galToThree(gx, gy, gz, out = new THREE.Vector3()) {
+  // equatoriaal = Gᵀ · galactisch
+  const x = G[0][0] * gx + G[1][0] * gy + G[2][0] * gz;
+  const y = G[0][1] * gx + G[1][1] * gy + G[2][1] * gz;
+  const z = G[0][2] * gx + G[1][2] * gy + G[2][2] * gz;
+  return eqToThree(x, y, z, out);
+}
+
+/* ---------- Radiale schaal ----------
+ * Lineair: r = d (astronomisch correct, 1 eenheid = 1 lj).
+ * Logaritmisch: r = K·log10(1 + d/d0). Richtingen blijven exact; alleen de afstand
+ * langs de zichtlijn wordt gecomprimeerd (vergelijkbaar met een kaartprojectie die
+ * hoeken behoudt maar afstanden vervormt). t ∈ [0,1] mengt beide voor animaties. */
+export const LOG_K = 1000, LOG_D0 = 1;
+export function radialLog(d) { return LOG_K * Math.log10(1 + d / LOG_D0); }
+export function radial(d, t) { return t <= 0 ? d : t >= 1 ? radialLog(d) : d + (radialLog(d) - d) * t; }
+
+/* ---------- Maan (vereenvoudigd, ~1° nauwkeurig) ---------- */
+export function moonPosition(date = new Date()) {
+  const jd = date.getTime() / 86400000 + 2440587.5;
+  const n = jd - 2451545.0;
+  const L = (218.316 + 13.176396 * n) * DEG;
+  const M = (134.963 + 13.064993 * n) * DEG;
+  const F = (93.272 + 13.229350 * n) * DEG;
+  const lon = L + 6.289 * DEG * Math.sin(M);
+  const lat = 5.128 * DEG * Math.sin(F);
+  const km = 385001 - 20905 * Math.cos(M);
+  const eps = 23.4393 * DEG;
+  const x = Math.cos(lat) * Math.cos(lon);
+  const y = Math.cos(eps) * Math.cos(lat) * Math.sin(lon) - Math.sin(eps) * Math.sin(lat);
+  const z = Math.sin(eps) * Math.cos(lat) * Math.sin(lon) + Math.cos(eps) * Math.sin(lat);
+  let ra = Math.atan2(y, x) / DEG; if (ra < 0) ra += 360;
+  return { ra, dec: Math.asin(z) / DEG, km, ly: km / KM_PER_LY };
+}
+
+/** Zonsrichting (voor de dag/nacht-belichting van de aarde). */
+export function sunDirection(date = new Date(), out = new THREE.Vector3()) {
+  const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0;
+  const g = (357.529 + 0.98560028 * n) * DEG;
+  const q = 280.459 + 0.98564736 * n;
+  const lon = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * DEG;
+  const eps = 23.439 * DEG;
+  return eqToThree(Math.cos(lon), Math.cos(eps) * Math.sin(lon), Math.sin(eps) * Math.sin(lon), out);
+}
+
+/* ---------- Opmaak (nl-NL) ---------- */
+const nf = (d) => new Intl.NumberFormat('nl-NL', { maximumFractionDigits: d });
+export function fmtLy(ly) {
+  if (ly === 0) return '0 lj';
+  if (ly < 1e-6) return `${nf(0).format(ly * KM_PER_LY)} km (${nf(2).format(ly * 31557600)} lichtseconde)`;
+  if (ly < 0.1) return `${nf(1).format(ly * 63241)} AE`;
+  if (ly >= 1e6) return `${nf(2).format(ly / 1e6)} miljoen lj`;
+  return `${nf(ly < 10 ? 2 : 0).format(ly)} lj`;
+}
+export function fmtLyShort(ly) {
+  if (ly < 1e-6) return `${nf(0).format(ly * KM_PER_LY)} km`;
+  if (ly >= 1e6) return `${nf(2).format(ly / 1e6)} mln lj`;
+  return `${nf(ly < 10 ? 2 : 0).format(ly)} lj`;
+}
+export function fmtRA(deg) {
+  const h = deg / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m), s = (m - mm) * 60;
+  return `${hh}h ${String(mm).padStart(2, '0')}m ${s.toFixed(1).padStart(4, '0')}s`;
+}
+export function fmtDec(deg) {
+  const sg = deg < 0 ? '−' : '+', a = Math.abs(deg), d = Math.floor(a), m = (a - d) * 60, mm = Math.floor(m), s = (m - mm) * 60;
+  return `${sg}${d}° ${String(mm).padStart(2, '0')}′ ${s.toFixed(0).padStart(2, '0')}″`;
+}
+export const fmtNum = (v, d = 0) => nf(d).format(v);

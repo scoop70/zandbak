@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universe Explorer</title>
+<meta name="claude:search" content="Interactieve 3D-atlas van het heelal met de aarde als middelpunt. Eigen astrofoto's van nevels, sterrenhopen, de maan en het Andromedastelsel zweven als beeldpanelen op hun werkelijke positie en afstand. Draaien, zoomen, naar objecten vliegen en vanaf de aarde rondkijken, met lineaire of logaritmische afstandsschaal. Lijkt op een planetarium gecombineerd met een fotogalerij.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-scale="lin">
+<canvas id="view" aria-label="3D-weergave van het heelal"></canvas>
+<div id="labels"></div>
+
+<header class="brand">
+  <button type="button" id="btn-side" aria-label="Objectenlijst">☰</button>
+  <div>
+    <h1>Universe Explorer</h1>
+    <p>Eigen astrofoto's op hun ware plek – de aarde in het midden</p>
+  </div>
+</header>
+
+<aside id="side">
+  <input id="search" type="search" placeholder="Zoek object of catalogus (M42, NGC…)" autocomplete="off">
+  <h3>Objecten <small>gesorteerd op afstand · balk = log-afstand</small></h3>
+  <ul id="obj-list"></ul>
+  <h3>Nog niet geplaatst</h3>
+  <p class="hint">Deze foto's tonen een object dat ik niet met zekerheid kan identificeren. Geef de naam of plate-solve ze; dan krijgen ze een plek.</p>
+  <div id="unplaced"></div>
+  <details class="about">
+    <summary>Over schaal en nauwkeurigheid</summary>
+    <p><b>Posities</b> zijn geocentrisch: richting uit RA/Dec (J2000), afstand langs de zichtlijn. In de lineaire schaal is 1 eenheid = 1 lichtjaar; onderlinge afstanden zijn dus astronomisch correct.</p>
+    <p><b>Logaritmische schaal</b> comprimeert alleen de afstand vanaf de aarde (r = 1000·log₁₀(1+d)); richtingen en hoekgroottes vanaf de aarde blijven exact. Vergelijk het met een kaartprojectie: bewust gekozen vervorming.</p>
+    <p><b>Panelen</b> hebben op ware schaal de werkelijke hoekgrootte van je foto. Met "Vergroten" krijgen ze een minimale schermgrootte (zoals puntsymbolen in een GIS); hun positie verandert daarbij nooit. Overlappende panelen worden gegeneraliseerd tot punten; "+N" telt verborgen objecten.</p>
+    <p><b>Melkweg</b> is schematisch (spiraalarmen illustratief), maar geplaatst met de echte afstand tot het centrum en de IAU-oriëntatie van het galactische vlak.</p>
+  </details>
+</aside>
+
+<section id="info" hidden aria-live="polite"></section>
+
+<div id="hud">
+  <div id="hud-dist">–</div>
+  <div id="hud-scale"><span id="hud-bar"></span><span id="hud-bar-txt"></span></div>
+</div>
+
+<nav id="bar" aria-label="Bediening">
+  <button type="button" id="btn-reset" title="Overzicht (R)">Overzicht</button>
+  <button type="button" id="btn-earth">Aarde</button>
+  <button type="button" id="btn-sky" title="Vrij rondkijken vanaf de aarde">Vanaf aarde</button>
+  <span class="sky-only"><button type="button" id="btn-zoom-in" aria-label="Inzoomen">+</button><button type="button" id="btn-zoom-out" aria-label="Uitzoomen">−</button></span>
+  <fieldset class="seg"><legend class="sr">Afstandsschaal</legend>
+    <label><input type="radio" name="scale" value="lin" checked><span>Lineair</span></label>
+    <label><input type="radio" name="scale" value="log"><span>Log</span></label>
+  </fieldset>
+  <details class="layers"><summary>Lagen</summary>
+    <div>
+      <label><input type="checkbox" id="tg-mw" checked> Melkweg (schematisch)</label>
+      <label><input type="checkbox" id="tg-rings" checked> Afstandsringen</label>
+      <label><input type="checkbox" id="tg-labels" checked> Labels</label>
+      <label><input type="checkbox" id="tg-lines"> Alle zichtlijnen</label>
+      <label><input type="checkbox" id="tg-ex" checked> Panelen vergroten</label>
+      <label><input type="checkbox" id="tg-add"> Naadloos mengen</label>
+    </div>
+  </details>
+</nav>
+
+<p id="status" hidden></p>
+<noscript><p id="status">Deze atlas heeft JavaScript en WebGL nodig.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
