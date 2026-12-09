@@ -116,18 +116,36 @@
       ]
     },
     {
-      "id": "sluier",
+      "id": "ngc6960",
       "kind": "nebula",
-      "name": "Sluiernevel (Cygnus Loop)",
-      "catalog": ["NGC 6960", "NGC 6992", "C34", "C33"],
-      "type": "Supernovarest",
+      "name": "Sluiernevel West (Heksenbezem)",
+      "catalog": ["NGC 6960", "C34"],
+      "type": "Supernovarest (deel van de Cygnus Loop)",
       "constellation": "Zwaan (Cygnus)",
-      "ra": 312.75, "dec": 30.67,
+      "ra": 311.408, "dec": 30.717,
       "distanceLy": 2400,
       "distanceRange": [2200, 2600],
       "distanceSource": "Fesen e.a. 2018 (Gaia-sterren voor/achter de rest): 735 ± 25 pc.",
-      "description": "De uitdijende schil van een ster die 10.000–20.000 jaar geleden explodeerde; ca. 3° aan de hemel. Nog geen eigen foto – de positie staat al klaar.",
-      "photos": []
+      "description": "De westrand van de Cygnus Loop, de uitdijende schokgolf van een ster die 10.000–20.000 jaar geleden explodeerde. De heldere ster 52 Cygni staat toevallig op de voorgrond (ca. 200 lj). Rood = waterstof, blauw = zuurstof.",
+      "photos": [
+        { "src": "images/ngc6960-sluiernevel-west.jpg", "originalFile": "IMG_0082.jpeg", "fovDeg": 1.11, "paUpDeg": 0, "estimated": true, "note": "Staande uitsnede; schaal geschat uit de lengte van het filament ten noorden van 52 Cyg (~4,1″/px). Pickering's Driehoek linksboven wijst op noord boven, oost links." }
+      ]
+    },
+    {
+      "id": "ngc6992",
+      "kind": "nebula",
+      "name": "Sluiernevel Oost",
+      "catalog": ["NGC 6992", "NGC 6995", "C33"],
+      "type": "Supernovarest (deel van de Cygnus Loop)",
+      "constellation": "Zwaan (Cygnus)",
+      "ra": 314.10, "dec": 31.717,
+      "distanceLy": 2400,
+      "distanceRange": [2200, 2600],
+      "distanceSource": "Fesen e.a. 2018 (Gaia-sterren voor/achter de rest): 735 ± 25 pc.",
+      "description": "De oostrand van dezelfde supernovarest als de Heksenbezem, 2,6° verderop aan de hemel – op deze afstand ruim 100 lichtjaar ervandaan. Rechtsboven de zwakke slierten van Pickering's Driehoek.",
+      "photos": [
+        { "src": "images/ngc6992-sluiernevel-oost.jpg", "originalFile": "IMG_9976.jpeg", "fovDeg": 2.93, "paUpDeg": 0, "estimated": true, "note": "Volledig beeld (DWARF 3-beeldveld ≈ 2,93°); het nevelcentrum ligt iets rechts-onder het beeldmidden." }
+      ]
     },
     {
       "id": "ngc2237",
@@ -144,6 +162,22 @@
       "photos": [
         { "src": "images/ngc2237-rozetnevel.jpg", "originalFile": "IMG_5222.jpeg", "fovDeg": 2.93, "paUpDeg": 0, "estimated": true },
         { "src": "images/ngc2244-rozetnevel-kern.jpg", "originalFile": "IMG_2275.jpeg", "fovDeg": 1.3, "paUpDeg": 0, "estimated": true, "note": "Detailopname van de kern (NGC 2244)" }
+      ]
+    },
+    {
+      "id": "ngc6888",
+      "kind": "nebula",
+      "name": "Halvemaannevel (Crescent)",
+      "catalog": ["NGC 6888", "C27"],
+      "type": "Windbel rond een Wolf-Rayetster",
+      "constellation": "Zwaan (Cygnus)",
+      "ra": 303.030, "dec": 38.355,
+      "distanceLy": 5000,
+      "distanceRange": [4700, 6300],
+      "distanceSource": "Klassiek ~1,5 kpc; Gaia-parallax van de centrale ster WR 136 ~1,9 kpc.",
+      "description": "Een schil van gas, weggeblazen door de extreem hete Wolf-Rayetster WR 136 die over enkele honderdduizenden jaren als supernova eindigt. Het rode waas eromheen hoort bij het stervormingsgebied in de Zwaan.",
+      "photos": [
+        { "src": "images/ngc6888-halvemaannevel.jpg", "originalFile": "IMG_9972.jpeg", "fovDeg": 2.93, "paUpDeg": 0, "estimated": true, "note": "Volledig beeld (DWARF 3-beeldveld ≈ 2,93°); nevel ≈ 18′ × 12′." }
       ]
     },
     {
@@ -177,20 +211,6 @@
       "photos": [
         { "src": "images/m13-hercules.jpg", "originalFile": "IMG_9058.jpeg", "fovDeg": 2.95, "paUpDeg": 180, "estimated": false, "note": "Schaal en oriëntatie afgeleid uit M13 → NGC 6207 (28′)" }
       ]
-    },
-    {
-      "id": "gc",
-      "kind": "reference",
-      "name": "Centrum Melkweg",
-      "catalog": ["Sgr A*"],
-      "type": "Referentiepunt – superzwaar zwart gat",
-      "constellation": "Boogschutter (Sagittarius)",
-      "ra": 266.4168, "dec": -29.0078,
-      "distanceLy": 26670,
-      "distanceRange": [26000, 27000],
-      "distanceSource": "GRAVITY Collaboration (2019): 8,178 kpc.",
-      "description": "Het centrum van ons sterrenstelsel. De Melkwegschijf in deze atlas is schematisch, maar gepositioneerd met deze afstand en de IAU-oriëntatie van het galactische vlak.",
-      "photos": []
     },
     {
       "id": "m31",
