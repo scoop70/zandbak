@@ -1,6 +1,6 @@
 // Objecten uit de dataset → 3D-entiteiten (fotopaneel, symbool, label, zichtlijn).
 import * as THREE from 'three';
-import { DEG, radecToUnit, radial, moonPosition, sunPosition, fmtLyShort, SCENE_EPOCH } from './astro.js';
+import { DEG, radecToUnit, radial, moonPosition, sunPosition, brightLimbPA, fmtLyShort, SCENE_EPOCH } from './astro.js';
 
 const loader = new THREE.TextureLoader();
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -19,9 +19,7 @@ export class Entity {
     this.rect = null; this.state = 'hidden'; this.cluster = 0; this.exaggeration = 1;
 
     if (data.kind === 'moon' || data.kind === 'sun') {
-      // zon en maan voor hetzelfde moment: de volle maan die bij de maanfoto past
-      const m = data.kind === 'moon' ? moonPosition(SCENE_EPOCH) : sunPosition(SCENE_EPOCH);
-      this.unit = radecToUnit(m.ra, m.dec); this.distanceLy = m.ly; this.now = m;
+      this.setEpoch(SCENE_EPOCH, false); // zon en maan voor hetzelfde moment (de fase van de maanfoto)
     } else if (data.kind === 'earth') {
       this.unit = new THREE.Vector3(); this.distanceLy = 0;
     } else {
@@ -35,10 +33,10 @@ export class Entity {
     el.innerHTML = '<span class="dot"></span><span class="txt"><span class="nm"></span><span class="ds"></span></span><span class="cl"></span>';
     const cat = (data.catalog && data.catalog[0]) || '';
     el.querySelector('.nm').textContent = cat && cat !== data.name ? `${cat} · ${data.name}` : data.name;
-    el.querySelector('.ds').textContent = data.kind === 'earth' ? 'referentiepunt' : fmtLyShort(this.distanceLy);
+    this.label = el;
+    this.updateDistanceText();
     el.addEventListener('click', (e) => { e.stopPropagation(); onPick(this); });
     labelLayer.appendChild(el);
-    this.label = el;
     this.labelW = 0;
 
     // Zichtlijn aarde → object (vervaagt richting aarde)
@@ -51,6 +49,29 @@ export class Entity {
 
     this.photos = data.photos || [];
     if (this.photos.length) this.buildPanel();
+  }
+
+  /** Zon/maan: positie en afstand voor een bepaald moment; maanfoto's draaien mee met de zon. */
+  setEpoch(date, refresh = true) {
+    const m = this.kind === 'moon' ? moonPosition(date) : sunPosition(date);
+    this.unit = radecToUnit(m.ra, m.dec); this.distanceLy = m.ly; this.now = m;
+    if (this.kind === 'moon') this.sunNow = sunPosition(date);
+    if (refresh) { this.updateDistanceText(); if (this.panel) this.applyOrientation(); }
+  }
+
+  updateDistanceText() {
+    if (!this.label) return;
+    this.label.querySelector('.ds').textContent = this.kind === 'earth' ? 'referentiepunt' : fmtLyShort(this.distanceLy);
+    this.labelW = 0;
+  }
+
+  /** Paneelrotatie: vaste positiehoek, of (maan) zo dat de verlichte rand naar de zon wijst. */
+  applyOrientation() {
+    const ph = this.photos[this.photoIndex];
+    let pa = ph.paUpDeg || 0;
+    if (ph.litLimbCwDeg != null && this.now && this.sunNow) pa = brightLimbPA(this.now, this.sunNow) + ph.litLimbCwDeg;
+    this.paUp = (pa % 360 + 360) % 360;
+    this.panel.rotation.set(0, 0, this.paUp * DEG);
   }
 
   buildPanel() {
@@ -74,7 +95,7 @@ export class Entity {
     const ph = this.photos[i];
     this.fov = ph.fovDeg * DEG;
     this.aspect = 1;
-    this.panel.rotation.set(0, 0, (ph.paUpDeg || 0) * DEG);
+    this.applyOrientation();
     const tex = loader.load(ph.src, (t) => {
       this.aspect = t.image.width / t.image.height; // oorspronkelijke beeldverhouding, geen crop
       ph.px = [t.image.width, t.image.height];

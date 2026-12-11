@@ -66,4 +66,4 @@ beeldcentrum, de pixelschaal (→ `fovDeg` = breedte_px × schaal / 3600) en de 
   bepaald uit sterpatronen (NGC 6207 resp. M110).
 * Twee sterrenstelsel-foto's zijn nog niet geïdentificeerd en staan daarom niet in de ruimte.
 * De Melkweg is schematisch; alleen afstand tot het centrum en oriëntatie van het vlak zijn reëel.
-* Zon en maan staan op hetzelfde moment: de volle maan die het dichtst bij de openingsdatum ligt (past bij de volle-maanfoto). Maan ~0,3°, zon ~0,01° nauwkeurig.
+* Zon en maan staan op hetzelfde moment: de datum het dichtst bij de openingsdatum met dezelfde maanfase als de gekozen maanfoto (`elongationDeg`). Maanfoto's met `litLimbCwDeg` worden gedraaid zodat de verlichte rand naar de zon wijst. Maan ~0,3°, zon ~0,01° nauwkeurig.

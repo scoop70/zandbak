@@ -1,7 +1,7 @@
 // Universe Explorer – opstart, renderlus, camera-navigatie en generalisatie (declutter).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { radial, fmtLyShort, galToThree } from './astro.js';
+import { radial, fmtLyShort, galToThree, nearestPhase, sunDirection } from './astro.js';
 import { createSky, createEarth, createMilkyWay, createRings } from './scenery.js';
 import { Entity } from './entities.js';
 import { buildSidebar, showInfo, hideInfo, refreshInfo, setStatus } from './ui.js';
@@ -165,12 +165,32 @@ function pointSkyAt(ent) {
 function skyZoom(f) { camera.fov = Math.min(100, Math.max(0.5, camera.fov * f)); camera.updateProjectionMatrix(); }
 canvas.addEventListener('wheel', (e) => { if (S.mode === 'sky') { e.preventDefault(); skyZoom(e.deltaY > 0 ? 1.1 : 0.9); } }, { passive: false });
 
+// ---------- maanfase: zon en maan volgen de gekozen maanfoto ----------
+function applyMoonPhase(moon) {
+  const ph = moon.photos[moon.photoIndex];
+  const date = nearestPhase(new Date(), ph.elongationDeg ?? 180);
+  for (const e of S.entities) {
+    if (e.kind !== 'moon' && e.kind !== 'sun') continue;
+    e.setEpoch(date);
+    const d = document.querySelector(`#obj-list button[data-id="${e.id}"] .d`);
+    if (d) d.textContent = fmtLyShort(e.distanceLy);
+  }
+  sunDirection(date, earth.mesh.material.uniforms.uSun.value);
+  if (S.selected === moon && S.mode !== 'sky') flyTo(viewFor(moon), moon, 1600);
+  else if (S.selected === moon && S.mode === 'sky') pointSkyAt(moon);
+}
+function switchPhoto(e, i) {
+  e.setPhoto(i); e.setBlend(S.additive);
+  if (e.kind === 'moon') applyMoonPhase(e);
+  setTimeout(() => refreshInfo(e, actions), 300);
+}
+
 // ---------- acties voor UI ----------
 const actions = {
   flyTo: (e) => select(e, true),
   fromEarth: (e) => { pointSkyAt(e); },
-  nextPhoto: (e) => { e.setPhoto((e.photoIndex + 1) % e.photos.length); e.setBlend(S.additive); setTimeout(() => refreshInfo(e, actions), 300); },
-  setPhoto: (e, i) => { e.setPhoto(i); e.setBlend(S.additive); setTimeout(() => refreshInfo(e, actions), 300); },
+  nextPhoto: (e) => switchPhoto(e, (e.photoIndex + 1) % e.photos.length),
+  setPhoto: (e, i) => switchPhoto(e, i),
   close: () => setSelected(null),
 };
 

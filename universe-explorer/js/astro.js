@@ -87,19 +87,39 @@ export function sunPosition(date = new Date()) {
   return { ra, dec, au, km, ly: km / KM_PER_LY, lon: lon / DEG, date };
 }
 
-/** Moment van de volle maan het dichtst bij 'date' (elongatie maan–zon = 180°). */
-export function nearestFullMoon(date = new Date()) {
+/** Moment het dichtst bij 'date' waarop de maan een gegeven elongatie heeft
+ *  (lengteverschil maan − zon: 0° = nieuw, 90° = eerste kwartier, 180° = vol, 270° = laatste kwartier). */
+export function nearestPhase(date = new Date(), elongDeg = 180) {
   let t = date.getTime();
   for (let i = 0; i < 12; i++) {
-    const d = ((moonPosition(new Date(t)).lon - sunPosition(new Date(t)).lon - 180) % 360 + 540) % 360 - 180;
+    const d = ((moonPosition(new Date(t)).lon - sunPosition(new Date(t)).lon - elongDeg) % 360 + 540) % 360 - 180;
     t -= d / 12.1907 * 86400000; // synodische snelheid ≈ 12,19°/dag
     if (Math.abs(d) < 1e-4) break;
   }
   return new Date(t);
 }
 
-/** Gemeenschappelijk moment voor zon, maan en aardbelichting: de volle maan van de maanfoto. */
+export const nearestFullMoon = (date = new Date()) => nearestPhase(date, 180);
+
+/** Startmoment voor zon, maan en aardbelichting: de volle maan van de eerste maanfoto. */
 export const SCENE_EPOCH = nearestFullMoon(new Date());
+
+/** Positiehoek (N via O) van het midden van de verlichte maanrand (Meeus 48.5). */
+export function brightLimbPA(moon, sun) {
+  const a = (sun.ra - moon.ra) * DEG, d0 = sun.dec * DEG, d = moon.dec * DEG;
+  const chi = Math.atan2(Math.cos(d0) * Math.sin(a), Math.sin(d0) * Math.cos(d) - Math.cos(d0) * Math.sin(d) * Math.cos(a)) / DEG;
+  return (chi + 360) % 360;
+}
+
+/** Naam van de maanfase bij een elongatie (lengteverschil maan − zon, graden). */
+export function phaseName(el) {
+  el = (el % 360 + 360) % 360;
+  if (el < 6 || el > 354) return 'nieuwe maan';
+  if (Math.abs(el - 180) < 6) return 'volle maan';
+  if (Math.abs(el - 90) < 6) return 'eerste kwartier';
+  if (Math.abs(el - 270) < 6) return 'laatste kwartier';
+  return el < 90 ? 'wassende sikkel' : el < 180 ? 'wassende maan' : el < 270 ? 'afnemende maan' : 'afnemende sikkel';
+}
 
 /** Zonsrichting (voor de dag/nacht-belichting van de aarde). */
 export function sunDirection(date = SCENE_EPOCH, out = new THREE.Vector3()) {

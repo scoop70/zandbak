@@ -27,7 +27,7 @@
       "distanceKm": 149597871,
       "distanceRange": [1.553e-5, 1.607e-5],
       "distanceSource": "1 astronomische eenheid = 149.597.871 km (IAU 2012); perihelium 147,1 – aphelium 152,1 miljoen km.",
-      "positionNote": "Berekend voor hetzelfde moment als de maan: de volle maan die het dichtst bij vandaag ligt. Gezien vanaf de aarde staat de zon dan recht tegenover de maan – zoals bij je maanfoto.",
+      "positionNote": "Berekend voor hetzelfde moment als de maan: de datum het dichtst bij vandaag met dezelfde maanfase als de gekozen maanfoto. Bij de volle maan staat de zon recht tegenover de maan; wissel van maanfoto en de zon schuift mee.",
       "description": "Onze eigen ster, in wit licht met zonnevlekken – koelere gebieden met sterke magnetische velden. Het licht doet er ruim 8 minuten over naar de aarde; vergeleken met de Orionnevel staat de zon 85 miljoen keer dichterbij.",
       "photos": [
         { "src": "images/zon.jpg", "originalFile": "IMG_3346.jpeg", "fovDeg": 1.46, "paUpDeg": 0, "estimated": true, "note": "Schaal uit de zonneschijf: 702 px ≈ gemiddelde diameter 32′ → beeldbreedte 1,46°. Oriëntatie: noord boven (geschat)." }
@@ -44,10 +44,12 @@
       "distanceKm": 384400,
       "distanceRange": [3.767e-8, 4.299e-8],
       "distanceSource": "Gemiddeld 384.400 km; uitersten ca. 356.400 km (diepste perigeum) tot 406.700 km (verste apogeum). Volle manen bij het perigeum heten supermaan.",
-      "positionNote": "Je foto toont een volle maan. Daarom staat de maan op de positie van de volle maan die het dichtst bij vandaag ligt (hoofdtermen van de maanbaan, ca. 0,3°), samen met de zon voor datzelfde moment.",
-      "description": "Volle maan met heldere strepenkraters Tycho en Copernicus. Op ware schaal staat de maan 1,3 lichtseconde van de aarde – 15 ordes van grootte dichterbij dan Andromeda.",
+      "positionNote": "Zon en maan staan op het moment het dichtst bij vandaag waarop de maan dezelfde fase heeft als de gekozen foto (hoofdtermen van de maanbaan, ca. 0,3°). Wissel van foto en beide verschuiven mee; de foto draait zo dat de verlichte rand naar de zon wijst.",
+      "description": "De maan in drie fasen: volle maan met de strepenkraters Tycho en Copernicus, een wassende maan net na eerste kwartier en een smalle wassende sikkel. Op ware schaal staat de maan 1,3 lichtseconde van de aarde – 15 ordes van grootte dichterbij dan Andromeda.",
       "photos": [
-        { "src": "images/maan.jpg", "originalFile": "IMG_3455.jpeg", "fovDeg": 0.70, "paUpDeg": 0, "estimated": true }
+        { "src": "images/maan.jpg", "originalFile": "IMG_3455.jpeg", "fovDeg": 0.70, "paUpDeg": 0, "elongationDeg": 180, "estimated": true, "note": "Volle maan." },
+        { "src": "images/maan-wassend.jpg", "originalFile": "IMG_5162.jpeg", "fovDeg": 1.41, "elongationDeg": 95, "litLimbCwDeg": 139.5, "estimated": true, "note": "Wassende maan net na eerste kwartier (≈ 55 % verlicht, elongatie ≈ 95°). Schaal uit de maanrand (straal 352 px ≈ 15,5′)." },
+        { "src": "images/maan-sikkel.jpg", "originalFile": "IMG_2361.jpeg", "fovDeg": 0.54, "elongationDeg": 52, "litLimbCwDeg": 179.3, "estimated": true, "note": "Wassende sikkel (≈ 20 % verlicht, elongatie ≈ 52°). Schaal uit de maanrand (straal 337 px ≈ 15,5′)." }
       ]
     },
     {
@@ -63,7 +65,8 @@
       "distanceSource": "VLBI-parallax (Menten e.a. 2007; Kounkel e.a. 2017): 389–414 pc.",
       "description": "Het dichtstbijzijnde grote stervormingsgebied. In het hart staat het Trapezium, vier jonge hete sterren die de nevel laten oplichten. Links M43 (De Mairans nevel).",
       "photos": [
-        { "src": "images/m42-orionnevel.jpg", "originalFile": "IMG_2831.jpeg", "fovDeg": 1.24, "paUpDeg": 310, "estimated": true }
+        { "src": "images/m42-orionnevel.jpg", "originalFile": "IMG_2831.jpeg", "fovDeg": 1.24, "paUpDeg": 310, "estimated": true },
+        { "src": "images/m42-orionnevel-breed.jpg", "originalFile": "IMG_6282.jpeg", "fovDeg": 2.62, "paUpDeg": 30, "estimated": false, "note": "Bredere opname: rechtsboven de Running Man-nevel (NGC 1977), onderaan ι Orionis. Schaal en stand bepaald uit Trapezium → ι Ori (31,5′) en M43." }
       ]
     },
     {
@@ -80,6 +83,22 @@
       "description": "Het paardenhoofd is een stofwolk die zich aftekent tegen de rode gloed van IC 434. Bovenaan de Vlamnevel (NGC 2024) en de felle gordelster Alnitak (ζ Ori).",
       "photos": [
         { "src": "images/b33-paardenkopnevel.jpg", "originalFile": "IMG_5185.jpeg", "fovDeg": 1.42, "paUpDeg": 0, "estimated": true }
+      ]
+    },
+    {
+      "id": "m45",
+      "kind": "cluster",
+      "name": "Pleiaden (Zevengesternte)",
+      "catalog": ["M45", "Mel 22"],
+      "type": "Open sterrenhoop met reflectienevel",
+      "constellation": "Stier (Taurus)",
+      "ra": 56.85, "dec": 24.1167,
+      "distanceLy": 444,
+      "distanceRange": [430, 460],
+      "distanceSource": "Gaia DR2-clusterparallax: 136,2 pc (Gaia Collaboration 2018). Hipparcos gaf 120 pc – een bekende controverse die Gaia heeft beslecht.",
+      "description": "Een jonge sterrenhoop (~100 miljoen jaar) van hete blauwe sterren. De blauwe gloed is geen restant van hun geboortewolk maar stof waar de hoop toevallig doorheen trekt. Met 444 lj het dichtstbijzijnde object van buiten het zonnestelsel in deze atlas.",
+      "photos": [
+        { "src": "images/m45-pleiaden.jpg", "originalFile": "IMG_1393.jpeg", "fovDeg": 2.68, "paUpDeg": 321, "estimated": false, "note": "Schaal en stand bepaald uit Alcyone, Atlas, Merope en Electra (~3,7″/px): noord wijst linksboven." }
       ]
     },
     {

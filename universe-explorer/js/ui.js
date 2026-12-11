@@ -1,5 +1,5 @@
 // Zijbalk (objectlijst met afstandsbalken), informatiepaneel en statusmeldingen.
-import { fmtLy, fmtLyShort, fmtRA, fmtDec, fmtNum, eqToGal } from './astro.js';
+import { fmtLy, fmtLyShort, fmtRA, fmtDec, fmtNum, eqToGal, moonPosition, sunPosition, phaseName } from './astro.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,12 +57,15 @@ export function refreshInfo(e, actions, liveOnly = false) {
     rows.push(['RA / Dec', `${esc(fmtRA(ra))} / ${esc(fmtDec(dec))}`]);
     rows.push(['Galactisch l / b', `${fmtNum(g.l, 2)}° / ${fmtNum(g.b, 2)}°`]);
     if (d.constellation) rows.push(['Sterrenbeeld', esc(d.constellation)]);
-    if (e.now) rows.push(['Stand', esc(`volle maan van ${e.now.date.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`)]);
+    if (e.now) {
+      const el = moonPosition(e.now.date).lon - sunPosition(e.now.date).lon;
+      rows.push(['Stand', esc(`${phaseName(el)} van ${e.now.date.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`)]);
+    }
     if (d.positionNote) rows.push(['Positie', esc(d.positionNote)]);
     if (ph) {
       const fovPhys = 2 * e.distanceLy * Math.tan(ph.fovDeg * Math.PI / 360);
       rows.push(['Beeldveld', `${fmtNum(ph.fovDeg, 2)}° breed ≈ ${esc(fmtLy(fovPhys))} op die afstand${ph.estimated ? ' <em>(geschat)</em>' : ''}`]);
-      rows.push(['Oriëntatie', `bovenrand → PA ${fmtNum(ph.paUpDeg || 0)}°${ph.estimated ? ' <em>(geschat)</em>' : ' (bepaald)'}`]);
+      rows.push(['Oriëntatie', `bovenrand → PA ${fmtNum(e.paUp ?? ph.paUpDeg ?? 0)}°${ph.litLimbCwDeg != null ? ' (verlichte rand naar de zon gedraaid)' : ph.estimated ? ' <em>(geschat)</em>' : ' (bepaald)'}`]);
       rows.push(['Bestand', `${esc(ph.originalFile)}${ph.px ? ` · ${ph.px[0]}×${ph.px[1]} px` : ''}`]);
       if (ph.date) rows.push(['Opnamedatum', esc(new Date(ph.date + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }))]);
       if (ph.note) rows.push(['Opname', esc(ph.note)]);
