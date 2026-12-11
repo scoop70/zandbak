@@ -248,6 +248,17 @@
       ]
     }
   ],
+  "gallery": {
+    "title": "Gemaakt met DWARF 3",
+    "note": "Foto's van de opnamemomenten. Nieuwe foto's met het label 'thumb' worden hier toegevoegd.",
+    "items": [
+      { "src": "images/dwarf3/dwarf3-melkweg-tuin.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-melkweg-tuin.jpg", "originalFile": "IMG_5249.jpeg", "caption": "Onder de Melkweg, met de Pleiaden boven de telescoop" },
+      { "src": "images/dwarf3/dwarf3-windturbines.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-windturbines.jpg", "originalFile": "IMG_5916.png", "caption": "Tussen de windturbines, bediend via de telefoon" },
+      { "src": "images/dwarf3/dwarf3-schemering-satelliet.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-schemering-satelliet.jpg", "originalFile": "IMG_6235.jpeg", "caption": "In de schemering, met een satellietspoor" },
+      { "src": "images/dwarf3/dwarf3-tuin-palmen.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-tuin-palmen.jpg", "originalFile": "IMG_2604.jpeg", "caption": "Opstelling in een tropische tuin" },
+      { "src": "images/dwarf3/dwarf3-maanlicht.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-maanlicht.jpg", "originalFile": "IMG_2358.jpeg", "caption": "Bij maanlicht, klaar voor de opname" }
+    ]
+  },
   "unplaced": [
     {
       "id": "onbekend-1",

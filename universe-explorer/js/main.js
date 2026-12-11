@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { radial, fmtLyShort, galToThree, nearestPhase, sunDirection } from './astro.js';
 import { createSky, createEarth, createMilkyWay, createRings } from './scenery.js';
 import { Entity } from './entities.js';
-import { buildSidebar, showInfo, hideInfo, refreshInfo, setStatus } from './ui.js';
+import { buildSidebar, buildGallery, showInfo, hideInfo, refreshInfo, setStatus } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#view');
@@ -58,6 +58,7 @@ for (const r of rings.rings) {
 }
 
 buildSidebar(S.entities, data.unplaced, { onSelect: pick });
+buildGallery(data.gallery);
 
 // ---------- camera-hulpmiddelen ----------
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -211,7 +212,7 @@ bindToggle('#tg-labels', (v) => { labelLayer.classList.toggle('off', !v); });
 function setScale(t) { S.tTarget = t; S.tFrom = S.t; S.tStart = performance.now(); document.body.dataset.scale = t ? 'log' : 'lin'; }
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.matches('input')) return;
+  if (e.target.matches('input') || document.querySelector('#lightbox[open]')) return;
   if (e.key === 'Escape') setSelected(null);
   if (e.key === 'r' || e.key === 'R') $('#btn-reset').click();
 });

@@ -30,13 +30,8 @@
   <ul id="obj-list"></ul>
   <h3>Nog niet geplaatst</h3>
   <div id="unplaced"></div>
-  <details class="about">
-    <summary>Over schaal en nauwkeurigheid</summary>
-    <p><b>Posities</b> zijn geocentrisch: richting uit RA/Dec (J2000), afstand langs de zichtlijn. In de lineaire schaal is 1 eenheid = 1 lichtjaar; onderlinge afstanden zijn dus astronomisch correct.</p>
-    <p><b>Logaritmische schaal</b> comprimeert alleen de afstand vanaf de aarde (r = 1000·log₁₀(1+d)); richtingen en hoekgroottes vanaf de aarde blijven exact. Vergelijk het met een kaartprojectie: bewust gekozen vervorming.</p>
-    <p><b>Panelen</b> hebben op ware schaal de werkelijke hoekgrootte van je foto. Met "Vergroten" krijgen ze een minimale schermgrootte (zoals puntsymbolen in een GIS); hun positie verandert daarbij nooit. Overlappende panelen worden gegeneraliseerd tot punten; "+N" telt verborgen objecten.</p>
-    <p><b>Melkweg</b> is schematisch (spiraalarmen illustratief), maar geplaatst met de echte afstand tot het centrum en de IAU-oriëntatie van het galactische vlak.</p>
-  </details>
+  <h3 id="gallery-title">Gemaakt met DWARF 3</h3>
+  <div id="gallery" class="gallery" aria-labelledby="gallery-title"></div>
 </aside>
 
 <section id="info" hidden aria-live="polite"></section>
@@ -66,6 +61,16 @@
     </div>
   </details>
 </nav>
+
+<dialog id="lightbox" aria-label="Foto's gemaakt met DWARF 3">
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption><span id="lb-cap"></span><span id="lb-count"></span></figcaption>
+  </figure>
+  <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Vorige foto">‹</button>
+  <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Volgende foto">›</button>
+  <button type="button" class="lb-close" id="lb-close" aria-label="Sluiten">×</button>
+</dialog>
 
 <p id="status" hidden></p>
 <noscript><p id="status">Deze atlas heeft JavaScript en WebGL nodig.</p></noscript>

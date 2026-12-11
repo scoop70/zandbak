@@ -62,8 +62,25 @@ body:not(.side-open) #side { transform: translateX(calc(-100% - 20px)); opacity:
 #unplaced figure { margin: 0; display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 10px; font-size: 12px; color: var(--mute); }
 #unplaced img { width: 80px; border-radius: 6px; }
 #unplaced b { color: var(--ink); }
-.about { margin-top: 16px; font-size: 12.5px; color: #b6c2d3; }
-.about summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 32px; }
+/* galerij 'Gemaakt met DWARF 3': 4 per rij, vierkant, vult de kolom */
+.gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gallery button { padding: 0; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: #0a1120; cursor: zoom-in; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.gallery button:hover img { transform: scale(1.06); }
+
+/* lightbox / slideshow */
+#lightbox { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: rgba(2,4,10,.94); color: var(--ink); }
+#lightbox::backdrop { background: rgba(2,4,10,.7); }
+#lightbox[open] { display: grid; place-items: center; }
+#lightbox figure { margin: 0; display: grid; gap: 10px; justify-items: center; max-width: calc(100vw - 32px); }
+#lb-img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 110px); object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); touch-action: pan-y; }
+#lightbox figcaption { display: flex; gap: 14px; font-size: 14px; color: #c9d3e0; text-align: center; }
+#lb-count { color: var(--mute); font-variant-numeric: tabular-nums; }
+.lb-nav, .lb-close { position: fixed; border: 1px solid var(--edge); background: var(--glass); color: var(--ink); border-radius: 50%; width: 52px; height: 52px; font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.lb-nav { top: 50%; translate: 0 -50%; } .lb-prev { left: 14px; } .lb-next { right: 14px; }
+.lb-close { top: 14px; right: 14px; font-size: 26px; }
+.lb-nav:hover, .lb-close:hover { border-color: var(--line); }
+@media (max-width: 600px) { .lb-nav { top: auto; bottom: 18px; translate: none; } #lb-img { max-height: calc(100dvh - 160px); } }
 
 #info { top: 14px; right: 14px; bottom: 82px; width: 380px; padding: 18px 18px 22px; overflow-y: auto; }
 #info .x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--mute); }

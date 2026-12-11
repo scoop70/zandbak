@@ -97,3 +97,37 @@ function exText(e) {
   if (!e.panel) return '';
   return e.exaggeration > 1.05 ? `paneel visueel ×${fmtNum(e.exaggeration, e.exaggeration < 10 ? 1 : 0)} vergroot (positie ongewijzigd)` : 'ware hoekgrootte';
 }
+
+/* ---------- Galerij 'Gemaakt met DWARF 3' met slideshow-popup ---------- */
+export function buildGallery(gallery) {
+  const grid = $('#gallery'), box = $('#lightbox');
+  const items = (gallery && gallery.items) || [];
+  if (gallery && gallery.title) $('#gallery-title').textContent = gallery.title;
+  if (!items.length) { grid.hidden = true; $('#gallery-title').hidden = true; return; }
+  grid.innerHTML = items.map((it, i) =>
+    `<button type="button" data-i="${i}" aria-label="${esc(it.caption || 'Foto ' + (i + 1))}"><img src="${esc(it.thumb || it.src)}" alt="" loading="lazy"></button>`).join('');
+
+  const img = $('#lb-img'), cap = $('#lb-cap'), count = $('#lb-count');
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + items.length) % items.length;
+    const it = items[cur];
+    img.src = it.src; img.alt = it.caption || '';
+    cap.textContent = it.caption || ''; count.textContent = `${cur + 1} / ${items.length}`;
+    for (const k of [cur - 1, cur + 1]) { const p = new Image(); p.src = items[(k + items.length) % items.length].src; } // buren vooraf laden
+  };
+  const open = (i) => { show(i); if (!box.open) box.showModal(); };
+  grid.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) open(+b.dataset.i); });
+  $('#lb-prev').onclick = () => show(cur - 1);
+  $('#lb-next').onclick = () => show(cur + 1);
+  $('#lb-close').onclick = () => box.close();
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); // klik naast de foto sluit
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+  });
+  // vegen op touchscreens
+  let x0 = null;
+  img.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  img.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+}

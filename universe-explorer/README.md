@@ -38,6 +38,16 @@ Direct naar een object: `index.html#m42`, `#m31`, `#maan` …
 * Oriëntatie: het paneel kijkt naar de aarde, noord boven, oost links; `paUpDeg` draait de foto zodat
   de bovenrand naar die positiehoek wijst.
 
+## Galerij "Gemaakt met DWARF 3"
+
+De linkerkolom toont thumbnails van opnamemomenten (`gallery.items` in `data/objects.json`).
+Klik opent een popup; bladeren met ‹ › , pijltjestoetsen of vegen, sluiten met Esc of ×.
+Nieuwe foto toevoegen: volledige foto in `images/dwarf3/`, thumbnail (270×360) in `images/dwarf3/thumbs/`, en
+
+```json
+{ "src": "images/dwarf3/naam.jpg", "thumb": "images/dwarf3/thumbs/naam.jpg", "originalFile": "IMG_0000.jpeg", "caption": "…" }
+```
+
 ## Nieuw object toevoegen
 
 1. Zet de foto in `images/`.
