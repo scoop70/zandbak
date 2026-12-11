@@ -256,7 +256,9 @@
       { "src": "images/dwarf3/dwarf3-windturbines.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-windturbines.jpg", "originalFile": "IMG_5916.png", "caption": "Tussen de windturbines, bediend via de telefoon" },
       { "src": "images/dwarf3/dwarf3-schemering-satelliet.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-schemering-satelliet.jpg", "originalFile": "IMG_6235.jpeg", "caption": "In de schemering, met een satellietspoor" },
       { "src": "images/dwarf3/dwarf3-tuin-palmen.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-tuin-palmen.jpg", "originalFile": "IMG_2604.jpeg", "caption": "Opstelling in een tropische tuin" },
-      { "src": "images/dwarf3/dwarf3-maanlicht.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-maanlicht.jpg", "originalFile": "IMG_2358.jpeg", "caption": "Bij maanlicht, klaar voor de opname" }
+      { "src": "images/dwarf3/dwarf3-maanlicht.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-maanlicht.jpg", "originalFile": "IMG_2358.jpeg", "caption": "Bij maanlicht, klaar voor de opname" },
+      { "src": "images/dwarf3/dwarf3-orion-palmen.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-orion-palmen.jpg", "originalFile": "IMG_2596.jpeg", "caption": "Orion tussen de palmen – de DWARF 3 richt op de Orionnevel" },
+      { "src": "images/dwarf3/dwarf3-tracking-m42.jpg", "thumb": "images/dwarf3/thumbs/dwarf3-tracking-m42.jpg", "originalFile": "IMG_2200.jpeg", "caption": "In het donker: de tablet volgt M42 live" }
     ]
   },
   "unplaced": [
