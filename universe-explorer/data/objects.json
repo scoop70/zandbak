@@ -45,11 +45,12 @@
       "distanceRange": [3.767e-8, 4.299e-8],
       "distanceSource": "Gemiddeld 384.400 km; uitersten ca. 356.400 km (diepste perigeum) tot 406.700 km (verste apogeum). Volle manen bij het perigeum heten supermaan.",
       "positionNote": "Zon en maan staan op het moment het dichtst bij vandaag waarop de maan dezelfde fase heeft als de gekozen foto (hoofdtermen van de maanbaan, ca. 0,3°). Wissel van foto en beide verschuiven mee; de foto draait zo dat de verlichte rand naar de zon wijst.",
-      "description": "De maan in drie fasen: volle maan met de strepenkraters Tycho en Copernicus, een wassende maan net na eerste kwartier en een smalle wassende sikkel. Op ware schaal staat de maan 1,3 lichtseconde van de aarde – 15 ordes van grootte dichterbij dan Andromeda.",
+      "description": "De maan in vier fasen: volle maan met de strepenkraters Tycho en Copernicus, een wassende maan net na eerste kwartier, een wassende sikkel en een nog smallere, gestackte sikkel. Op ware schaal staat de maan 1,3 lichtseconde van de aarde – 15 ordes van grootte dichterbij dan Andromeda.",
       "photos": [
         { "src": "images/maan.jpg", "originalFile": "IMG_3455.jpeg", "fovDeg": 0.70, "paUpDeg": 0, "elongationDeg": 180, "estimated": true, "note": "Volle maan." },
         { "src": "images/maan-wassend.jpg", "originalFile": "IMG_5162.jpeg", "fovDeg": 1.41, "elongationDeg": 95, "litLimbCwDeg": 139.5, "estimated": true, "note": "Wassende maan net na eerste kwartier (≈ 55 % verlicht, elongatie ≈ 95°). Schaal uit de maanrand (straal 352 px ≈ 15,5′)." },
-        { "src": "images/maan-sikkel.jpg", "originalFile": "IMG_2361.jpeg", "fovDeg": 0.54, "elongationDeg": 52, "litLimbCwDeg": 179.3, "estimated": true, "note": "Wassende sikkel (≈ 20 % verlicht, elongatie ≈ 52°). Schaal uit de maanrand (straal 337 px ≈ 15,5′)." }
+        { "src": "images/maan-sikkel.jpg", "originalFile": "IMG_2361.jpeg", "fovDeg": 0.54, "elongationDeg": 52, "litLimbCwDeg": 179.3, "estimated": true, "note": "Wassende sikkel (≈ 20 % verlicht, elongatie ≈ 52°). Schaal uit de maanrand (straal 337 px ≈ 15,5′)." },
+        { "src": "images/maan-sikkel-smal.jpg", "originalFile": "stacked.jpeg", "fovDeg": 0.72, "elongationDeg": 42, "litLimbCwDeg": 117.8, "estimated": true, "note": "Smalle wassende sikkel, gestackt (≈ 13 % verlicht, elongatie ≈ 42°). Schaal uit de maanrand (straal 318 px ≈ 15,5′)." }
       ]
     },
     {
