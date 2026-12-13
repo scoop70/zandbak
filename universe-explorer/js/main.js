@@ -47,6 +47,7 @@ try {
 }
 
 const pick = (e) => select(e, true);
+pick.cluster = (e) => zoomCluster(e);
 for (const o of data.objects) {
   const ent = new Entity(o, scene, labelLayer, pick);
   if (o.kind === 'earth') { ent.group.add(earth.mesh); earth.mesh.userData.entity = ent; S.earth = ent; }
@@ -163,6 +164,50 @@ function pointSkyAt(ent) {
   camera.fov = Math.min(60, Math.max(4, (ent.fov || 0.02) / Math.PI * 180 * 3)); camera.updateProjectionMatrix();
   enterSky(ent.unit.clone());
 }
+// ---------- '+N' aanklikken: inzoomen tot het cluster uiteenvalt (zoals MarkerCluster in webkaarten) ----------
+const SEP = 0.22; // gewenste onderlinge afstand als fractie van de beeldhoek (paneel ≈ 0,13 + marge)
+function zoomCluster(owner) {
+  const group = [owner, ...(owner.members || [])];
+  if (group.length < 2) return;
+  if (S.mode === 'sky') {
+    // hoekafstanden aan de hemel; FOV zo kiezen dat de kleinste afstand ≥ SEP · FOV wordt
+    let minSep = Infinity; const c = V();
+    for (const e of group) c.add(e.unit);
+    for (const m of owner.members) minSep = Math.min(minSep, owner.unit.angleTo(m.unit));
+    const fov = Math.min(camera.fov * 0.8, Math.max(0.5, minSep * 180 / Math.PI / SEP));
+    S.skyAnim = { f0: camera.fov, f1: fov, d0: camera.getWorldDirection(V()), d1: c.normalize(), start: performance.now(), dur: 900 };
+    return;
+  }
+  // 3D: kijkrichting dwars op de lijn tussen de objecten, afstand zodat ze uit elkaar vallen
+  const c = V(); for (const e of group) c.add(e.pos); c.multiplyScalar(1 / group.length);
+  let dir = camera.position.clone().sub(c).normalize();
+  let far = owner.members.reduce((a, m) => m.pos.distanceTo(owner.pos) > a.pos.distanceTo(owner.pos) ? m : a, owner.members[0]);
+  const axis = far.pos.clone().sub(owner.pos);
+  const len = axis.length() || 1e-9; axis.divideScalar(len);
+  if (Math.abs(dir.dot(axis)) > 0.8) { // bijna in de kijklijn: draai naar een zijaanzicht
+    const side = V().crossVectors(axis, V(0, 1, 0)); if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+    dir = dir.addScaledVector(axis, -dir.dot(axis)).add(side.normalize().multiplyScalar(0.5)).normalize();
+  }
+  // stapsgewijs (zoals MarkerCluster): eerst het verst verwijderde lid losmaken, volgende klik het volgende
+  let sepPerp = 0, near = owner.members[0];
+  for (const m of owner.members) { const v = m.pos.clone().sub(owner.pos), q = v.addScaledVector(dir, -v.dot(dir)).length(); if (q > sepPerp) { sepPerp = q; near = m; } }
+  const vfov = camera.fov * Math.PI / 180;
+  const cur = camera.position.distanceTo(c);
+  const R = Math.max(...group.map(e => e.pos.distanceTo(c)));
+  const fit = R * 1.3 / Math.tan(vfov / 2 * Math.min(1, camera.aspect)); // hele groep in beeld
+  const dist = Math.max(1e-11, Math.min(sepPerp / (2 * Math.tan(vfov / 2) * SEP), Math.max(cur * 0.8, fit)));
+  if (dist < fit) c.copy(owner.pos).add(near.pos).multiplyScalar(0.5); // groep past niet: eerst de dichtste twee scheiden
+  S.focus = owner;
+  flyTo({ target: c, dist, dir }, null, 1400);
+}
+function stepSkyAnim(now) {
+  const a = S.skyAnim; if (!a) return;
+  const s = Math.min(1, (now - a.start) / a.dur), e = ease(s);
+  camera.fov = Math.exp(Math.log(a.f0) + (Math.log(a.f1) - Math.log(a.f0)) * e); camera.updateProjectionMatrix();
+  const d = a.d0.clone().lerp(a.d1, e).normalize();
+  controls.target.copy(d).multiplyScalar(1e-9); camera.lookAt(controls.target);
+  if (s >= 1) { S.skyAnim = null; controls.update(); }
+}
 function skyZoom(f) { camera.fov = Math.min(100, Math.max(0.5, camera.fov * f)); camera.updateProjectionMatrix(); }
 canvas.addEventListener('wheel', (e) => { if (S.mode === 'sky') { e.preventDefault(); skyZoom(e.deltaY > 0 ? 1.1 : 0.9); } }, { passive: false });
 
@@ -266,7 +311,7 @@ function declutter() {
   const accepted = [];
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360);
   const list = S.entities.slice().sort((a, b) => prio(a) - prio(b));
-  for (const e of list) e.cluster = 0;
+  for (const e of list) { e.cluster = 0; e.members = []; }
   for (const e of list) {
     const c = project(e.pos);
     if (e.panel) e.panel.visible = false;
@@ -295,7 +340,7 @@ function declutter() {
     }
     const dot = { x0: c.x - 8, y0: c.y - 8, x1: c.x + 8, y1: c.y + 8 };
     const hitBy = accepted.find(a => overlap(dot, a) > 0.25);
-    if (hitBy && !sel) { hitBy.owner.cluster++; e.label.style.display = 'none'; continue; }
+    if (hitBy && !sel) { hitBy.owner.cluster++; hitBy.owner.members.push(e); e.label.style.display = 'none'; continue; }
     const lr = { x0: c.x + 8, y0: c.y - 17, x1: c.x + 8 + (e.labelW ||= e.label.offsetWidth || 120), y1: c.y + 17 };
     const free = sel || accepted.every(a => overlap(lr, a) < 0.05);
     e.label.classList.toggle('notext', !free);
@@ -361,8 +406,8 @@ function frame(now) {
       }
     }
   }
-  stepFlight(now);
-  if (!S.flight) controls.update();
+  stepFlight(now); stepSkyAnim(now);
+  if (!S.flight && !S.skyAnim) controls.update();
 
   mw.material.uniforms.uT.value = S.t;
   rings.update(S.t);

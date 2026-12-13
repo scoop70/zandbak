@@ -31,6 +31,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .lbl[data-mode=dot] .txt { align-items: flex-start; text-align: left; }
 .lbl .nm { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
 .lbl .ds { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.lbl .cl:not(:empty) { cursor: zoom-in; pointer-events: auto; position: relative; }
+.lbl .cl:not(:empty)::after { content: ''; position: absolute; inset: -8px; } /* ruimer tikvlak */
+.lbl:has(.cl:not(:empty)) { z-index: 2; } /* badge niet onder andere labels */
+.lbl .cl:not(:empty):hover { background: var(--gold); }
 .lbl .cl:not(:empty) { font-size: 11px; font-weight: 600; color: var(--bg); background: var(--line); border-radius: 9px; padding: 1px 6px; }
 .lbl:hover .nm, .lbl.sel .nm { color: var(--gold); }
 .lbl.sel .dot { background: var(--gold); }

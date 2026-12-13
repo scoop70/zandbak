@@ -34,7 +34,9 @@ Direct naar een object: `index.html#m42`, `#m31`, `#maan` …
   afstand; richting en hoekgrootte vanaf de aarde blijven exact (te vergelijken met een bewust gekozen kaartprojectie).
 * Panelen hebben op ware schaal de breedte `2·d·tan(fov/2)`. "Panelen vergroten" geeft ze een minimale
   schermgrootte (zoals puntsymbolen in een GIS) – de positie verandert daarbij nooit.
-* Overlappende panelen worden gegeneraliseerd tot punten; `+N` telt de verborgen objecten.
+* Overlappende panelen worden gegeneraliseerd tot punten; `+N` telt de verborgen objecten. Klik op `+N` om
+  in te zoomen (stapsgewijs, zoals MarkerCluster): in 3D tot het verst verwijderde lid losraakt, in
+  'Vanaf aarde' door de beeldhoek te verkleinen. Vergrote panelen hebben een vaste schermgrootte.
 * Oriëntatie: het paneel kijkt naar de aarde, noord boven, oost links; `paUpDeg` draait de foto zodat
   de bovenrand naar die positiehoek wijst.
 
