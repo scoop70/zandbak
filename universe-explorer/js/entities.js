@@ -35,11 +35,7 @@ export class Entity {
     el.querySelector('.nm').textContent = cat && cat !== data.name ? `${cat} · ${data.name}` : data.name;
     this.label = el;
     this.updateDistanceText();
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (e.target.closest('.cl') && this.cluster && onPick.cluster) onPick.cluster(this); // '+N' → inzoomen
-      else onPick(this);
-    });
+    el.addEventListener('click', (e) => { e.stopPropagation(); onPick(this); });
     labelLayer.appendChild(el);
     this.labelW = 0;
 
@@ -130,8 +126,7 @@ export class Entity {
     if (!this.panel) return;
     const physW = 2 * r * Math.tan(this.fov / 2); // ware hoekgrootte vanaf de aarde, in beide schalen
     const camD = camera.position.distanceTo(this.pos);
-    const fovK = Math.tan(camera.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180); // vaste schermgrootte, ook bij FOV-zoom
-    const w = Math.max(physW, exaggerate ? camD * MIN_ANGLE * fovK : 0);
+    const w = Math.max(physW, exaggerate ? camD * MIN_ANGLE : 0);
     this.exaggeration = w / physW;
     this.panel.scale.set(w, w / this.aspect, 1);
   }
