@@ -81,6 +81,7 @@ export function refreshInfo(e, actions, liveOnly = false) {
     <p class="type">${esc(d.type)}</p>
     ${ph ? `<img class="hero" src="${esc(ph.src)}" alt="${esc(d.name)}">` : ''}
     ${thumbs}
+    ${ph && ph.explanation ? `<div class="explain">${ph.explanation.title ? `<h3>${esc(ph.explanation.title)}</h3>` : ''}${ph.explanation.text.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
     <p class="desc">${esc(d.description)}</p>
     <div class="acts">
       <button type="button" data-act="fly">Vlieg erheen</button>

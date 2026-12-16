@@ -95,15 +95,24 @@ export class Entity {
     const ph = this.photos[i];
     this.fov = ph.fovDeg * DEG;
     this.aspect = 1;
+    this.setOffset(0, 0);
     this.applyOrientation();
     const tex = loader.load(ph.src, (t) => {
       this.aspect = t.image.width / t.image.height; // oorspronkelijke beeldverhouding, geen crop
       ph.px = [t.image.width, t.image.height];
+      // centerPx: pixel van het object als dat niet in het beeldmidden staat (bv. een compositie met insets)
+      if (ph.centerPx && this.photoIndex === i) this.setOffset(0.5 - ph.centerPx[0] / ph.px[0], ph.centerPx[1] / ph.px[1] - 0.5);
       this.front.needsUpdate = true;
     });
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     for (const m of [this.front, this.back]) { if (m.map) m.map.dispose(); m.map = tex; m.needsUpdate = true; }
+  }
+
+  /** Verschuift de foto in het paneel zodat het object (centerPx) op de ware positie valt; draaiing gebeurt om dat punt. */
+  setOffset(ox, oy) {
+    this.off = [ox, oy];
+    for (const m of [this.meshF, this.meshB, this.frame]) m.position.set(ox, oy, 0);
   }
 
   setBlend(additive) {
@@ -135,8 +144,9 @@ export class Entity {
   screenRect(camera, W, H) {
     this.panel.updateWorldMatrix(true, false);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const [ox, oy] = this.off || [0, 0];
     for (const [cx, cy] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]) {
-      tmp.set(cx, cy, 0).applyMatrix4(this.panel.matrixWorld);
+      tmp.set(cx + ox, cy + oy, 0).applyMatrix4(this.panel.matrixWorld);
       tmp2.copy(tmp).applyMatrix4(camera.matrixWorldInverse);
       if (tmp2.z > -camera.near) return null;
       tmp.project(camera);

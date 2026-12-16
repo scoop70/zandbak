@@ -92,6 +92,10 @@ body:not(.side-open) #side { transform: translateX(calc(-100% - 20px)); opacity:
 .thumbs button { padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; width: 64px; height: 44px; overflow: hidden; }
 .thumbs button.on { border-color: var(--gold); } .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 #info .desc { font-size: 14.5px; margin: 12px 0; }
+#info .explain { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: rgba(242,196,109,.07); border-radius: 0 8px 8px 0; font-size: 13.5px; }
+#info .explain h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
+#info .explain p { margin: 0 0 6px; }
+#info .explain p:last-child { margin: 0; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .acts button, #bar button, .layers summary { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(127,166,201,.1); cursor: pointer; font-size: 14px; font-weight: 500; }
 .acts button:first-child { background: var(--gold); color: #1a1407; border-color: var(--gold); }
