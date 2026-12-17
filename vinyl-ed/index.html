@@ -128,8 +128,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 
 /* Detailweergave */
 .detail-panel{position:absolute;inset:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-  align-items:center;gap:clamp(28px,5vw,72px);padding:64px 6vw 48px;pointer-events:none}
-.detail-panel>*{pointer-events:auto}
+  align-items:center;gap:clamp(28px,5vw,72px);padding:64px 6vw 48px;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .detail .close{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:3}
 .d-art{position:relative;width:min(40vw,64vh,540px);aspect-ratio:1;justify-self:end;margin-right:clamp(0px,6vw,120px)}
 #dCover{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;border-radius:4px;display:block;transform-origin:0 0;
@@ -262,7 +262,14 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
   .brand h1{font-size:21px}
   .btn.add{padding:11px 15px}
   .detail-panel{grid-template-columns:1fr;align-items:start;gap:26px;padding:72px 20px calc(36px + env(safe-area-inset-bottom))}
-  .d-art{width:min(66vw,44vh);justify-self:start;margin:0 0 0 2vw}
+  .d-art{width:min(62vw,38vh);justify-self:start;margin:0 0 0 2vw}
+  .detail-panel{padding-bottom:0}
+  .d-info{padding-bottom:4px}
+  /* knoppen altijd in beeld onderaan het scherm */
+  .d-actions,.form-actions{position:sticky;bottom:0;z-index:2;margin:18px -20px 0;padding:16px 20px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(to bottom,rgba(10,10,12,0),rgba(10,10,12,.98) 30%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .d-actions .btn,.form-actions .btn{flex:1;padding:15px}
+  .d-actions .spacer{display:none}
   .d-disc.out{transform:translateX(40%)}
   .fields{grid-template-columns:1fr 1fr}
   .meta-row{flex-wrap:wrap;justify-content:center}
@@ -884,9 +891,11 @@ function closeDetail(instant){
 function enterEdit(){
   $('#dFields').innerHTML = fieldsHTML('e', cur);
   $('#dView').hidden = true; $('#dForm').hidden = false;
-  $('#e-title').focus();
+  $('#detailPanel').scrollTop = 0;
+  $('#e-title').focus({ preventScroll: true });
 }
 function exitEdit(){ $('#dView').hidden = false; $('#dForm').hidden = true; }
+$('#detailPanel').addEventListener('click', e => { if (e.target === e.currentTarget && $('#dForm').hidden) closeDetail(); });
 $('#editBtn').onclick = enterEdit;
 $('#editCancel').onclick = exitEdit;
 async function saveEdit(){
