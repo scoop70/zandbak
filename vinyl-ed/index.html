@@ -152,6 +152,46 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .d-actions .spacer{flex:1}
 .d-note{margin:18px 0 0;color:var(--faint);font-size:12.5px}
 
+/* Luisteren */
+.d-disc.playing .spinner{animation-duration:1.8s}
+.music{margin-top:24px}
+.music-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.music-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.music-head span{color:var(--faint);font-size:12.5px}
+.m-status{color:var(--muted);font-size:14px;padding:6px 0}
+.m-status .spinring{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);
+  animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.m-match{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
+.m-match img{width:48px;height:48px;border-radius:3px;object-fit:cover;flex:none}
+.m-match .t{flex:1;min-width:0}
+.m-match b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-match small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-sub{display:flex;gap:14px;flex-wrap:wrap;margin:8px 2px 4px}
+.m-tracks{list-style:none;margin:8px 0 0;padding:0}
+.m-tracks li{position:relative;display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:10px;cursor:pointer;overflow:hidden}
+.m-tracks li:hover{background:rgba(255,255,255,.05)}
+.m-tracks li.off{cursor:default;opacity:.4}
+.m-tracks .no{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.m-tracks li:not(.off):hover .no,.m-tracks li.on .no{background:var(--fg);color:#111}
+.m-tracks .no svg{width:12px;height:12px;display:none}
+.m-tracks li:not(.off):hover .no span,.m-tracks li.on .no span{display:none}
+.m-tracks li:not(.off):not(.on):hover .no .play{display:block}
+.m-tracks li.on:not(.paused) .no .pause{display:block}
+.m-tracks li.on.paused .no .play{display:block}
+.m-tracks .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.m-tracks li.on .nm{color:var(--accent);font-weight:600}
+.m-tracks .dur{color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.m-tracks .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent)}
+.m-alts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.m-alts .m-match{cursor:pointer;border:1px solid transparent;text-align:left;width:100%;color:inherit;font:inherit}
+.m-alts .m-match:hover{border-color:rgba(255,255,255,.15)}
+.m-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.m-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.08);
+  color:var(--fg);text-decoration:none;font-size:13.5px;font-weight:600}
+.m-links a:hover{background:rgba(255,255,255,.14)}
+.m-links i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.m-note{margin:10px 2px 0;color:var(--faint);font-size:12px}
+
 /* Formulieren */
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -346,6 +386,11 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
         <p class="eyebrow">Album</p>
         <h2 id="dTitle"></h2>
         <p class="d-artist" id="dArtist"></p>
+        <section class="music" id="dMusic" aria-label="Luisteren">
+          <div class="music-head"><h3>Luisteren</h3><span id="mHint"></span></div>
+          <div id="mBody"></div>
+          <div class="m-links" id="mLinks"></div>
+        </section>
         <dl class="d-meta" id="dMeta"></dl>
         <div class="d-actions">
           <button class="btn" id="editBtn">Bewerken</button>
@@ -861,11 +906,13 @@ function openDetail(i){
   ], { duration: reduceMotion ? 1 : 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
   anim.onfinish = () => { if (cur === rec) dDisc.classList.add('out'); };
   setTimeout(() => $('#detail .close').focus({ preventScroll: true }), 60);
+  Music.show(rec);
 }
 
 function closeDetail(instant){
   if (!cur) return;
   const rec = cur; cur = null;
+  Music.stop();
   const layer = $('#detail');
   const n = nodes.get(rec.id);
   const finish = () => {
@@ -902,15 +949,251 @@ async function saveEdit(){
   if (!cur) return;
   const before = { ...cur };
   Object.assign(cur, readFields($('#dForm')), { updatedAt: Date.now() });
+  // andere titel/artiest? dan muziek opnieuw zoeken
+  if (before.title !== cur.title || before.artist !== cur.artist) delete cur.music;
   try { await DB.put(cur); }
   catch (err){ Object.assign(cur, before); toast('Opslaan mislukt: ' + (err.message || err)); return; }
   const n = nodes.get(cur.id); if (n) n._loaded = false;
   stopAnim();
   renderAll(cur.id);
   fillDetail(cur); exitEdit();
+  Music.show(cur);
   toast('Wijzigingen opgeslagen');
 }
 $('#editSave').onclick = saveEdit;
+
+/* =========================================================
+   Luisteren: 30-seconden-fragmenten via de iTunes Search API
+   (gratis, geen sleutel) + doorlinken naar Spotify / Apple Music / YouTube Music
+   ========================================================= */
+const Music = (() => {
+  const audio = new Audio();
+  audio.preload = 'none';
+  let token = 0, rec = null, tracks = [], playing = -1;
+  const lookupCache = new Map();
+  const body = () => $('#mBody');
+  const PLAY = '<svg class="play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  const PAUSE = '<svg class="pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+
+  /* --- iTunes API: eerst fetch (CORS), anders JSONP --- */
+  function jsonp(url){
+    return new Promise((res, rej) => {
+      const cb = 'itcb_' + Math.random().toString(36).slice(2);
+      const sc = document.createElement('script');
+      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+      const t = setTimeout(() => { done(); rej(new Error('timeout')); }, 10000);
+      window[cb] = d => { done(); res(d); };
+      sc.onerror = () => { done(); rej(new Error('netwerk')); };
+      sc.src = url + '&callback=' + cb;
+      document.head.appendChild(sc);
+    });
+  }
+  async function itunes(path, params){
+    const url = `https://itunes.apple.com/${path}?` + new URLSearchParams(params);
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } catch { return jsonp(url); }
+  }
+
+  /* --- matchen --- */
+  const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(remaster(ed)?|deluxe|edition|version|expanded|anniversary)\b/g, ' ')
+    .replace(/&/g, ' and ').replace(/^(the|de|het)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const sim = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; if (a === b) return 1; if (a.includes(b) || b.includes(a)) return .7; return 0; };
+  function score(r, rc){ return sim(r.artistName, rc.artist) * 2 + sim(r.collectionName, rc.title) * 2; }
+  const art = (u, px = 200) => (u || '').replace(/\d+x\d+bb/, `${px}x${px}bb`);
+  const yearOf = r => (r.releaseDate || '').slice(0, 4);
+
+  async function search(rc){
+    const term = [rc.artist, rc.title].filter(Boolean).join(' ');
+    let d = await itunes('search', { term, entity: 'album', limit: 12, country: 'NL' });
+    if (!d.results || !d.results.length) d = await itunes('search', { term, entity: 'album', limit: 12, country: 'US' });
+    return (d.results || []).filter(r => r.collectionId)
+      .map(r => ({ r, s: score(r, rc) })).sort((a, b) => b.s - a.s);
+  }
+  async function lookup(id, country){
+    const key = id + country;
+    if (lookupCache.has(key)) return lookupCache.get(key);
+    const d = await itunes('lookup', { id, entity: 'song', country, limit: 200 });
+    const list = (d.results || []).filter(x => x.wrapperType === 'track' && x.kind === 'song')
+      .sort((a, b) => (a.discNumber - b.discNumber) || (a.trackNumber - b.trackNumber));
+    lookupCache.set(key, list);
+    return list;
+  }
+  const toMusic = r => ({ id: r.collectionId, name: r.collectionName, artist: r.artistName, art: art(r.artworkUrl100),
+    url: r.collectionViewUrl, year: yearOf(r), genre: r.primaryGenreName || '', count: r.trackCount || null,
+    copyright: r.copyright || '', country: r.country === 'USA' ? 'US' : 'NL' });
+
+  /* --- links --- */
+  function links(rc){
+    const q = encodeURIComponent([rc.artist, rc.title].filter(Boolean).join(' '));
+    const am = rc.music && rc.music.url ? rc.music.url : `https://music.apple.com/nl/search?term=${q}`;
+    $('#mLinks').innerHTML = q ? `
+      <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener"><i style="background:#1ed760"></i>Spotify</a>
+      <a href="${esc(am)}" target="_blank" rel="noopener"><i style="background:#fa2d48"></i>Apple Music</a>
+      <a href="https://music.youtube.com/search?q=${q}" target="_blank" rel="noopener"><i style="background:#ff0000"></i>YouTube Music</a>` : '';
+  }
+
+  function status(html){ body().innerHTML = `<div class="m-status">${html}</div>`; }
+
+  /* --- tonen --- */
+  async function show(rc){
+    stop();
+    const my = ++token;
+    rec = rc; tracks = [];
+    $('#mHint').textContent = '';
+    links(rc);
+    if (!rc.title && !rc.artist){ status('Vul albumtitel en/of artiest in om muziek te zoeken.'); return; }
+    if (rc.music === null){ renderNone(rc, 'Geen album gekoppeld.'); return; }
+    if (rc.music){ return renderMatch(rc, my); }
+    status('<span class="spinring"></span>Muziek zoeken…');
+    let res;
+    try { res = await search(rc); }
+    catch { if (my === token) status('Kon geen verbinding maken met de muziekcatalogus. Gebruik de links hieronder.'); return; }
+    if (my !== token) return;
+    if (!res.length){ renderNone(rc, 'Geen proeffragmenten gevonden voor dit album.'); return; }
+    const best = res[0];
+    if (best.s >= 3){   // artiest én titel komen overeen → automatisch koppelen
+      rc.music = toMusic(best.r); save(rc);
+      return renderMatch(rc, my, res);
+    }
+    renderChoices(rc, res, 'Kies het juiste album om te luisteren:');
+  }
+
+  function renderNone(rc, msg){
+    body().innerHTML = `<div class="m-status">${esc(msg)}</div>
+      <div class="m-sub"><button class="linklike" data-m="research">Opnieuw zoeken</button></div>`;
+    body().querySelector('[data-m=research]').onclick = () => { delete rc.music; save(rc); show(rc); };
+  }
+
+  function renderChoices(rc, res, msg){
+    $('#mHint').textContent = '';
+    body().innerHTML = `<div class="m-status">${esc(msg)}</div><div class="m-alts">` +
+      res.slice(0, 6).map((x, i) => `<button class="m-match" data-i="${i}"><img src="${esc(art(x.r.artworkUrl100, 100))}" alt="" onerror="this.style.visibility='hidden'">
+        <span class="t"><b>${esc(x.r.collectionName)}</b><small>${esc(x.r.artistName)} · ${yearOf(x.r)} · ${x.r.trackCount || '?'} nummers</small></span></button>`).join('') +
+      `</div><div class="m-sub"><button class="linklike" data-m="none">Geen van deze</button></div>`;
+    $$('.m-alts .m-match', body()).forEach(b => b.onclick = () => {
+      rc.music = toMusic(res[+b.dataset.i].r); save(rc); renderMatch(rc, token, res);
+    });
+    body().querySelector('[data-m=none]').onclick = () => { rc.music = null; save(rc); renderNone(rc, 'Geen album gekoppeld.'); };
+  }
+
+  async function renderMatch(rc, my, res){
+    const m = rc.music;
+    links(rc);
+    const fillable = (!rc.year && m.year) || (!rc.genre && m.genre) || (!rc.tracks && m.count) || (!rc.label && labelOf(m.copyright));
+    body().innerHTML = `
+      <div class="m-match"><img src="${esc(m.art)}" alt="" onerror="this.style.visibility='hidden'">
+        <span class="t"><b>${esc(m.name)}</b><small>${esc(m.artist)}${m.year ? ' · ' + m.year : ''}</small></span></div>
+      <div class="m-sub">
+        <button class="linklike" data-m="other">Ander album kiezen</button>
+        ${fillable ? '<button class="linklike" data-m="fill">Lege velden aanvullen</button>' : ''}
+      </div>
+      <div class="m-status"><span class="spinring"></span>Nummers laden…</div>`;
+    body().querySelector('[data-m=other]').onclick = async () => {
+      stop();
+      if (!res){ status('<span class="spinring"></span>Zoeken…'); try { res = await search(rc); } catch { status('Zoeken mislukt.'); return; } }
+      renderChoices(rc, res, 'Kies het juiste album:');
+    };
+    const fb = body().querySelector('[data-m=fill]');
+    if (fb) fb.onclick = () => fillFields(rc);
+    let list;
+    try { list = await lookup(m.id, m.country || 'NL'); }
+    catch { if (my === token) body().querySelector('.m-status').textContent = 'Nummers konden niet worden geladen.'; return; }
+    if (my !== token) return;
+    tracks = list;
+    const st = body().querySelector('.m-status');
+    if (!list.length){ st.textContent = 'Geen fragmenten beschikbaar voor dit album.'; return; }
+    st.remove();
+    const multiDisc = list.some(t => t.discNumber > 1);
+    const ol = document.createElement('ol');
+    ol.className = 'm-tracks';
+    ol.innerHTML = list.map((t, i) => `<li data-i="${i}" class="${t.previewUrl ? '' : 'off'}" title="${t.previewUrl ? 'Fragment afspelen' : 'Geen fragment'}">
+        <span class="no"><span>${multiDisc ? t.discNumber + '.' : ''}${t.trackNumber || i + 1}</span>${PLAY}${PAUSE}</span>
+        <span class="nm">${esc(t.trackName)}</span>
+        <span class="dur">${t.previewUrl ? '0:30' : '—'}</span><span class="bar"></span></li>`).join('');
+    body().appendChild(ol);
+    $('#mHint').textContent = 'fragmenten van 30 sec';
+    ol.addEventListener('click', e => {
+      const li = e.target.closest('li');
+      if (!li || li.classList.contains('off')) return;
+      toggle(+li.dataset.i);
+    });
+  }
+
+  /* --- afspelen --- */
+  const row = i => body().querySelector(`.m-tracks li[data-i="${i}"]`);
+  function toggle(i){
+    if (i === playing){
+      if (audio.paused){ audio.play().catch(() => {}); } else audio.pause();
+      return;
+    }
+    play(i);
+  }
+  function play(i){
+    const t = tracks[i];
+    if (!t || !t.previewUrl) return;
+    clearRow();
+    playing = i;
+    audio.src = t.previewUrl;
+    audio.play().catch(() => toast('Afspelen mislukt — tik nogmaals op het nummer'));
+    const r = row(i); if (r) r.classList.add('on');
+  }
+  function clearRow(){
+    const r = row(playing);
+    if (r){ r.classList.remove('on', 'paused'); r.querySelector('.bar').style.width = '0'; }
+  }
+  function stop(){
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    clearRow(); playing = -1;
+    dDisc.classList.remove('playing');
+  }
+  audio.addEventListener('play', () => { dDisc.classList.add('playing'); const r = row(playing); r && r.classList.remove('paused'); });
+  audio.addEventListener('pause', () => { dDisc.classList.remove('playing'); const r = row(playing); r && r.classList.add('paused'); });
+  audio.addEventListener('timeupdate', () => {
+    const r = row(playing);
+    if (!r || !audio.duration) return;
+    r.querySelector('.bar').style.width = (audio.currentTime / audio.duration * 100) + '%';
+    r.querySelector('.dur').textContent = '0:' + String(Math.max(0, Math.ceil(audio.duration - audio.currentTime))).padStart(2, '0');
+  });
+  audio.addEventListener('ended', () => {
+    const r = row(playing); if (r) r.querySelector('.dur').textContent = '0:30';
+    // volgend nummer met fragment
+    let n = playing + 1;
+    while (n < tracks.length && !tracks[n].previewUrl) n++;
+    if (n < tracks.length) play(n); else stop();
+  });
+
+  /* --- gegevens aanvullen --- */
+  function labelOf(c){
+    if (!c) return '';
+    let s = c.replace(/[℗©]/g, '').replace(/^\s*(\d{4}\s*)+/, '');
+    const m = s.match(/under (?:exclusive )?licen[cs]e to (.+)$/i);
+    if (m) s = m[1];
+    return s.replace(/,?\s*(inc|ltd|llc|b\.?v|gmbh)\.?\s*$/i, '').replace(/[.,;\s]+$/, '').trim().slice(0, 60);
+  }
+  async function fillFields(rc){
+    const m = rc.music, filled = [];
+    if (!rc.year && m.year){ rc.year = +m.year; filled.push('jaar'); }
+    if (!rc.genre && m.genre){ rc.genre = m.genre; filled.push('genre'); }
+    if (!rc.tracks && m.count){ rc.tracks = m.count; filled.push('aantal nummers'); }
+    const lb = labelOf(m.copyright);
+    if (!rc.label && lb){ rc.label = lb; filled.push('platenlabel'); }
+    if (!filled.length) return;
+    rc.updatedAt = Date.now();
+    await save(rc);
+    renderAll(rc.id);
+    fillDetail(rc);
+    const fb = body().querySelector('[data-m=fill]'); if (fb) fb.remove();
+    toast('Aangevuld: ' + filled.join(', ') + ' — controleer even via Bewerken');
+  }
+
+  async function save(rc){ try { await DB.put(rc); } catch {} }
+
+  return { show, stop };
+})();
 
 /* Verwijderen (met bevestiging + ongedaan maken) */
 $('#delBtn').onclick = async () => {
