@@ -163,6 +163,15 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 
 /* Luisteren */
 .d-disc.playing .spinner{animation-duration:1.8s}
+.d-disc{perspective:1100px}
+.d-disc .flip{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
+.d-disc.halt .spinner{animation-play-state:paused}
+.disc-label.photo::after{display:none}
+.side-head{display:flex;align-items:center;gap:10px;margin:16px 8px 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.side-head b{font-size:14px;letter-spacing:.04em}
+.side-head small{color:var(--faint);font-size:12px}
+.side-head .now{margin-left:auto;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);opacity:0;transition:opacity .3s}
+.side-head.cur .now{opacity:1}
 .music{margin-top:24px}
 .music-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .music-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -390,7 +399,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
   <button class="icon-btn close" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="detail-panel" id="detailPanel">
     <div class="d-art">
-      <div class="d-disc" id="dDisc"><div class="spinner"><div class="grooves"></div><div class="disc-label" id="dLabel"></div></div></div>
+      <div class="d-disc" id="dDisc"><div class="flip" id="dFlip"><div class="spinner"><div class="grooves"></div><div class="disc-label" id="dLabel"></div></div></div></div>
       <img id="dCover" alt="">
       <div class="tonearm" aria-hidden="true">
         <svg viewBox="0 0 100 100">
@@ -923,6 +932,7 @@ function openDetail(i){
   const u = urlFor(rec);
   dCover.src = u; dCover.alt = `Hoes van ${rec.title || 'onbekend album'}`;
   $('#dLabel').style.backgroundImage = `url("${u}")`;
+  $('#dLabel').classList.remove('photo');
   dDisc.classList.remove('out');
   const layer = $('#detail');
   layer.classList.remove('closing'); layer.classList.add('open');
@@ -1079,6 +1089,17 @@ const Crackle = (() => {
   return { unlock, drop, under, stop, toggle, enabled: () => on };
 })();
 
+/* Platen met een vaste kant A / kant B (zoals op het label van jouw persing) */
+const SIDED = [
+  {
+    match: rc => /bob marley/i.test(rc.artist || '') && (!rc.title || /legend/i.test(rc.title)),
+    A: { name: 'Face 1', label: 'labels/legend-face1.jpg',
+         tracks: ['Is This Love', 'No Woman No Cry', 'Could You Be Loved', 'Three Little Birds', 'Buffalo Soldier', 'Get Up Stand Up', 'Stir It Up'] },
+    B: { name: 'Face 2', label: 'labels/legend-face2.jpg',
+         tracks: ['One Love / People Get Ready', 'I Shot The Sheriff', 'Waiting In Vain', 'Redemption Song', 'Satisfy My Soul', 'Exodus', 'Jamming'] }
+  }
+];
+
 const Music = (() => {
   const audio = new Audio();
   audio.preload = 'none';
@@ -1158,6 +1179,8 @@ const Music = (() => {
     rec = rc; tracks = [];
     $('#mHint').textContent = '';
     links(rc);
+    sided = SIDED.find(d => d.match(rc)) || null;
+    if (sided){ setSide('A'); return renderSides(rc, my); }
     if (!rc.title && !rc.artist){ status('Vul albumtitel en/of artiest in om muziek te zoeken.'); return; }
     if (rc.music === null){ renderNone(rc, 'Geen album gekoppeld.'); return; }
     if (rc.music){ return renderMatch(rc, my); }
@@ -1173,6 +1196,109 @@ const Music = (() => {
       return renderMatch(rc, my, res);
     }
     renderChoices(rc, res, 'Kies het juiste album om te luisteren:');
+  }
+
+  /* --- plaat met kant A en B --- */
+  let sided = null, curSide = 'A';
+  function setSide(side){
+    curSide = side;
+    const lb = $('#dLabel');
+    if (sided){
+      lb.style.backgroundImage = `url("${sided[side].label}")`;
+      lb.classList.add('photo');
+    }
+    $$('.side-head', body()).forEach(h => h.classList.toggle('cur', h.dataset.side === side));
+  }
+  function sidesHTML(){
+    let html = '', i = 0;
+    for (const sd of ['A', 'B']){
+      html += `<div class="side-head${sd === curSide ? ' cur' : ''}" data-side="${sd}"><b>Kant ${sd}</b><small>${esc(sided[sd].name)}</small><span class="now">● op de draaitafel</span></div><ol class="m-tracks">`;
+      sided[sd].tracks.forEach((n, k) => {
+        const t = tracks[i];
+        html += `<li data-i="${i}" class="${t.previewUrl ? '' : 'off'}"><span class="no"><span>${k + 1}</span>${PLAY}${PAUSE}</span>
+          <span class="nm">${esc(n)}</span><span class="dur">${t.previewUrl ? '0:30' : '—'}</span><span class="bar"></span></li>`;
+        i++;
+      });
+      html += '</ol>';
+    }
+    return html;
+  }
+  async function renderSides(rc, my){
+    tracks = [];
+    for (const sd of ['A', 'B']) sided[sd].tracks.forEach((n, k) => tracks.push({ trackName: n, side: sd, no: k + 1, previewUrl: null }));
+    const draw = (msg) => {
+      body().innerHTML = (msg ? `<div class="m-status">${msg}</div>` : '') +
+        `<div class="m-sub"><button class="linklike" data-m="flip">↻ Plaat omdraaien</button></div>` + sidesHTML();
+      body().querySelector('[data-m=flip]').onclick = () => flipOnly();
+      bindRows();
+    };
+    $('#mHint').textContent = 'kant A en B zoals op jouw plaat';
+    draw('<span class="spinring"></span>Fragmenten zoeken…');
+    try {
+      if (!rc.music){
+        const res = await search(rc);
+        if (my !== token) return;
+        const best = res.find(x => /legend/i.test(x.r.collectionName)) || res[0];
+        if (best){ rc.music = toMusic(best.r); save(rc); links(rc); }
+      }
+      if (rc.music){
+        const list = await lookup(rc.music.id, rc.music.country || 'NL');
+        if (my !== token) return;
+        for (const t of tracks){
+          const want = norm(t.trackName);
+          const hit = list.find(x => norm(x.trackName) === want && x.previewUrl) ||
+                      list.find(x => x.previewUrl && (norm(x.trackName).startsWith(want) || want.startsWith(norm(x.trackName))));
+          if (hit) t.previewUrl = hit.previewUrl;
+        }
+      }
+    } catch {}
+    if (my !== token) return;
+    const found = tracks.filter(t => t.previewUrl).length;
+    draw(found ? '' : 'Geen fragmenten gevonden — via de links hieronder kun je het hele album luisteren.');
+    $('#mHint').textContent = found ? 'fragmenten van 30 sec' : '';
+  }
+  function bindRows(){
+    $$('.m-tracks', body()).forEach(ol => ol.addEventListener('click', e => {
+      const li = e.target.closest('li');
+      if (!li || li.classList.contains('off')) return;
+      toggle(+li.dataset.i);
+    }));
+  }
+
+  /* plaat omdraaien: optillen, om de verticale as draaien, label wisselt halverwege */
+  async function flipDisc(side){
+    const f = $('#dFlip');
+    dDisc.classList.add('halt');
+    const d = reduceMotion ? 1 : 520;
+    const a1 = f.animate([{ transform: 'translateX(0) rotateY(0deg) scale(1)' }, { transform: 'translateX(30%) rotateY(90deg) scale(1.1)' }], { duration: d, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    await a1.finished.catch(() => {});
+    setSide(side);
+    const a2 = f.animate([{ transform: 'translateX(30%) rotateY(-90deg) scale(1.1)' }, { transform: 'translateX(0) rotateY(0deg) scale(1)' }], { duration: d, easing: 'cubic-bezier(.25,1,.5,1)', fill: 'forwards' });
+    a1.cancel();
+    await a2.finished.catch(() => {});
+    a2.cancel();
+    dDisc.classList.remove('halt');
+  }
+  async function liftForFlip(){
+    Crackle.stop();
+    const wasOn = armOn;
+    armOn = false;
+    armTo(-12, { lifted: true });              // naald terug naar de rustpositie
+    dDisc.classList.remove('playing');
+    await wait(wasOn ? 850 : 0);
+  }
+  async function flipOnly(){
+    if (!sided) return;
+    const other = curSide === 'A' ? 'B' : 'A';
+    if (playing >= 0){                           // speelt er iets: begin bovenaan de andere kant
+      const first = tracks.findIndex(t => t.side === other && t.previewUrl);
+      if (first >= 0) return play(first);
+    }
+    const my = ++seq;
+    audio.pause(); clearRow(); playing = -1;
+    await liftForFlip();
+    if (my !== seq) return;
+    await flipDisc(other);
   }
 
   function renderNone(rc, msg){
@@ -1246,7 +1372,13 @@ const Music = (() => {
   }
   const armRest = () => armTo(-12);
   // binnenste groef = later nummer: arm staat iets verder naar binnen
-  const angleFor = i => 10 + (tracks.length > 1 ? i / (tracks.length - 1) : 0) * 9;
+  const angleFor = i => {
+    if (sided && tracks[i] && tracks[i].no){       // positie binnen de kant
+      const n = sided[tracks[i].side].tracks.length;
+      return 10 + (n > 1 ? (tracks[i].no - 1) / (n - 1) : 0) * 9;
+    }
+    return 10 + (tracks.length > 1 ? i / (tracks.length - 1) : 0) * 9;
+  };
 
   /* --- afspelen --- */
   const row = i => body().querySelector(`.m-tracks li[data-i="${i}"]`);
@@ -1272,8 +1404,17 @@ const Music = (() => {
     audio.src = t.previewUrl;
     audio.muted = true;
     audio.play().catch(() => {});
-    dDisc.classList.add('playing');
     Crackle.stop();
+    // 0. andere kant? eerst de plaat omdraaien
+    if (sided && t.side !== curSide){
+      await liftForFlip();
+      if (my !== seq) return;
+      await flipDisc(t.side);
+      if (my !== seq) return;
+      await wait(250);
+      if (my !== seq) return;
+    }
+    dDisc.classList.add('playing');
     // 1. arm optillen en naar de groef zwenken
     armBase = angleFor(i);
     armTo(armBase, { lifted: true });
