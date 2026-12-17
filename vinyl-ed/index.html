@@ -138,6 +138,15 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .d-disc.out{transform:translateX(44%)}
 .d-disc .spinner{position:absolute;inset:0;animation:spin 3.6s linear infinite}
 .layer.closing .d-disc{opacity:0}
+/* Toonarm (staat over hoes en plaat heen) */
+.tonearm{position:absolute;inset:2.5%;z-index:3;pointer-events:none;opacity:0;transition:transform 1s var(--ease),opacity .4s}
+.d-disc.out ~ .tonearm{opacity:1;transform:translateX(44%);transition:transform 1s var(--ease),opacity .5s .5s}
+.layer.closing .tonearm{opacity:0 !important;transition:opacity .15s}
+.tonearm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tonearm .arm{transform-box:view-box;transform-origin:98px 4px;transform:rotate(-12deg);
+  transition:transform .8s cubic-bezier(.45,.05,.25,1),filter .25s;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.55))}
+.tonearm .arm.lift{filter:drop-shadow(4px 9px 5px rgba(0,0,0,.5))}
+.tonearm .arm.track{transition:transform .5s linear,filter .25s}
 .d-info{max-width:520px;animation:rise .55s .12s var(--ease) both}
 .layer.closing .d-info{animation:fadeout .25s ease both}
 .eyebrow{margin:0 0 6px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
@@ -158,6 +167,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .music-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .music-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .music-head span{color:var(--faint);font-size:12.5px}
+.music-head .linklike{font-size:12.5px;margin-left:10px}
+.m-tracks li.cue .no{background:var(--accent);color:#111}
 .m-status{color:var(--muted);font-size:14px;padding:6px 0}
 .m-status .spinring{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);
   animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
@@ -311,6 +322,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
   .d-actions .btn,.form-actions .btn{flex:1;padding:15px}
   .d-actions .spacer{display:none}
   .d-disc.out{transform:translateX(40%)}
+  .d-disc.out ~ .tonearm{transform:translateX(40%)}
   .fields{grid-template-columns:1fr 1fr}
   .meta-row{flex-wrap:wrap;justify-content:center}
   .toast{width:max-content}
@@ -380,6 +392,23 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
     <div class="d-art">
       <div class="d-disc" id="dDisc"><div class="spinner"><div class="grooves"></div><div class="disc-label" id="dLabel"></div></div></div>
       <img id="dCover" alt="">
+      <div class="tonearm" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="armMetal" x1="0" x2="1"><stop offset="0" stop-color="#8d8d93"/><stop offset=".5" stop-color="#eeeef2"/><stop offset="1" stop-color="#8d8d93"/></linearGradient>
+          </defs>
+          <circle cx="98" cy="4" r="7.5" fill="#1b1b1e" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+          <g class="arm" id="arm">
+            <rect x="95" y="-9" width="6" height="7" rx="1.2" fill="#2c2c31" stroke="rgba(255,255,255,.18)" stroke-width=".4"/>
+            <path d="M98 4 L98 46 Q98 52 96 55.5" fill="none" stroke="url(#armMetal)" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M93.3 54.2 L99.2 55 L97.6 63.4 L92.4 62.6 Z" fill="#202024" stroke="rgba(255,255,255,.35)" stroke-width=".4"/>
+            <path d="M99 56.5 L102 57.6" stroke="#bbb" stroke-width=".6" stroke-linecap="round"/>
+            <circle cx="95" cy="63" r=".6" fill="#f0b545"/>
+          </g>
+          <circle cx="98" cy="4" r="3" fill="url(#armMetal)"/>
+          <circle cx="98" cy="4" r="1" fill="#2a2a2e"/>
+        </svg>
+      </div>
     </div>
     <div class="d-info">
       <div id="dView">
@@ -387,7 +416,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
         <h2 id="dTitle"></h2>
         <p class="d-artist" id="dArtist"></p>
         <section class="music" id="dMusic" aria-label="Luisteren">
-          <div class="music-head"><h3>Luisteren</h3><span id="mHint"></span></div>
+          <div class="music-head"><h3>Luisteren</h3><span><span id="mHint"></span><button class="linklike" id="crackleToggle"></button></span></div>
           <div id="mBody"></div>
           <div class="m-links" id="mLinks"></div>
         </section>
@@ -966,6 +995,90 @@ $('#editSave').onclick = saveEdit;
    Luisteren: 30-seconden-fragmenten via de iTunes Search API
    (gratis, geen sleutel) + doorlinken naar Spotify / Apple Music / YouTube Music
    ========================================================= */
+/* Plaatgekraak + naald-tik, zelf gegenereerd met Web Audio (geen geluidsbestand nodig) */
+const Crackle = (() => {
+  let ctx = null, buf = null, src = null, gain = null;
+  let on = ls.get('vinyl.crackle') !== 'off';
+  function makeBuffer(){
+    const sr = ctx.sampleRate, len = sr * 4;
+    const b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    let lp = 0, rum = 0;
+    for (let i = 0; i < len; i++){
+      const w = Math.random() * 2 - 1;
+      lp += (w - lp) * 0.22;                        // zachte ruis
+      rum += (w - rum) * 0.004;                      // laag gerommel
+      d[i] = lp * 0.035 + rum * 0.25;
+    }
+    const tick = (at, amp, dur) => {               // één kraakje
+      const L = Math.max(8, Math.floor(sr * dur)), sg = Math.random() < .5 ? -1 : 1;
+      for (let j = 0; j < L && at + j < len; j++) d[at + j] += sg * amp * Math.exp(-j / (L / 5)) * (0.5 + Math.random() * 0.5);
+    };
+    for (let k = 0; k < 4 * 55; k++) tick(Math.floor(Math.random() * len), Math.pow(Math.random(), 3) * 0.7 + 0.04, 0.0004 + Math.random() * 0.0015);
+    for (let k = 0; k < 5; k++) tick(Math.floor(Math.random() * len), 0.6 + Math.random() * 0.35, 0.003 + Math.random() * 0.003);
+    // ritmische "tik" van een kras, 1 per omwenteling (33⅓ toeren = 1,8 s)
+    for (let t = 0.3; t < 4; t += 1.8) tick(Math.floor(t * sr), 0.35, 0.002);
+    return b;
+  }
+  function unlock(){
+    if (!on) return;
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      buf = makeBuffer();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  function thump(){
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(90, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.55, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + 0.25);
+  }
+  function start(level){
+    stopNow();
+    src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;
+    gain = ctx.createGain();
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(level, t + 0.03);
+    src.connect(hp).connect(gain).connect(ctx.destination);
+    src.start(t, Math.random() * 3);
+  }
+  function drop(short){
+    if (!on || !ctx) return;
+    thump();
+    start(short ? 0.35 : 0.6);
+  }
+  function under(){                               // zacht kraken onder de muziek
+    if (!gain) return;
+    const t = ctx.currentTime;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setValueAtTime(gain.gain.value, t);
+    gain.gain.linearRampToValueAtTime(0.06, t + 1.5);
+  }
+  function stopNow(){ if (src){ try { src.stop(); } catch {} src = null; gain = null; } }
+  function stop(){
+    if (!src || !ctx) return;
+    const s = src, g = gain;
+    src = null; gain = null;
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0.0001, t, 0.06);
+    setTimeout(() => { try { s.stop(); } catch {} }, 400);
+  }
+  function toggle(){ on = !on; ls.set('vinyl.crackle', on ? 'on' : 'off'); if (!on) stop(); }
+  return { unlock, drop, under, stop, toggle, enabled: () => on };
+})();
+
 const Music = (() => {
   const audio = new Audio();
   audio.preload = 'none';
@@ -1123,48 +1236,124 @@ const Music = (() => {
     });
   }
 
+  /* --- naald / toonarm --- */
+  const arm = $('#arm');
+  let armBase = 10;
+  function armTo(angle, { lifted = false, track = false } = {}){
+    arm.classList.toggle('lift', lifted);
+    arm.classList.toggle('track', track);
+    arm.style.transform = `rotate(${angle}deg)`;
+  }
+  const armRest = () => armTo(-12);
+  // binnenste groef = later nummer: arm staat iets verder naar binnen
+  const angleFor = i => 10 + (tracks.length > 1 ? i / (tracks.length - 1) : 0) * 9;
+
   /* --- afspelen --- */
   const row = i => body().querySelector(`.m-tracks li[data-i="${i}"]`);
+  let seq = 0, armOn = false;
+  const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+
   function toggle(i){
     if (i === playing){
-      if (audio.paused){ audio.play().catch(() => {}); } else audio.pause();
+      if (audio.paused) resume(); else pause();
       return;
     }
     play(i);
   }
-  function play(i){
+  async function play(i){
     const t = tracks[i];
     if (!t || !t.previewUrl) return;
+    const my = ++seq;
+    Crackle.unlock();                       // moet binnen de tik gebeuren (iOS)
     clearRow();
     playing = i;
+    const r = row(i); if (r) r.classList.add('on', 'cue');
+    // audio alvast (gedempt) starten binnen de tik, zodat iOS het later laat klinken
     audio.src = t.previewUrl;
+    audio.muted = true;
+    audio.play().catch(() => {});
+    dDisc.classList.add('playing');
+    Crackle.stop();
+    // 1. arm optillen en naar de groef zwenken
+    armBase = angleFor(i);
+    armTo(armBase, { lifted: true });
+    await wait(armOn ? 550 : 850);
+    if (my !== seq) return;
+    // 2. naald zakt in de groef: tik + kraak
+    armTo(armBase);
+    armOn = true;
+    await wait(220);
+    if (my !== seq) return;
+    Crackle.drop();
+    await wait(1100);
+    if (my !== seq) return;
+    // 3. muziek
+    try { audio.currentTime = 0; } catch {}
+    audio.muted = false;
     audio.play().catch(() => toast('Afspelen mislukt — tik nogmaals op het nummer'));
-    const r = row(i); if (r) r.classList.add('on');
+    Crackle.under();
+    const r2 = row(i); if (r2) r2.classList.remove('cue');
   }
+  function pause(){
+    seq++;
+    audio.pause();
+    Crackle.stop();
+    dDisc.classList.remove('playing');
+    armTo(currentAngle(), { lifted: true });
+    const r = row(playing); if (r) r.classList.add('paused');
+  }
+  async function resume(){
+    const my = ++seq;
+    Crackle.unlock();
+    audio.muted = true;
+    audio.play().catch(() => {});
+    dDisc.classList.add('playing');
+    const r = row(playing); if (r) r.classList.remove('paused');
+    armTo(currentAngle());
+    await wait(200);
+    if (my !== seq) return;
+    Crackle.drop(true);
+    await wait(450);
+    if (my !== seq) return;
+    audio.muted = false;
+    audio.play().catch(() => {});
+    Crackle.under();
+  }
+  const currentAngle = () => armBase + (audio.duration ? audio.currentTime / audio.duration : 0) * 3;
   function clearRow(){
     const r = row(playing);
-    if (r){ r.classList.remove('on', 'paused'); r.querySelector('.bar').style.width = '0'; }
+    if (r){ r.classList.remove('on', 'paused', 'cue'); r.querySelector('.bar').style.width = '0'; r.querySelector('.dur').textContent = '0:30'; }
   }
   function stop(){
-    audio.pause(); audio.removeAttribute('src'); audio.load();
+    seq++;
+    audio.pause(); audio.muted = false; audio.removeAttribute('src'); audio.load();
+    Crackle.stop();
     clearRow(); playing = -1;
     dDisc.classList.remove('playing');
+    armOn = false;
+    armRest();
   }
-  audio.addEventListener('play', () => { dDisc.classList.add('playing'); const r = row(playing); r && r.classList.remove('paused'); });
-  audio.addEventListener('pause', () => { dDisc.classList.remove('playing'); const r = row(playing); r && r.classList.add('paused'); });
   audio.addEventListener('timeupdate', () => {
+    if (audio.muted) return;
     const r = row(playing);
     if (!r || !audio.duration) return;
     r.querySelector('.bar').style.width = (audio.currentTime / audio.duration * 100) + '%';
     r.querySelector('.dur').textContent = '0:' + String(Math.max(0, Math.ceil(audio.duration - audio.currentTime))).padStart(2, '0');
+    if (!audio.paused) armTo(currentAngle(), { track: true });   // naald schuift langzaam naar binnen
   });
   audio.addEventListener('ended', () => {
-    const r = row(playing); if (r) r.querySelector('.dur').textContent = '0:30';
+    if (audio.muted) return;
     // volgend nummer met fragment
     let n = playing + 1;
     while (n < tracks.length && !tracks[n].previewUrl) n++;
     if (n < tracks.length) play(n); else stop();
   });
+
+  /* kraak aan/uit */
+  const ct = $('#crackleToggle');
+  const setCt = () => { ct.textContent = Crackle.enabled() ? 'kraak: aan' : 'kraak: uit'; };
+  ct.onclick = () => { Crackle.toggle(); setCt(); };
+  setCt();
 
   /* --- gegevens aanvullen --- */
   function labelOf(c){
