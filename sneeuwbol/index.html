@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ons winterverhaal</title>
+<meta name="claude:search" content="Een interactieve sneeuwbol met een groepsfoto erin, in een donkere winterse sfeer met dennentakken. Schud je telefoon, veeg over de bol of tik op Schudden, en de sneeuwvlokken dwarrelen op en zakken langzaam weer neer. Lijkt op een kerstkaart of glazen snow globe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Raleway:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b100d;--ink:#f3efe8;--soft:#c9c3b8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 45%,#16201a 0%,#0b100d 60%,#070908 100%);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#takken{position:absolute;inset:0 0 auto 0;width:100%;height:190px;pointer-events:none}
+header{position:relative;z-index:2;align-self:stretch;max-width:640px;margin:0 auto;padding:150px 24px 0;width:100%}
+h1{font:700 clamp(36px,9vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0;text-shadow:0 2px 18px #000}
+h1 em{display:block;font-weight:400;font-style:italic}
+header p{margin:8px 0 0;font-size:17px;color:var(--soft)}
+#bol{position:relative;z-index:1;margin-top:8px;touch-action:none;cursor:grab;transform-origin:50% 92%;will-change:transform}
+#bol:active{cursor:grabbing}
+.tafel{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#1d130c00,#24170e 30%,#140c07);z-index:0}
+.knoppen{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 16px 28px}
+button{font:500 16px Raleway,sans-serif;color:#1b140d;background:#f3efe8;border:0;border-radius:999px;min-height:44px;padding:0 22px;cursor:pointer}
+button.licht{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #f3efe866}
+button:focus-visible{outline:3px solid #ffd79a;outline-offset:3px}
+#tip{position:relative;z-index:2;margin:0;padding:0 16px 8px;color:var(--soft);font-size:14px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="takken" aria-hidden="true"></canvas>
+  <header>
+    <h1>Samen is ons <em>winterverhaal</em></h1>
+    <p>Geef warmte. Deel het samen.</p>
+  </header>
+  <canvas id="bol" role="img" aria-label="Sneeuwbol met een groepsfoto van vier mensen, omringd door besneeuwde dennentakjes en dwarrelende sneeuw"></canvas>
+  <p id="tip">Schud je telefoon, of veeg over de bol</p>
+  <div class="knoppen">
+    <button id="sensor" hidden>Schudden met telefoon aanzetten</button>
+    <button id="schud" class="licht">Schudden</button>
+  </div>
+  <div class="tafel"></div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('bol'), ctx = cv.getContext('2d');
+const tk = $('takken'), tctx = tk.getContext('2d');
+const rnd = (a, b) => a + Math.random() * (b - a);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const foto = new Image();
+foto.src = 'foto.jpg';
+
+let W, H, R, cx, cy, dpr, scene, glas;
+
+// ---------- Hangende dennentakken bovenaan ----------
+function takken() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = tk.clientWidth, h = tk.clientHeight;
+  tk.width = w * dpr; tk.height = h * dpr;
+  tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  tctx.clearRect(0, 0, w, h);
+  const n = Math.ceil(w / 120) + 1;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * (w / (n - 1)) + rnd(-30, 30);
+    tak(tctx, x0, -10, rnd(110, 175), Math.PI / 2 + rnd(-0.5, 0.5), false);
+  }
+}
+
+// Eén dennentak: steel met naalden; sneeuw = witte puntjes
+function tak(c, x, y, len, ang, sneeuw) {
+  const steps = Math.floor(len / 3);
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  c.lineCap = 'round';
+  for (let s = 0; s < steps; s++) {
+    const t = s / steps;
+    const px = x + dx * len * t + Math.sin(t * 3) * 4, py = y + dy * len * t;
+    const nl = (sneeuw ? 0.16 : 0.2) * len * (1 - t * 0.55);
+    for (const side of [-1, 1]) {
+      const a = ang + side * rnd(0.55, 0.95);
+      const ex = px + Math.cos(a) * nl, ey = py + Math.sin(a) * nl;
+      c.strokeStyle = sneeuw
+        ? `hsl(${rnd(120, 150)},${rnd(10, 25)}%,${rnd(14, 26)}%)`
+        : `hsl(${rnd(115, 145)},${rnd(12, 28)}%,${rnd(16, 32)}%)`;
+      c.lineWidth = sneeuw ? 1.1 : 1.3;
+      c.beginPath(); c.moveTo(px, py); c.lineTo(ex, ey); c.stroke();
+      if (!sneeuw && Math.random() < 0.35) {          // lichte, berijpte puntjes
+        c.strokeStyle = 'rgba(190,205,190,.35)';
+        c.beginPath(); c.moveTo(ex - Math.cos(a) * nl * .3, ey - Math.sin(a) * nl * .3); c.lineTo(ex, ey); c.stroke();
+      }
+      if (sneeuw && Math.random() < 0.85) {           // sneeuw op de naalden
+        c.fillStyle = `rgba(255,255,255,${rnd(.6, .95)})`;
+        c.beginPath(); c.arc(ex - Math.cos(a) * nl * rnd(0, .5), ey - Math.sin(a) * nl * rnd(0, .5) - 1, rnd(1, 2.6), 0, 7); c.fill();
+      }
+    }
+  }
+  c.strokeStyle = '#2b2a1c'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx * len, y + dy * len); c.stroke();
+}
+
+// ---------- Sneeuwhoop: bovenrand (in R-eenheden, y omlaag) ----------
+const grond = x => 0.6 - 0.05 * Math.cos(x * 1.6) + 0.018 * Math.sin(x * 9 + 1) + 0.01 * Math.sin(x * 23);
+
+// ---------- Statische lagen opbouwen ----------
+function bouw() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const vrij = innerHeight - 330;
+  W = Math.max(260, Math.min(innerWidth * 0.94, 600, vrij * 0.88 > 300 ? vrij * 0.88 : 600));
+  H = W * 1.12;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = W * dpr; cv.height = H * dpr;
+  R = W * 0.46; cx = W / 2; cy = R + W * 0.03;
+
+  // --- binnenkant van de bol ---
+  scene = document.createElement('canvas');
+  scene.width = cv.width; scene.height = cv.height;
+  const s = scene.getContext('2d');
+  s.setTransform(dpr, 0, 0, dpr, 0, 0);
+  s.save();
+  s.beginPath(); s.arc(cx, cy, R, 0, 7); s.clip();
+
+  // warme bokeh-achtergrond, sluit aan op de foto
+  let g = s.createRadialGradient(cx, cy - R * .2, R * .1, cx, cy, R);
+  g.addColorStop(0, '#5a4220'); g.addColorStop(.6, '#2c2113'); g.addColorStop(1, '#120d08');
+  s.fillStyle = g; s.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  for (let i = 0; i < 40; i++) {
+    const bx = cx + rnd(-R, R), by = cy + rnd(-R, R * .2), br = rnd(R * .03, R * .09);
+    const bg = s.createRadialGradient(bx, by, 0, bx, by, br);
+    bg.addColorStop(0, `rgba(255,${rnd(190, 225) | 0},130,${rnd(.25, .5)})`);
+    bg.addColorStop(1, 'rgba(255,200,120,0)');
+    s.fillStyle = bg; s.beginPath(); s.arc(bx, by, br, 0, 7); s.fill();
+  }
+
+  // foto met zachte randen
+  if (foto.complete && foto.naturalWidth) {
+    const fw = R * 2.02, fh = fw * foto.naturalHeight / foto.naturalWidth;
+    const fx = cx - fw / 2, fy = cy - R * .52;
+    const off = document.createElement('canvas');
+    off.width = fw * dpr; off.height = fh * dpr;
+    const o = off.getContext('2d');
+    o.drawImage(foto, 0, 0, off.width, off.height);
+    o.globalCompositeOperation = 'destination-in';
+    let m = o.createLinearGradient(0, 0, 0, off.height);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.22, '#000'); m.addColorStop(1, '#000');
+    o.fillStyle = m; o.fillRect(0, 0, off.width, off.height);
+    m = o.createLinearGradient(0, 0, off.width, 0);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.06, '#000'); m.addColorStop(.94, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    o.fillStyle = m; o.fillRect(0, 0, off.width, off.height);
+    s.drawImage(off, fx, fy, fw, fh);
+    // koel winterlicht over de scène
+    s.fillStyle = 'rgba(150,180,210,.07)'; s.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  }
+
+  // besneeuwde dennentakjes aan de zijkanten
+  const takjes = [[-.98, .66, -1.0, .6], [-.95, .5, -.7, .5], [-.8, .7, -1.25, .55], [-.6, .72, -1.5, .4],
+                  [-.85, .6, -.45, .4], [.85, .6, -2.7, .4],
+                  [.98, .66, -2.15, .6], [.95, .5, -2.45, .5], [.8, .7, -1.9, .55], [.6, .72, -1.65, .4],
+                  [-.3, .74, -1.45, .28], [.32, .74, -1.7, .28], [0, .76, -1.6, .2]];
+  for (const [x, y, a, l] of takjes) tak(s, cx + x * R, cy + y * R, l * R, a, true);
+
+  // sneeuwhoop
+  s.beginPath();
+  s.moveTo(cx - R, cy + grond(-1) * R);
+  for (let x = -1; x <= 1.001; x += .02) s.lineTo(cx + x * R, cy + grond(x) * R);
+  s.lineTo(cx + R, cy + R); s.lineTo(cx - R, cy + R); s.closePath();
+  g = s.createLinearGradient(0, cy + .5 * R, 0, cy + R);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#e4ebf2'); g.addColorStop(1, '#aebccb');
+  s.fillStyle = g; s.fill();
+  for (let i = 0; i < 700; i++) {                       // korrelige glinstersneeuw
+    const x = rnd(-1, 1), y = rnd(grond(x) + .01, 1);
+    s.fillStyle = Math.random() < .3 ? `rgba(120,140,165,${rnd(.15, .4)})` : `rgba(255,255,255,${rnd(.5, 1)})`;
+    s.beginPath(); s.arc(cx + x * R, cy + y * R, rnd(.4, 1.6), 0, 7); s.fill();
+  }
+  s.restore();
+
+  // --- glas + voet (boven de vlokken) ---
+  glas = document.createElement('canvas');
+  glas.width = cv.width; glas.height = cv.height;
+  const gl = glas.getContext('2d');
+  gl.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // rand van het glas: donkerder en blauwig
+  g = gl.createRadialGradient(cx, cy, R * .78, cx, cy, R);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.85, 'rgba(10,20,30,.22)'); g.addColorStop(1, 'rgba(220,235,255,.35)');
+  gl.fillStyle = g; gl.beginPath(); gl.arc(cx, cy, R, 0, 7); gl.fill();
+  // grote lichtreflectie linksboven
+  gl.save(); gl.beginPath(); gl.arc(cx, cy, R, 0, 7); gl.clip();
+  g = gl.createLinearGradient(cx - R, cy - R, cx, cy);
+  g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  gl.strokeStyle = g; gl.lineWidth = R * .07; gl.lineCap = 'round';
+  gl.beginPath(); gl.arc(cx, cy, R * .9, Math.PI * 1.08, Math.PI * 1.42); gl.stroke();
+  gl.lineWidth = R * .025;
+  gl.beginPath(); gl.arc(cx, cy, R * .82, Math.PI * 1.15, Math.PI * 1.3); gl.stroke();
+  g = gl.createRadialGradient(cx + R * .45, cy - R * .55, 0, cx + R * .45, cy - R * .55, R * .25);
+  g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  gl.fillStyle = g; gl.fillRect(cx, cy - R, R, R);
+  gl.restore();
+  gl.strokeStyle = 'rgba(255,255,255,.28)'; gl.lineWidth = 1.5;
+  gl.beginPath(); gl.arc(cx, cy, R - .75, 0, 7); gl.stroke();
+
+  // houten voet
+  const vt = cy + R * .86, vb = H - W * .02, vw = R * .92;
+  gl.fillStyle = 'rgba(0,0,0,.5)';
+  gl.beginPath(); gl.ellipse(cx, vb, vw * 1.1, W * .025, 0, 0, 7); gl.fill();
+  g = gl.createLinearGradient(cx - vw, 0, cx + vw, 0);
+  g.addColorStop(0, '#1a0e08'); g.addColorStop(.3, '#4a2a18'); g.addColorStop(.45, '#6b4027'); g.addColorStop(.7, '#3a2012'); g.addColorStop(1, '#140a05');
+  gl.fillStyle = g;
+  gl.beginPath();
+  gl.moveTo(cx - vw * .8, vt); gl.lineTo(cx + vw * .8, vt);
+  gl.bezierCurveTo(cx + vw * .9, vt + (vb - vt) * .4, cx + vw, vb - 8, cx + vw, vb - 4);
+  gl.lineTo(cx - vw, vb - 4);
+  gl.bezierCurveTo(cx - vw, vb - 8, cx - vw * .9, vt + (vb - vt) * .4, cx - vw * .8, vt);
+  gl.fill();
+  gl.fillStyle = g;
+  gl.beginPath(); gl.ellipse(cx, vb - 4, vw, W * .02, 0, 0, Math.PI); gl.fill();
+  gl.fillStyle = '#2c180d';
+  gl.beginPath(); gl.ellipse(cx, vt, vw * .8, W * .028, 0, 0, 7); gl.fill();
+  gl.strokeStyle = 'rgba(255,210,170,.18)'; gl.lineWidth = 1;
+  gl.beginPath(); gl.ellipse(cx, vt, vw * .8, W * .028, 0, Math.PI, 0); gl.stroke();
+}
+
+// ---------- Sneeuwvlok-sprite ----------
+function ster(px) {
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const x = c.getContext('2d'), m = px / 2;
+  x.translate(m, m); x.strokeStyle = '#fff'; x.lineCap = 'round'; x.lineWidth = px / 14;
+  x.shadowColor = 'rgba(255,255,255,.8)'; x.shadowBlur = px / 10;
+  for (let i = 0; i < 6; i++) {
+    x.rotate(Math.PI / 3);
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -m * .85);
+    x.moveTo(0, -m * .45); x.lineTo(-m * .22, -m * .65);
+    x.moveTo(0, -m * .45); x.lineTo(m * .22, -m * .65);
+    x.stroke();
+  }
+  return c;
+}
+const sprite = ster(64);
+
+// ---------- Vlokken ----------
+const N = 300;
+const vlokken = Array.from({ length: N }, () => {
+  const x = rnd(-.9, .9);
+  return {
+    x, y: grond(x) - rnd(0, .02), vx: 0, vy: 0, rust: true,
+    r: Math.random() < .22 ? rnd(.03, .05) : rnd(.006, .016),
+    val: rnd(.04, .1), fase: rnd(0, 99), rot: rnd(0, 6), vr: rnd(-1, 1)
+  };
+});
+vlokken.forEach(f => { f.ster = f.r > .025; if (f.ster) f.val *= .7; });
+
+let draai = 0;           // wervel in het water
+let hoek = 0, hoekV = 0; // wiebelen van de bol
+
+function schud(ix, iy, m) {
+  m = Math.min(m, 3);
+  for (const f of vlokken) {
+    if (f.rust && Math.random() > .55 + .15 * m) continue;  // niet alles in één keer
+    f.rust = false;
+    f.vx += ix * m * rnd(.4, 1.2) + rnd(-1, 1) * m * .9;
+    f.vy += iy * m * rnd(.4, 1.2) - rnd(.3, 1.4) * m;
+  }
+  draai += (Math.random() < .5 ? -1 : 1) * m * .9 + ix * .6;
+  if (!still) hoekV += (ix || rnd(-1, 1)) * m * .06;
+}
+
+let t0 = performance.now(), tijd = 0;
+function frame(nu) {
+  const dt = Math.min((nu - t0) / 1000, .05); t0 = nu; tijd += dt;
+  draai *= Math.exp(-.6 * dt);
+  const k = 1 - Math.exp(-1.3 * dt);
+
+  for (const f of vlokken) {
+    if (f.rust) continue;
+    const tx = -draai * f.y + Math.sin(tijd * .8 + f.fase) * .05;
+    const ty = draai * f.x + f.val + Math.cos(tijd * .6 + f.fase * 1.3) * .03;
+    f.vx += (tx - f.vx) * k; f.vy += (ty - f.vy) * k;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    f.rot += f.vr * dt * (1 + Math.abs(f.vx) * 4);
+    const d = Math.hypot(f.x, f.y), max = .95 - f.r;
+    if (d > max) {                          // tegen het glas: terugkaatsen
+      const nx = f.x / d, ny = f.y / d, vn = f.vx * nx + f.vy * ny;
+      f.x = nx * max; f.y = ny * max;
+      if (vn > 0) { f.vx -= 1.6 * vn * nx; f.vy -= 1.6 * vn * ny; }
+    }
+    const gy = grond(f.x);
+    if (f.y > gy && f.vy > 0 && Math.hypot(f.vx, f.vy) < .35) {
+      f.y = gy - rnd(0, .015); f.rust = true; f.vx = f.vy = 0;
+    } else if (f.y > gy + .02) f.y = gy;
+  }
+
+  // wiebelen als een veer
+  hoekV += (-hoek * 60 - hoekV * 7) * dt; hoek += hoekV * dt;
+  cv.style.transform = still ? '' : `rotate(${hoek}rad) translateX(${hoek * 40}px)`;
+
+  // tekenen
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const f of vlokken) {
+    const px = cx + f.x * R, py = cy + f.y * R, s = f.r * R;
+    if (f.ster) {
+      ctx.save(); ctx.translate(px, py); ctx.rotate(f.rot);
+      ctx.globalAlpha = .95; ctx.drawImage(sprite, -s, -s, 2 * s, 2 * s); ctx.restore();
+    } else {
+      ctx.globalAlpha = .9; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(px, py, Math.max(s, .8), 0, 7); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(glas, 0, 0);
+  requestAnimationFrame(frame);
+}
+
+// ---------- Schudden met de telefoon ----------
+let laatst = 0, sensorWerkt = false;
+function beweging(e) {
+  const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null;
+  const ag = e.accelerationIncludingGravity;
+  let ax, ay;
+  if (a) { ax = a.x; ay = a.y; }
+  else if (ag && ag.x != null) {          // hoogdoorlaat zonder zwaartekracht
+    beweging.gx = (beweging.gx ?? ag.x) * .8 + ag.x * .2;
+    beweging.gy = (beweging.gy ?? ag.y) * .8 + ag.y * .2;
+    ax = ag.x - beweging.gx; ay = ag.y - beweging.gy;
+  } else return;
+  sensorWerkt = true;
+  const m = Math.hypot(ax, ay), nu = performance.now();
+  if (m > 9 && nu - laatst > 90) {
+    laatst = nu;
+    schud(-ax / m, ay / m, (m - 6) / 12);   // vlokken bewegen tegen de schok in
+  }
+}
+const sensorKnop = $('sensor');
+if (typeof DeviceMotionEvent !== 'undefined') {
+  if (typeof DeviceMotionEvent.requestPermission === 'function') {
+    sensorKnop.hidden = false;              // iPhone: toestemming via een tik
+    sensorKnop.addEventListener('click', async () => {
+      try {
+        if (await DeviceMotionEvent.requestPermission() === 'granted') {
+          addEventListener('devicemotion', beweging);
+          sensorKnop.hidden = true;
+          $('tip').textContent = 'Schud je telefoon!';
+        } else $('tip').textContent = 'Geen toegang tot de bewegingssensor: veeg dan over de bol';
+      } catch { $('tip').textContent = 'Bewegingssensor niet beschikbaar: veeg over de bol of tik op Schudden'; }
+    });
+  } else addEventListener('devicemotion', beweging);
+}
+
+// ---------- Vegen / slepen / tikken ----------
+let sleep = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  sleep = { x: e.clientX, y: e.clientY, t: performance.now(), bewogen: false };
+});
+cv.addEventListener('pointermove', e => {
+  if (!sleep) return;
+  const nu = performance.now(), dx = e.clientX - sleep.x, dy = e.clientY - sleep.y, dtm = Math.max(nu - sleep.t, 8);
+  const v = Math.hypot(dx, dy) / dtm;      // px per ms
+  if (v > .4 && Math.hypot(dx, dy) > 6) {
+    schud(dx / Math.hypot(dx, dy), dy / Math.hypot(dx, dy), Math.min(v * .9, 2.5));
+    sleep.bewogen = true;
+  }
+  sleep.x = e.clientX; sleep.y = e.clientY; sleep.t = nu;
+});
+cv.addEventListener('pointerup', () => { if (sleep && !sleep.bewogen) schud(rnd(-.3, .3), -1, 1.2); sleep = null; });
+cv.addEventListener('pointercancel', () => sleep = null);
+$('schud').addEventListener('click', () => {
+  schud(1, 0, 1.6); setTimeout(() => schud(-1, 0, 1.4), 140); setTimeout(() => schud(1, -.3, 1.1), 280);
+});
+
+// ---------- Start ----------
+let rt;
+function opnieuw() { takken(); bouw(); }
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(opnieuw, 120); });
+const start = () => {
+  opnieuw();
+  requestAnimationFrame(frame);
+  setTimeout(() => schud(0, -1, 2.2), 300);  // het sneeuwt al bij openen
+};
+if (foto.complete) start(); else { foto.onload = start; foto.onerror = start; }
+}
+</script>
+</body>
+</html>
