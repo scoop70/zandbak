@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ons winterverhaal</title>
-<meta name="claude:search" content="Een interactieve sneeuwbol met een groepsfoto erin, in een donkere winterse sfeer met dennentakken. Schud je telefoon, veeg over de bol of tik op Schudden, en de sneeuwvlokken dwarrelen op en zakken langzaam weer neer. Lijkt op een kerstkaart of glazen snow globe.">
+<meta name="claude:search" content="Een interactieve sneeuwbol met een groepsfoto erin, in een donkere winterse sfeer met hangende dennentakken en zonder titel. Schud je telefoon, veeg over de bol of tik op Schudden, en de sneeuwvlokken dwarrelen op en zakken langzaam weer neer. Lijkt op een kerstkaart of glazen snow globe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Raleway:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b100d;--ink:#f3efe8;--soft:#c9c3b8}
 *{box-sizing:border-box;min-width:0}
@@ -14,11 +14,7 @@ html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 70% at 50% 45%,#16201a 0%,#0b100d 60%,#070908 100%);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 #takken{position:absolute;inset:0 0 auto 0;width:100%;height:190px;pointer-events:none}
-header{position:relative;z-index:2;align-self:stretch;max-width:640px;margin:0 auto;padding:150px 24px 0;width:100%}
-h1{font:700 clamp(36px,9vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0;text-shadow:0 2px 18px #000}
-h1 em{display:block;font-weight:400;font-style:italic}
-header p{margin:8px 0 0;font-size:17px;color:var(--soft)}
-#bol{position:relative;z-index:1;margin-top:8px;touch-action:none;cursor:grab;transform-origin:50% 92%;will-change:transform}
+#bol{position:relative;z-index:1;margin-top:clamp(90px,16vh,150px);touch-action:none;cursor:grab;transform-origin:50% 92%;will-change:transform}
 #bol:active{cursor:grabbing}
 .tafel{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#1d130c00,#24170e 30%,#140c07);z-index:0}
 .knoppen{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 16px 28px}
@@ -32,10 +28,6 @@ button:focus-visible{outline:3px solid #ffd79a;outline-offset:3px}
 <body>
 <main>
   <canvas id="takken" aria-hidden="true"></canvas>
-  <header>
-    <h1>Samen is ons <em>winterverhaal</em></h1>
-    <p>Geef warmte. Deel het samen.</p>
-  </header>
   <canvas id="bol" role="img" aria-label="Sneeuwbol met een groepsfoto van vier mensen, omringd door besneeuwde dennentakjes en dwarrelende sneeuw"></canvas>
   <p id="tip">Schud je telefoon, of veeg over de bol</p>
   <div class="knoppen">
@@ -104,12 +96,12 @@ function tak(c, x, y, len, ang, sneeuw) {
 }
 
 // ---------- Sneeuwhoop: bovenrand (in R-eenheden, y omlaag) ----------
-const grond = x => 0.6 - 0.05 * Math.cos(x * 1.6) + 0.018 * Math.sin(x * 9 + 1) + 0.01 * Math.sin(x * 23);
+const grond = x => 0.5 - 0.05 * Math.cos(x * 1.6) + 0.018 * Math.sin(x * 9 + 1) + 0.01 * Math.sin(x * 23);
 
 // ---------- Statische lagen opbouwen ----------
 function bouw() {
   dpr = Math.min(devicePixelRatio || 1, 2);
-  const vrij = innerHeight - 330;
+  const vrij = innerHeight - 260;
   W = Math.max(260, Math.min(innerWidth * 0.94, 600, vrij * 0.88 > 300 ? vrij * 0.88 : 600));
   H = W * 1.12;
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -139,14 +131,14 @@ function bouw() {
   // foto met zachte randen
   if (foto.complete && foto.naturalWidth) {
     const fw = R * 2.02, fh = fw * foto.naturalHeight / foto.naturalWidth;
-    const fx = cx - fw / 2, fy = cy - R * .52;
+    const fx = cx - fw / 2, fy = cy - R * .7;
     const off = document.createElement('canvas');
     off.width = fw * dpr; off.height = fh * dpr;
     const o = off.getContext('2d');
     o.drawImage(foto, 0, 0, off.width, off.height);
     o.globalCompositeOperation = 'destination-in';
     let m = o.createLinearGradient(0, 0, 0, off.height);
-    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.22, '#000'); m.addColorStop(1, '#000');
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.22, '#000'); m.addColorStop(.9, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
     o.fillStyle = m; o.fillRect(0, 0, off.width, off.height);
     m = o.createLinearGradient(0, 0, off.width, 0);
     m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.06, '#000'); m.addColorStop(.94, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
@@ -157,7 +149,7 @@ function bouw() {
   }
 
   // besneeuwde dennentakjes aan de zijkanten
-  const takjes = [[-.98, .66, -1.0, .6], [-.95, .5, -.7, .5], [-.8, .7, -1.25, .55], [-.6, .72, -1.5, .4],
+  const takjes = [[-.98, .62, -1.0, .6], [-.95, .5, -.7, .5], [-.8, .7, -1.25, .55], [-.6, .72, -1.5, .4],
                   [-.85, .6, -.45, .4], [.85, .6, -2.7, .4],
                   [.98, .66, -2.15, .6], [.95, .5, -2.45, .5], [.8, .7, -1.9, .55], [.6, .72, -1.65, .4],
                   [-.3, .74, -1.45, .28], [.32, .74, -1.7, .28], [0, .76, -1.6, .2]];
