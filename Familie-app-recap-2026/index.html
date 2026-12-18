@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familie app · Recap 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E1442; --ink:#0E1442; --cream:#FFF6EA;
+  --ed:#FF6A13; --rem:#12C9A0; --mar:#FF4F8B;
+  --yellow:#FFD23F; --blue:#3B5BFF; --lav:#B9A7FF;
+  --r:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;line-height:.95}
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:72px 24px 88px;opacity:0;pointer-events:none;transform:scale(.96) translateY(20px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.inner{width:min(1100px,100%);margin:auto}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:14px;opacity:.75;margin-bottom:14px}
+h2{font-size:clamp(38px,6.4vw,86px);font-weight:800;margin-bottom:22px}
+p.lead{font-size:clamp(17px,2vw,23px);max-width:720px;line-height:1.45}
+.on .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.12s!important}.d2{animation-delay:.28s!important}.d3{animation-delay:.44s!important}.d4{animation-delay:.6s!important}.d5{animation-delay:.76s!important}.d6{animation-delay:.92s!important}
+
+/* backgrounds */
+.bg-ed{background:var(--ed);color:#fff}.bg-rem{background:var(--rem)}.bg-mar{background:var(--mar);color:#fff}
+.bg-navy{background:var(--navy);color:#fff}.bg-cream{background:var(--cream)}.bg-yellow{background:var(--yellow)}
+.bg-blue{background:var(--blue);color:#fff}.bg-lav{background:var(--lav)}
+
+/* blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9;z-index:-1;animation:float 9s ease-in-out infinite}
+.slide>.blob{z-index:0}.slide>.inner{position:relative;z-index:1}
+@keyframes float{50%{transform:translate(20px,-24px) scale(1.06)}}
+
+/* chrome */
+.bars{position:fixed;top:14px;left:16px;right:16px;display:flex;gap:5px;z-index:20}
+.bars i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden;position:relative;mix-blend-mode:difference}
+.bars i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.bars i.done b{transform:scaleX(1)}
+.nav{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:20}
+.nav button{font:800 15px "Plus Jakarta Sans";border:0;border-radius:99px;padding:12px 20px;background:rgba(255,255,255,.92);color:var(--navy);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .15s}
+.nav button:hover{transform:translateY(-2px)}
+.nav .count{background:rgba(14,20,66,.85);color:#fff;min-width:78px}
+.hint{position:fixed;bottom:74px;width:100%;text-align:center;font-size:12px;color:#fff;opacity:.55;z-index:20;mix-blend-mode:difference;pointer-events:none}
+
+/* intro */
+.title{font-size:clamp(56px,11vw,150px);font-weight:800}
+.title span{display:inline-block}
+.trio{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.chip{border-radius:99px;padding:12px 22px;font-weight:800;font-size:clamp(16px,2vw,22px);color:#fff}
+.c-ed{background:var(--ed)}.c-rem{background:var(--rem);color:var(--navy)}.c-mar{background:var(--mar)}
+
+/* stat grid */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{border-radius:var(--r);padding:26px;background:#fff;color:var(--navy);box-shadow:0 14px 40px rgba(14,20,66,.16)}
+.card.dark{background:var(--navy);color:#fff}
+.num{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(54px,8vw,104px);line-height:.9;letter-spacing:-.04em}
+.lab{font-weight:700;margin-top:8px;font-size:16px;opacity:.8}
+.mega{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(110px,22vw,280px);line-height:.85;letter-spacing:-.05em}
+
+/* bars chart */
+.hbar{margin:16px 0}
+.hbar .row{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:6px}
+.hbar .track{height:44px;border-radius:14px;background:rgba(14,20,66,.08);overflow:hidden}
+.bg-navy .hbar .track,.bg-blue .hbar .track{background:rgba(255,255,255,.12)}
+.hbar .fill{height:100%;width:0;border-radius:14px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font-weight:800;color:#fff}
+
+/* columns chart */
+.cols{display:flex;align-items:flex-end;gap:12px;height:220px;margin-top:20px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols .c{width:100%;border-radius:14px 14px 6px 6px;background:var(--yellow);height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.cols small{font-weight:800;margin-top:8px;font-size:13px}
+.cols em{font-style:normal;font-weight:800;margin-bottom:6px}
+.hours{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px}
+.hours div{flex:1;background:rgba(255,255,255,.25);border-radius:6px 6px 2px 2px;height:0;transition:height 1s;position:relative}
+.hours div.hot{background:var(--yellow)}
+.hlab{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.7;margin-top:6px}
+
+/* profiles */
+.prof{border-radius:var(--r);padding:26px;color:#fff;position:relative;overflow:hidden}
+.prof h3{font-size:clamp(30px,3.4vw,44px);font-weight:800}
+.prof .nick{font-weight:800;opacity:.85;margin:4px 0 16px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.prof ul{list-style:none;display:grid;gap:8px}
+.prof li{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}
+.prof li b{font-family:"Bricolage Grotesque";font-size:22px;margin-right:6px}
+.prof .emo{position:absolute;right:-10px;top:-14px;font-size:96px;opacity:.25;transform:rotate(12deg)}
+.p-ed{background:var(--ed)}.p-rem{background:#0B9E7E}.p-mar{background:var(--mar)}
+
+/* topics */
+.topic{display:flex;align-items:center;gap:14px;margin:10px 0}
+.topic .em{font-size:30px;width:44px;text-align:center}
+.topic .t{flex:1}
+.topic .row{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
+.topic .track{height:16px;border-radius:9px;background:rgba(14,20,66,.1);overflow:hidden}
+.topic .fill{height:100%;width:0;border-radius:9px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+
+/* words */
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.word{border-radius:24px;padding:20px;background:#fff;box-shadow:0 10px 30px rgba(14,20,66,.12)}
+.word .w{font-family:"Bricolage Grotesque";font-size:40px;font-weight:800}
+.word .n{font-weight:800;font-size:15px;margin:2px 0 10px;opacity:.7}
+.split{display:flex;height:12px;border-radius:9px;overflow:hidden}
+.split span{height:100%}
+.word p{font-size:14px;margin-top:10px;line-height:1.4}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tile{border-radius:24px;padding:24px;background:#fff;color:var(--navy);box-shadow:0 12px 34px rgba(0,0,0,.18);position:relative;transform:rotate(var(--rot,0deg));transition:transform .25s}
+.tile:hover{transform:rotate(0) scale(1.02)}
+.tile q{display:block;font-family:"Bricolage Grotesque";font-weight:700;font-size:22px;line-height:1.15;quotes:"“" "”"}
+.tile .who{margin-top:14px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.tile .why{font-size:14px;margin-top:6px;opacity:.75;line-height:1.4}
+.t-ed{border-top:10px solid var(--ed)}.t-rem{border-top:10px solid var(--rem)}.t-mar{border-top:10px solid var(--mar)}
+
+/* chat replay */
+.chat{max-width:460px;margin:10px auto 0;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:12px 16px;border-radius:20px;font-weight:600;font-size:17px;opacity:0;transform:translateY(12px) scale(.96);transition:all .4s}
+.msg.show{opacity:1;transform:none}
+.msg small{display:block;font-size:11px;font-weight:800;opacity:.7;margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.m-ed{align-self:flex-end;background:var(--ed);color:#fff;border-bottom-right-radius:6px}
+.m-rem{align-self:flex-start;background:var(--rem);color:var(--navy);border-bottom-left-radius:6px}
+.m-mar{align-self:flex-start;background:var(--mar);color:#fff;border-bottom-left-radius:6px}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fact{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:22px}
+.fact .k{font-family:"Bricolage Grotesque";font-size:44px;font-weight:800;color:var(--yellow);line-height:1}
+.fact h3{font-size:22px;margin:8px 0 8px}
+.fact p{font-size:15px;line-height:1.45;opacity:.9}
+
+/* emotion */
+.emo-row{margin:18px 0}
+.emo-row .name{font-weight:800;font-size:20px;margin-bottom:8px}
+.stack{display:flex;height:54px;border-radius:16px;overflow:hidden;background:rgba(14,20,66,.08)}
+.stack span{width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;white-space:nowrap;font-weight:800;color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-weight:700;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.award{perspective:900px;height:230px;cursor:pointer}
+.award .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.award.flip .in{transform:rotateY(180deg)}
+.award .f,.award .b{position:absolute;inset:0;border-radius:24px;padding:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.award .f{background:var(--navy);color:#fff;justify-content:center;align-items:center;text-align:center}
+.award .f .ic{font-size:56px}
+.award .f h3{font-size:22px;margin-top:10px}
+.award .f small{opacity:.6;font-weight:700;margin-top:8px}
+.award .b{transform:rotateY(180deg);background:#fff;color:var(--navy)}
+.award .b .winner{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px}
+.award .b p{font-size:14px;line-height:1.4;margin-top:8px}
+.award .b .ex{margin-top:auto;font-size:13px;font-weight:700;opacity:.7}
+.w-ed .b{border-top:10px solid var(--ed)}.w-rem .b{border-top:10px solid var(--rem)}.w-mar .b{border-top:10px solid var(--mar)}
+.flipall{margin-top:18px;border:0;border-radius:99px;padding:12px 22px;font:800 15px "Plus Jakarta Sans";background:var(--navy);color:#fff;cursor:pointer}
+
+.reveal-btn{margin-top:26px;border:0;border-radius:99px;padding:18px 34px;font:800 20px "Plus Jakarta Sans";background:#fff;color:var(--navy);cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.hidden{display:none}
+.note{font-size:13px;opacity:.7;margin-top:18px;line-height:1.5;max-width:820px}
+.pill{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px;background:rgba(14,20,66,.1)}
+.bg-navy .pill,.bg-blue .pill,.bg-ed .pill,.bg-mar .pill{background:rgba(255,255,255,.18)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:640px){
+  .slide{padding:58px 16px 84px}
+  .award{height:250px}
+  .cols{height:160px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="bars" id="bars"></div>
+<div class="deck" id="deck">
+
+<!-- WELKOM -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:380px;height:380px;background:var(--rem);top:-90px;right:-80px"></div>
+  <div class="blob" style="width:240px;height:240px;background:var(--ed);bottom:-60px;left:-60px;animation-delay:-3s"></div>
+  <div class="blob" style="width:150px;height:150px;background:#E85D75;bottom:18%;right:12%;animation-delay:-6s"></div>
+  <div class="inner">
+    <div class="kicker rise">Familie app · 4 dec 2025 – 13 dec 2026</div>
+    <h1 class="title rise d1">Familie<br>Recap <span style="color:var(--yellow)">2026</span></h1>
+    <div class="trio rise d2" id="chips"></div>
+    <p class="lead rise d3" style="margin-top:28px">Acht familieleden, drie generaties en één app vol sneeuw, safari's, vis, trailruns en een appartement in Spanje. Tik, swipe of gebruik de pijltjes.</p>
+  </div>
+</section>
+
+<!-- CIJFERS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Een jaar familie in getallen</h2>
+    <div class="grid g2">
+      <div class="card rise d2"><div class="num" data-count="1754">0</div><div class="lab">berichten</div></div>
+      <div class="card rise d3"><div class="num" data-count="9502">0</div><div class="lab">getypte woorden</div></div>
+      <div class="card rise d4"><div class="num" data-count="411">0</div><div class="lab">foto's</div></div>
+      <div class="card dark rise d5"><div class="num" data-count="150">0</div><div class="lab">dagen met minstens één bericht</div></div>
+    </div>
+    <p class="note rise d6">Plus 33 video's en 36 albums. Gemiddeld 4,7 berichten per dag, 375 dagen lang. Er werd 36 keer “gefeliciteerd” gezegd.</p>
+  </div>
+</section>
+
+<!-- WIE -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Wie houdt de app in leven?</h2>
+    <div id="who" class="rise d2"></div>
+    <p class="note rise d3">Bert is met afstand de nummer 1: bijna drie op de tien berichten zijn van hem, en 141 foto's. Aly, Ed en Erna liggen in een nek-aan-nekrace om plek 2.</p>
+  </div>
+</section>
+
+<!-- THEO -->
+<section class="slide bg-rem">
+  <div class="inner" style="text-align:center">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Theo stuurde 50 berichten. Daarin zaten 615 woorden en precies…</h2>
+    <div class="mega rise d2">1</div>
+    <h2 class="rise d3" style="font-size:clamp(28px,4vw,48px)">emoji: 💐</h2>
+    <p class="lead rise d4" style="margin:16px auto 0">Gemiddeld 12,3 woorden per bericht, het meeste van iedereen. Theo appt zoals je een brief schrijft, inclusief ondertekening: <b>“Hartelijke groet, vader.”</b></p>
+  </div>
+</section>
+
+<!-- MAANDEN -->
+<section class="slide bg-lav">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Het jaarritme</h2>
+    <div class="cols rise d2" id="months"></div>
+    <div class="grid g2 rise d3" style="margin-top:22px">
+      <div class="card"><div class="num" style="font-size:60px">284</div><div class="lab">berichten in mei, de drukste maand: Zuid-Afrika (leeuwen, overstroming, schorpioen) en daarna Noorwegen (vis, vis, vis).</div></div>
+      <div class="card dark"><div class="num" style="font-size:60px">50</div><div class="lab">berichten op 20 juni, de drukste dag: het familieweekend, Noa wakker op de Filipijnen en Bert die 11 km rende.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- KLOK -->
+<section class="slide bg-navy">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">19:00 is familie-uur</h2>
+    <p class="lead rise d2">Tussen 19 en 20 uur vielen <b>157 berichten</b>. Maar sommigen in deze familie hebben een heel eigen bioritme…</p>
+    <div class="hours rise d3" id="hours"></div>
+    <div class="hlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+    <div class="grid g3 rise d4" style="margin-top:20px">
+      <div class="card"><div class="num" style="font-size:52px">02:25</div><div class="lab">Noa stuurt foto's vanaf de Filipijnen. Om 03:11: “ik kom er denk ik nu achter dat ik hoogtevrees heb…. hahahah”</div></div>
+      <div class="card"><div class="num" style="font-size:52px">04:30</div><div class="lab">Erna, familieweekend: “Gaan we dit doen?” Vier minuten later Bert: “Wij zijn al lekker aan het ontbijten”.</div></div>
+      <div class="card"><div class="num" style="font-size:52px">05:00</div><div class="lab">Bert gaat naar zijn kerstontbijt: “Tuurlijk! 5:00 uur de wekker!” In een foute kersttrui.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFIELEN -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 2 · Wie is wie?</div>
+    <h2 class="rise d1">De familie</h2>
+    <div class="grid rise d2" id="profiles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+  </div>
+</section>
+
+<!-- EMOJI -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 3 · De woordkampioenen</div>
+    <h2 class="rise d1">Ieder z'n emoji</h2>
+    <p class="lead rise d2" style="margin-bottom:16px">De favoriete emoji van iedereen, met hoe vaak hij het hele jaar is gebruikt.</p>
+    <div class="words rise d3" id="emojis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+  </div>
+</section>
+
+<!-- WOORDEN -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 3 · De woordkampioenen</div>
+    <h2 class="rise d1">Het familie-woordenboek</h2>
+    <div class="words rise d2" id="words"></div>
+  </div>
+</section>
+
+<!-- ONDERWERPEN -->
+<section class="slide bg-rem">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">Waar ging het over?</h2>
+    <div id="topics" class="rise d2"></div>
+    <p class="note rise d3">Telling op trefwoorden, dus een benadering. Eten wint met afstand: dit is een familie die van eten houdt.</p>
+  </div>
+</section>
+
+<!-- BERT SPORT -->
+<section class="slide bg-blue">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">Het hardloopjaar van Bert</h2>
+    <p class="lead rise d2">Alles wat Bert in de app meldde. Bij elkaar <b>ruim 100 km</b> en <b>4.117 hoogtemeters</b>, en dan staat de afstand van de Dolomieten en de Ardennen-tocht er nog niet eens bij.</p>
+    <div class="facts rise d3" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))" id="runs"></div>
+    <p class="note rise d4">Zijn eigen commentaar na 10 km in april: “Ach ja, 10km maar. Had ik ook achteruit, tijgerend kunnen doen”.</p>
+  </div>
+</section>
+
+<!-- BIG 5 -->
+<section class="slide bg-navy">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Mei, Zuid-Afrika: de Big 5-saga</h2>
+    <div class="chat" data-chat>
+      <div class="msg m-ed"><small>Ed · 1 mei</small>Jullie hebben zo dan wel gelijk nu de big 3 1/2 gezien 🫣🫣</div>
+      <div class="msg m-rem"><small>Bert</small>We hebben 4 van de 5 gezien</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna · 10 mei</small>Haha, niet de big 5 maar de little 5</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna · 12 mei</small>En zometeen een tijger met een jong….</div>
+      <div class="msg m-rem"><small>Bert</small>Tijger???😂😀😀😀 Die komen alleen in Azië voor</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna</small>O ja, ik bedoel een leeuw😜</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna · 2 juni, Noorwegen</small>Bijna de joekel 5?</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Van Big 5 naar little 5 naar joekel 5: één grap die van Zuid-Afrika tot Noorwegen meeging.</p>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="slide bg-mar">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Op een tegeltje</h2>
+    <div class="quotes" id="quotes1"></div>
+  </div>
+</section>
+<section class="slide bg-lav">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Nog meer tegeltjes</h2>
+    <div class="quotes" id="quotes2"></div>
+  </div>
+</section>
+
+<!-- APPARTEMENT -->
+<section class="slide bg-ed">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Juli: het appartement in Spanje</h2>
+    <div class="chat" data-chat>
+      <div class="msg m-rem"><small>Bert · 27 jul</small>De score tot nu toe: tafel ✅ nespresso ✅ stofzuiger ✅ waterkoker ✅ föhn ✅</div>
+      <div class="msg m-rem"><small>Bert</small>Wil je nu wel langskomen?😜</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna</small>Nice nice</div>
+      <div class="msg m-rem"><small>Bert</small>Nee, niet in Nice</div>
+      <div class="msg m-rem"><small>Bert · 28 jul</small>De mannen zijn bezig met de airco. Wel op z’n Spaans. 45 min gewerkt en nu weg om te ontbijten</div>
+      <div class="msg m-mar" style="background:var(--yellow);color:var(--navy)"><small>Erna</small>Mañana mañana 🤣</div>
+      <div class="msg m-rem"><small>Bert · 29 jul, 22:17</small>Wij hebben de zware taak om alles te testen, zodat we onze gasten goed kunnen adviseren</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Op 29 juli kwam het voorgerecht pas om 22:48. Advies voor in het gastenboek: <b>“alleen reserveren in de winter”</b>.</p>
+  </div>
+</section>
+
+<!-- PATRONEN -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:320px;height:320px;background:var(--blue);bottom:-120px;right:-80px;opacity:.5"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 6 · De verborgen patronen</div>
+    <h2 class="rise d1">Dit wist je nog niet over de familie-app!</h2>
+    <div class="facts">
+      <div class="fact rise d1"><div class="k">10× “moeders”</div><h3>Het familie-jargon</h3><p>Bert spreekt Aly 10 keer aan met “moeders” en Theo 4 keer met “vaders”. Theo ondertekent zelf met “Groet, Vader.” In deze app zijn het officiële titels.</p></div>
+      <div class="fact rise d2"><div class="k">6 minuten</div><h3>De vork van eerste kerstdag</h3><p>13:41: “Wij missen 1 vork van ons 9 delig bestek.” 13:47: “Gevonden gelukkig💕💕💕💕”. De kortste zoekactie van het jaar.</p></div>
+      <div class="fact rise d3"><div class="k">175 woorden</div><h3>Het langste bericht</h3><p>Dat is niet van Theo maar van Erna: de complete spelregels van het dobbelspel “Kloten”, met strafpunten, x-en en de linkerbuurman.</p></div>
+      <div class="fact rise d4"><div class="k">📺 📰 📺</div><h3>Theo is een BN'er</h3><p>Theo zat in “Heimwee naar Schokland”, op tv bij Omroep Max en in de Flevopost. Aly: “hij duikt elke keer weer ergens op🤪🤪”.</p></div>
+      <div class="fact rise d5"><div class="k">58 + 15</div><h3>Liefde in jaren</h3><p>Aly en Theo zijn 58 jaar getrouwd, Bert en Talitha vierden 15 jaar verkering. Talitha: “over 2 jaar diamant!!!!! Dan gaan we dansen!” Ook al danste Bert in zijn hele leven pas twee keer met haar.</p></div>
+      <div class="fact rise d6"><div class="k">😭×5</div><h3>Oranje? Echt?</h3><p>Op het familieweekend speelt Oranje. Talitha: “we moeten onze outfits klaar hebben!” Aly: “Talitha toch, moeten wij echt kijken?😭😭😭😭😭”. Uiteindelijk: “Oké wij gaan spelletjes spelen.”</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 7 · De Awards</div>
+    <h2 class="rise d1">And the winner is…</h2>
+    <p class="lead rise d1" style="margin-bottom:16px">Tik op een kaart om de winnaar te onthullen.</p>
+    <div class="awards rise d2" id="awards"></div>
+    <button class="flipall" id="flipall">Alles in één keer onthullen 🎉</button>
+  </div>
+</section>
+
+<!-- ONTHULLING -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:420px;height:420px;background:#E85D75;top:-140px;left:-120px;opacity:.5"></div>
+  <div class="inner" style="text-align:center">
+    <div class="kicker rise">Hoofdstuk 8 · De grote onthulling</div>
+    <h2 class="rise d1">Wie is de échte baas van de familie-app?</h2>
+    <button class="reveal-btn rise d2" id="revealBtn">Onthul het 🥁</button>
+    <div id="revealBox" class="hidden">
+      <p class="lead" style="margin:10px auto 0">Je zou zeggen: Bert, met 500 berichten en 58 keer de eerste van de dag. Maar…</p>
+      <div class="mega" style="color:#E85D75;font-size:clamp(70px,12vw,150px)">Moeders 💕</div>
+      <div class="grid g3" style="margin-top:20px;text-align:left">
+        <div class="card"><div class="num" style="font-size:52px">51×</div><div class="lab">had Aly het laatste woord, vaker dan wie ook (Ed: 32)</div></div>
+        <div class="card"><div class="num" style="font-size:52px">120</div><div class="lab">dagen actief, meer dan iedereen (Bert: 97)</div></div>
+        <div class="card"><div class="num" style="font-size:52px">48</div><div class="lab">hartjes 💕🩷 voor de familie</div></div>
+      </div>
+      <p class="lead" style="margin:20px auto 0">Bert opent de dag, Aly sluit hem af. Heel vaak eindigt de dag met haar zegen: <b>“Geniet samen💕”</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLOT -->
+<section class="slide bg-ed">
+  <div class="blob" style="width:300px;height:300px;background:var(--yellow);bottom:-80px;right:-60px;opacity:.7"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 9 · Tot slot</div>
+    <h2 class="rise d1">De conclusie</h2>
+    <p class="lead rise d2" style="font-size:clamp(17px,2.1vw,24px)"><b>Bert</b> rent, vist en fotografeert de wereld rond. <b>Aly</b> geeft overal haar zegen (💕). <b>Ed</b> deelt duimen en de sterrenhemel uit. <b>Erna</b> zegt “lekker” en vraagt om 04:30 of we gaan. <b>Talitha</b> bakt, regelt en maakt een eclipsbril in 5 minuten. <b>Theo</b> schrijft brieven en komt op tv. <b>Noa</b> stuurt 🩷 vanaf de andere kant van de wereld. <b>Lune</b> kocht haar eerste auto.</p>
+    <div class="card rise d3" style="margin-top:22px;background:var(--navy);color:#fff">
+      <div class="kicker" style="color:var(--yellow);opacity:1">Actiepunt voor 2027</div>
+      <p style="font-size:21px;font-weight:700;line-height:1.35">Kerst in Spanje, en volgens Bert “weercijfer 10”. En over twee jaar het diamanten huwelijk, waarop Bert voor de derde keer in zijn leven moet dansen.</p>
+    </div>
+    <p class="note rise d4">Verantwoording: alle cijfers komen uit de geëxporteerde familie-app (4 dec 2025 – 13 dec 2026, 1.754 berichten). Foto's en video's zijn bij de export weggelaten en dus niet bekeken. Onderwerpen zijn op trefwoorden geteld en zijn een benadering. Persoonlijke zaken zoals gezondheid zijn bewust weggelaten. Gemaakt door Ed, met een beetje hulp van Claude.</p>
+  </div>
+</section>
+
+</div>
+<div class="hint" id="hint">← → of swipe · tik rechts voor verder</div>
+<div class="nav"><button id="prev" aria-label="Vorige">←</button><button class="count" id="count">1/1</button><button id="next" aria-label="Volgende">Verder →</button></div>
+
+<script>
+const COL={Bert:'var(--rem)',Aly:'#E85D75',Ed:'var(--ed)',Erna:'var(--yellow)',Talitha:'var(--blue)',Noa:'var(--mar)',Theo:'#7BC67E',Lune:'var(--lav)'};
+const DARK={Bert:1,Erna:1,Lune:1,Theo:1};
+const ORDER=['Bert','Aly','Ed','Erna','Talitha','Noa','Theo','Lune'];
+document.getElementById('chips').innerHTML=['Aly','Theo','Bert','Talitha','Erna','Ed','Noa','Lune'].map(n=>`<span class="chip" style="background:${COL[n]};${DARK[n]?'color:var(--navy)':''}">${n}</span>`).join('');
+
+const who=[['Bert',500,29],['Aly',317,18],['Ed',290,17],['Erna',275,16],['Talitha',166,9],['Noa',113,6],['Theo',50,3],['Lune',43,2]];
+document.getElementById('who').innerHTML=who.map(w=>`<div class="hbar" style="margin:8px 0"><div class="row" style="font-size:16px"><span>${w[0]}</span><span>${w[1]} berichten · ${w[2]}%</span></div><div class="track" style="height:28px"><div class="fill" data-w="${Math.round(w[1]/500*100)}" style="background:${COL[w[0]]}">${w[0]==='Bert'?'🏆':''}</div></div></div>`).join('');
+
+const months=[['dec',226],['jan',144],['feb',36],['mrt',18],['apr',82],['mei',284],['jun',224],['jul',162],['aug',150],['sep',216],['okt',22],['nov',157],['dec',33]];
+document.getElementById('months').innerHTML=months.map((m,i)=>`<div><em>${m[1]}</em><span class="c" data-h="${Math.max(2,Math.round(m[1]/284*100))}" style="${m[1]===284?'background:var(--ed)':''}"></span><small>${m[0]}${i===0?' ’25':i===12?'*':''}</small></div>`).join('');
+
+const H={0:2,1:3,2:5,3:3,4:12,5:2,6:9,7:49,8:64,9:119,10:129,11:106,12:146,13:144,14:93,15:75,16:56,17:103,18:149,19:157,20:91,21:134,22:76,23:27};
+const hoursEl=document.getElementById('hours');
+for(let h=0;h<24;h++){const d=document.createElement('div');const v=H[h]||0;d.dataset.h=Math.max(2,Math.round(v/157*100));if(h===19)d.className='hot';if(h<6)d.style.background='var(--mar)';d.title=h+':00 – '+v+' berichten';hoursEl.appendChild(d)}
+
+const prof={
+ Bert:['De Wereldreiziger','🏃',['500 berichten (29%)','141 foto’s en 15 video’s','Opende de dag 58 keer','16× 😃, alleen hij gebruikt die']],
+ Aly:['Moeders','💕',['317 berichten','48 hartjes 💕🩷','36× “mooi”, 28× “super”','51× het laatste woord']],
+ Ed:['De Duimendraaier','👍',['290 berichten','246 emoji, het meest van iedereen','56× 👍','Meteoren, de Orionnevel en het noorderlicht']],
+ Erna:['De Lekkerbek','😋',['275 berichten','30× “lekker”','14× 🤣','Om 04:30 al klaar voor een excursie']],
+ Talitha:['De Regelaar','🥖',['166 berichten','Talitha’s Bakery en daslookpesto','Eclipsbril in 5 minuten','“Saai!!”']],
+ Noa:['De Globetrotter','🩷',['113 berichten','17× 🩷','Appt vanaf de Filipijnen om 02:25','Vond eindelijk een stageplek 🥳']],
+ Theo:['De Briefschrijver','💐',['50 berichten','12,3 woorden per bericht','1 emoji in een heel jaar','Te zien op tv en in de krant']],
+ Lune:['De Nieuwe Automobilist','🚗',['43 berichten','18 foto’s','Kocht haar eerste auto','“Op naar de warmte ✈️”']],
+};
+document.getElementById('profiles').innerHTML=ORDER.map(n=>{const p=prof[n];return `<div class="prof" style="background:${COL[n]};${DARK[n]?'color:var(--navy)':''};padding:20px"><div class="emo" style="font-size:70px">${p[1]}</div><h3 style="font-size:30px">${n}</h3><div class="nick" style="margin-bottom:10px">${p[0]}</div><ul>${p[2].map(x=>`<li style="font-size:13px;padding:7px 11px${DARK[n]?';background:rgba(14,20,66,.1)':''}">${x}</li>`).join('')}</ul></div>`}).join('');
+
+const emojis=[['Ed','👍',56],['Aly','💕',31],['Noa','🩷',17],['Bert','😃',16],['Erna','🤣',14],['Talitha','😘',8],['Lune','❤️',7],['Theo','💐',1]];
+document.getElementById('emojis').innerHTML=emojis.map(e=>`<div class="word" style="border-top:10px solid ${COL[e[0]]}"><div class="w" style="font-size:54px">${e[1]}</div><div class="n" style="font-size:18px;opacity:1">${e[0]} · ${e[2]}×</div></div>`).join('');
+
+const words=[
+ ['lekker',100,'Erna','Erna is goed voor 30 keer. Het woord van het jaar.'],
+ ['mooi',88,'Aly','Aly 36 keer. Alles wat Aly ziet is mooi, prachtig of super.'],
+ ['super',58,'Aly','Aly 28×, Ed 11×. Superlatieven zijn in deze familie de standaard.'],
+ ['geniet(en)',49,'Aly','Aly 20×. Het familiemotto: “Geniet ervan💕”.'],
+ ['moeders',12,'Bert','10 keer van Bert. Altijd liefdevol, soms als waarschuwing (“niet appen in bed!”).'],
+ ['✅',6,'Bert','Bert vinkt af: tafel, nespresso, stofzuiger, waterkoker, föhn, internet.'],
+];
+document.getElementById('words').innerHTML=words.map(w=>`<div class="word"><div class="w">${w[0]}</div><div class="n">${w[1]}× · vooral ${w[2]}</div><div class="split"><span style="width:100%;background:${COL[w[2]]}"></span></div><p>${w[3]}</p></div>`).join('');
+
+const topics=[['🍽️','Eten & drinken',137],['🎉','Felicitaties & feest',52],['☀️','Weer (sneeuw, storm, hagel, hitte)',49],['✈️','Reizen & vakantie',43],['🏃','Sport & trailrun',31],['🎣','Vissen',26],['🦁','Wilde dieren',23],['🇪🇸','Het appartement in Spanje',19]];
+const tc=['var(--ed)','var(--mar)','var(--yellow)','var(--blue)','var(--navy)','#0B9E7E','#8a5cf6','#E85D75'];
+document.getElementById('topics').innerHTML=topics.map((t,i)=>`<div class="topic"><div class="em">${t[0]}</div><div class="t"><div class="row"><span>${t[1]}</span><span>${t[2]}</span></div><div class="track"><div class="fill" data-w="${Math.round(t[2]/137*100)}" style="background:${tc[i]}"></div></div></div></div>`).join('');
+
+const runs=[['12 apr','10 km','“tijgerend”'],['19 apr','13 km','Trailrun Delft'],['14 jun','17,5 km','1.750 hoogtemeters'],['20 jun','11 km','Familieweekend'],['24 jun','8 km','Rond Windsor Castle'],['9 aug','1.520 hm','Ardennen, start 6:15'],['5 sep','3u37','Dolomieten'],['26 sep','21 km','Zevenheuvelen'],['7 nov','23,5 km','847 hoogtemeters']];
+document.getElementById('runs').innerHTML=runs.map(r=>`<div class="fact" style="padding:16px"><div class="k" style="font-size:30px">${r[1]}</div><h3 style="font-size:16px;margin:6px 0 2px">${r[0]}</h3><p style="font-size:13px">${r[2]}</p></div>`).join('');
+
+const q1=[
+ ['Aly','Ik ben verbaasd,laatst al uren in een meubelzaak, nu in een museum, wat is er aan de hand met mijn zoon.','Aly · 7 dec 2025','Over Bert in een museum in Oslo. Bert: “Tsja, ik word gedwongen🤣”.'],
+ ['Talitha','Wel chill met Bert zijn korte spanningsboog, dan maak het niet uit dat we binnen een half uur weer buiten staan😜','Talitha · 7 dec 2025','Over de Oslo-pas met gratis musea. Een strategische aankoop.'],
+ ['Bert','Nou, nou, nou moeders. Wat een taalgebruik in deze beschaafde Whatsapp-groep','Bert · 16 dec 2025','Nadat Aly over een kersttoetje alleen “Gatver,” had gezegd.'],
+ ['Theo','Ik verwacht thuis met de kerst ook deze kwaliteit.','Theo · 16 dec 2025','Aly’s antwoord, droog en direct: “Nou ik denk het niet”.'],
+ ['Bert','Hé moeders, niet appen in bed! Je komt uit bed of je gaat weer slapen','Bert · 20 jun','Gevolgd door “Ben je nou helemaal van de ratten besnuffeld”. Aly: “Jij moet straks even aangesproken worden denk ik.”'],
+ ['Bert','Hoezo? Ben ik zo lelijk?','Bert · 12 mei','Toen Ed opmerkte dat de gnoes niet van hem schrokken.'],
+];
+const q2=[
+ ['Talitha','2x in zijn leven heeft hij met mij gedanst. Toen hij mij ontmoette in de kroeg en op de trouwdag.','Talitha · 27 jul','Erna zag Bert niet op het dansvideootje. Ed’s oplossing: “Meer sangriaatjes 🤣🤣”.'],
+ ['Aly','Gelukkig is de brintatijd van Bert voorbij,was een smerige toestand elke ochtend.','Aly · 27 jul','Een moeder vergeet nooit.'],
+ ['Bert','Ja, dat is zooooo 2019….','Bert · 27 jul','Het antwoord op Noa’s vraag “is brood heel raar als ontbijt….?”'],
+ ['Bert','Huh? Niks? Wat is dat?','Bert · 9 aug','Toen Erna zei dat hij even lekker niks moest doen, omdat vissen verboden was.'],
+ ['Erna','Gatverdamme, zo maak je een mooi liedje wel heel lelijk.','Erna · 13 dec','Haar oordeel over een feestversie van “haar” liedje.'],
+ ['Aly','Tegen de tijd dat je 54 jaar getrouwd bent,ben je zeker een oud mannetje😂','Aly · 17 sep','Nadat Bert had gezegd: “Nog minstens 54 jaar te gaan”. Talitha: “Ben ik wel een oud besje dan…”'],
+];
+const rot=[-1.6,1.2,-.6,1.8,-1.2,.8];
+const qhtml=a=>a.map((q,i)=>`<div class="tile" style="--rot:${rot[i]}deg;border-top:10px solid ${COL[q[0]]}"><q>${q[1]}</q><div class="who">${q[2]}</div><div class="why">${q[3]}</div></div>`).join('');
+document.getElementById('quotes1').innerHTML=qhtml(q1);
+document.getElementById('quotes2').innerHTML=qhtml(q2);
+
+const awards=[
+ ['📸','De Paparazzi-prijs','Bert','Bert','141 foto’s en 15 video’s, van Oslo tot de Karoo.','Plus een leeuw die nog van een giraf zat te smikkelen.'],
+ ['💕','De Hartjeskoningin','Aly','Aly','48 hartjes en 15 keer 🙋‍♀️.','“Geniet samen💕”'],
+ ['👍','De Gouden Duim','Ed','Ed','56 duimpjes omhoog, en 246 emoji in totaal.','Vaak dubbel: “👍👍”.'],
+ ['✉️','De Briefschrijver','Theo','Theo','12,3 woorden per bericht en 1 emoji in een jaar.','“Hartelijke groet, vader.”'],
+ ['😋','De Lekkerbek','Erna','Erna','30 keer “lekker”.','“Kibbelingetje?”'],
+ ['🎤','Het Laatste Woord','Aly','Aly','Op 51 van de 150 chatdagen sloot Aly af.','“Okidoki”'],
+ ['⏰','De Wekker','Bert','Bert','58 keer als eerste van de dag in de app.','“Tuurlijk! 5:00 uur de wekker!”'],
+ ['🌏','De Nachtuil','Noa','Noa','Berichten om 02:25, 03:11 en 04:29, vanaf de Filipijnen.','“ik kom er denk ik nu achter dat ik hoogtevrees heb”'],
+ ['🥖','De Bakker van het Jaar','Talitha','Talitha','Talitha’s Bakery, daslookpesto en broden voor elk familiefeest.','“Vandaag was het weer bakdag in Talitha’s Bakery!”'],
+ ['🚗','De Mijlpaal van het Jaar','Lune','Lune','Kocht op 15 augustus haar eerste auto.','“Ik heb gister mijn eerste auto gekocht!”'],
+ ['🐯','De Zoöloog','Erna','Erna','Zocht een tijger in Afrika.','“O ja, ik bedoel een leeuw😜”'],
+ ['🎲','De Spelregels-award','Erna','Erna','Het langste bericht van het jaar: 175 woorden over het dobbelspel Kloten.','“Bij 3 x-en ben je af.”'],
+];
+document.getElementById('awards').innerHTML=awards.map(a=>`<div class="award"><div class="in"><div class="f"><div class="ic">${a[0]}</div><h3>${a[1]}</h3><small>tik om te onthullen</small></div><div class="b" style="border-top:10px solid ${COL[a[2]]}"><div class="kicker" style="margin:0">${a[0]} ${a[1]}</div><div class="winner">${a[3]}</div><p>${a[4]}</p><div class="ex">${a[5]}</div></div></div></div>`).join('');
+document.querySelectorAll('.award').forEach(a=>a.addEventListener('click',e=>{e.stopPropagation();a.classList.toggle('flip');if(a.classList.contains('flip'))burst(e.clientX,e.clientY,40)}));
+document.getElementById('flipall').addEventListener('click',e=>{e.stopPropagation();document.querySelectorAll('.award').forEach((a,i)=>setTimeout(()=>a.classList.add('flip'),i*120));confetti(160)});
+document.getElementById('revealBtn').addEventListener('click',e=>{e.stopPropagation();e.target.classList.add('hidden');document.getElementById('revealBox').classList.remove('hidden');confetti(260)});
+
+// deck
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const bars=document.getElementById('bars');bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+const barEls=[...bars.children];
+function countUp(el){const t=+el.dataset.count;const s=performance.now();const dur=1400;(function f(n){const p=Math.min(1,(n-s)/dur);const v=Math.round(t*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('nl-NL');if(p<1)requestAnimationFrame(f)})(s)}
+function enter(sl){
+  sl.querySelectorAll('[data-count]').forEach(countUp);
+  sl.querySelectorAll('.fill,.stack span').forEach(f=>{f.style.width='0';setTimeout(()=>f.style.width=f.dataset.w+'%',250)});
+  sl.querySelectorAll('.cols .c,.hours div').forEach((c,i)=>{c.style.height='0';setTimeout(()=>c.style.height=c.dataset.h+'%',200+i*25)});
+  sl.querySelectorAll('[data-chat]').forEach(ch=>{const m=[...ch.children];m.forEach(x=>x.classList.remove('show'));m.forEach((x,i)=>setTimeout(()=>x.classList.add('show'),500+i*900))});
+}
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur&&slides[n].classList.contains('on'))return;
+  slides[cur].classList.remove('on');cur=n;const sl=slides[cur];
+  sl.querySelectorAll('.rise').forEach(r=>{r.style.animation='none';r.offsetHeight;r.style.animation=''});
+  sl.classList.add('on');sl.scrollTop=0;enter(sl);
+  barEls.forEach((b,i)=>b.classList.toggle('done',i<=cur));
+  document.getElementById('count').textContent=(cur+1)+'/'+slides.length;
+  document.getElementById('next').textContent=cur===slides.length-1?'Opnieuw ↺':'Verder →';
+  if(cur>0)document.getElementById('hint').style.display='none';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+document.getElementById('next').onclick=e=>{e.stopPropagation();go(cur===slides.length-1?0:cur+1)};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('count').onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==='f')document.getElementById('count').click()});
+document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('button,a,.award,.tile'))return;if(window.getSelection().toString())return;e.clientX<innerWidth*.3?go(cur-1):go(cur+1)});
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?go(cur+1):go(cur-1)}tx=null},{passive:true});
+
+// confetti
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],raf=null;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}size();addEventListener('resize',size);
+const ccols=['#FF6A13','#12C9A0','#FF4F8B','#FFD23F','#3B5BFF','#B9A7FF'];
+function add(x,y,n,spread){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*spread,vy:-Math.random()*spread-2,g:.25,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:ccols[i%ccols.length],l:120+Math.random()*60})}
+function loop(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):null}
+function burst(x,y,n){add(x,y,n,10);if(!raf)loop()}
+function confetti(n){add(innerWidth/2,innerHeight*.55,n,22);if(!raf)loop()}
+
+const start=parseInt(location.hash.slice(1));slides[0].classList.add('on');go(isNaN(start)?0:start-1);enter(slides[cur]);
+</script>
+</body>
+</html>
