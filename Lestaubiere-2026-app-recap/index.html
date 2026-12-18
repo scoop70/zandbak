@@ -350,7 +350,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 <script>
 const COL={Jeannette:'var(--blue)',Peter:'var(--rem)',Erna:'var(--yellow)',Ed:'var(--ed)',Noa:'var(--mar)',Lune:'var(--lav)',Wessel:'#7BC67E',Doris:'#E85D75'};
 const DARK={Peter:1,Erna:1,Lune:1,Wessel:1};
-document.getElementById('chips').innerHTML=['Peter','Jeannette','Wessel','Doris','Erna','Ed','Noa','Lune'].map(n=>`<span class="chip" style="background:${COL[n]};${DARK[n]?'color:var(--navy)':''}">${n}</span>`).join('');
+document.getElementById('chips').innerHTML=['Peter','Jeannette','Wessel','Doris','Noa','Lune','Erna','Ed'].map(n=>`<span class="chip" style="background:${COL[n]};${DARK[n]?'color:var(--navy)':''}">${n}</span>`).join('');
 
 const who=[['Jeannette',14,145],['Erna',10,55],['Ed',9,51],['Noa',8,14],['Peter',7,44],['Lune',6,32],['Wessel',4,10],['Doris',3,7]];
 document.getElementById('who').innerHTML=who.map(w=>`<div class="hbar" style="margin:8px 0"><div class="row" style="font-size:16px"><span>${w[0]}</span><span>${w[1]} berichten · ${w[2]} woorden</span></div><div class="track" style="height:28px"><div class="fill" data-w="${Math.round(w[1]/14*100)}" style="background:${COL[w[0]]}">${w[0]==='Jeannette'?'🏆':''}</div></div></div>`).join('');
