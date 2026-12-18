@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cute">
+<title>Chat Recap 2026 · Remmert, Marcel &amp; Ed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E1442; --ink:#0E1442; --cream:#FFF6EA;
+  --ed:#FF6A13; --rem:#12C9A0; --mar:#FF4F8B;
+  --yellow:#FFD23F; --blue:#3B5BFF; --lav:#B9A7FF;
+  --r:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;line-height:.95}
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:72px 24px 88px;opacity:0;pointer-events:none;transform:scale(.96) translateY(20px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.inner{width:min(1100px,100%);margin:auto}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:14px;opacity:.75;margin-bottom:14px}
+h2{font-size:clamp(38px,6.4vw,86px);font-weight:800;margin-bottom:22px}
+p.lead{font-size:clamp(17px,2vw,23px);max-width:720px;line-height:1.45}
+.on .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.12s!important}.d2{animation-delay:.28s!important}.d3{animation-delay:.44s!important}.d4{animation-delay:.6s!important}.d5{animation-delay:.76s!important}.d6{animation-delay:.92s!important}
+
+/* backgrounds */
+.bg-ed{background:var(--ed);color:#fff}.bg-rem{background:var(--rem)}.bg-mar{background:var(--mar);color:#fff}
+.bg-navy{background:var(--navy);color:#fff}.bg-cream{background:var(--cream)}.bg-yellow{background:var(--yellow)}
+.bg-blue{background:var(--blue);color:#fff}.bg-lav{background:var(--lav)}
+
+/* blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9;z-index:-1;animation:float 9s ease-in-out infinite}
+.slide>.blob{z-index:0}.slide>.inner{position:relative;z-index:1}
+@keyframes float{50%{transform:translate(20px,-24px) scale(1.06)}}
+
+/* chrome */
+.bars{position:fixed;top:14px;left:16px;right:16px;display:flex;gap:5px;z-index:20}
+.bars i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden;position:relative;mix-blend-mode:difference}
+.bars i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.bars i.done b{transform:scaleX(1)}
+.nav{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:20}
+.nav button{font:800 15px "Plus Jakarta Sans";border:0;border-radius:99px;padding:12px 20px;background:rgba(255,255,255,.92);color:var(--navy);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .15s}
+.nav button:hover{transform:translateY(-2px)}
+.nav .count{background:rgba(14,20,66,.85);color:#fff;min-width:78px}
+.hint{position:fixed;bottom:74px;width:100%;text-align:center;font-size:12px;color:#fff;opacity:.55;z-index:20;mix-blend-mode:difference;pointer-events:none}
+
+/* intro */
+.title{font-size:clamp(56px,11vw,150px);font-weight:800}
+.title span{display:inline-block}
+.trio{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.chip{border-radius:99px;padding:12px 22px;font-weight:800;font-size:clamp(16px,2vw,22px);color:#fff}
+.c-ed{background:var(--ed)}.c-rem{background:var(--rem);color:var(--navy)}.c-mar{background:var(--mar)}
+
+/* stat grid */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{border-radius:var(--r);padding:26px;background:#fff;color:var(--navy);box-shadow:0 14px 40px rgba(14,20,66,.16)}
+.card.dark{background:var(--navy);color:#fff}
+.num{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(54px,8vw,104px);line-height:.9;letter-spacing:-.04em}
+.lab{font-weight:700;margin-top:8px;font-size:16px;opacity:.8}
+.mega{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(110px,22vw,280px);line-height:.85;letter-spacing:-.05em}
+
+/* bars chart */
+.hbar{margin:16px 0}
+.hbar .row{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:6px}
+.hbar .track{height:44px;border-radius:14px;background:rgba(14,20,66,.08);overflow:hidden}
+.bg-navy .hbar .track,.bg-blue .hbar .track{background:rgba(255,255,255,.12)}
+.hbar .fill{height:100%;width:0;border-radius:14px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font-weight:800;color:#fff}
+
+/* columns chart */
+.cols{display:flex;align-items:flex-end;gap:12px;height:220px;margin-top:20px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols .c{width:100%;border-radius:14px 14px 6px 6px;background:var(--yellow);height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.cols small{font-weight:800;margin-top:8px;font-size:13px}
+.cols em{font-style:normal;font-weight:800;margin-bottom:6px}
+.hours{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px}
+.hours div{flex:1;background:rgba(255,255,255,.25);border-radius:6px 6px 2px 2px;height:0;transition:height 1s;position:relative}
+.hours div.hot{background:var(--yellow)}
+.hlab{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.7;margin-top:6px}
+
+/* profiles */
+.prof{border-radius:var(--r);padding:26px;color:#fff;position:relative;overflow:hidden}
+.prof h3{font-size:clamp(30px,3.4vw,44px);font-weight:800}
+.prof .nick{font-weight:800;opacity:.85;margin:4px 0 16px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.prof ul{list-style:none;display:grid;gap:8px}
+.prof li{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}
+.prof li b{font-family:"Bricolage Grotesque";font-size:22px;margin-right:6px}
+.prof .emo{position:absolute;right:-10px;top:-14px;font-size:96px;opacity:.25;transform:rotate(12deg)}
+.p-ed{background:var(--ed)}.p-rem{background:#0B9E7E}.p-mar{background:var(--mar)}
+
+/* topics */
+.topic{display:flex;align-items:center;gap:14px;margin:10px 0}
+.topic .em{font-size:30px;width:44px;text-align:center}
+.topic .t{flex:1}
+.topic .row{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
+.topic .track{height:16px;border-radius:9px;background:rgba(14,20,66,.1);overflow:hidden}
+.topic .fill{height:100%;width:0;border-radius:9px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+
+/* words */
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.word{border-radius:24px;padding:20px;background:#fff;box-shadow:0 10px 30px rgba(14,20,66,.12)}
+.word .w{font-family:"Bricolage Grotesque";font-size:40px;font-weight:800}
+.word .n{font-weight:800;font-size:15px;margin:2px 0 10px;opacity:.7}
+.split{display:flex;height:12px;border-radius:9px;overflow:hidden}
+.split span{height:100%}
+.word p{font-size:14px;margin-top:10px;line-height:1.4}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tile{border-radius:24px;padding:24px;background:#fff;color:var(--navy);box-shadow:0 12px 34px rgba(0,0,0,.18);position:relative;transform:rotate(var(--rot,0deg));transition:transform .25s}
+.tile:hover{transform:rotate(0) scale(1.02)}
+.tile q{display:block;font-family:"Bricolage Grotesque";font-weight:700;font-size:22px;line-height:1.15;quotes:"“" "”"}
+.tile .who{margin-top:14px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.tile .why{font-size:14px;margin-top:6px;opacity:.75;line-height:1.4}
+.t-ed{border-top:10px solid var(--ed)}.t-rem{border-top:10px solid var(--rem)}.t-mar{border-top:10px solid var(--mar)}
+
+/* chat replay */
+.chat{max-width:460px;margin:10px auto 0;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:12px 16px;border-radius:20px;font-weight:600;font-size:17px;opacity:0;transform:translateY(12px) scale(.96);transition:all .4s}
+.msg.show{opacity:1;transform:none}
+.msg small{display:block;font-size:11px;font-weight:800;opacity:.7;margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.m-ed{align-self:flex-end;background:var(--ed);color:#fff;border-bottom-right-radius:6px}
+.m-rem{align-self:flex-start;background:var(--rem);color:var(--navy);border-bottom-left-radius:6px}
+.m-mar{align-self:flex-start;background:var(--mar);color:#fff;border-bottom-left-radius:6px}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fact{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:22px}
+.fact .k{font-family:"Bricolage Grotesque";font-size:44px;font-weight:800;color:var(--yellow);line-height:1}
+.fact h3{font-size:22px;margin:8px 0 8px}
+.fact p{font-size:15px;line-height:1.45;opacity:.9}
+
+/* emotion */
+.emo-row{margin:18px 0}
+.emo-row .name{font-weight:800;font-size:20px;margin-bottom:8px}
+.stack{display:flex;height:54px;border-radius:16px;overflow:hidden;background:rgba(14,20,66,.08)}
+.stack span{width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;white-space:nowrap;font-weight:800;color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-weight:700;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.award{perspective:900px;height:230px;cursor:pointer}
+.award .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.award.flip .in{transform:rotateY(180deg)}
+.award .f,.award .b{position:absolute;inset:0;border-radius:24px;padding:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.award .f{background:var(--navy);color:#fff;justify-content:center;align-items:center;text-align:center}
+.award .f .ic{font-size:56px}
+.award .f h3{font-size:22px;margin-top:10px}
+.award .f small{opacity:.6;font-weight:700;margin-top:8px}
+.award .b{transform:rotateY(180deg);background:#fff;color:var(--navy)}
+.award .b .winner{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px}
+.award .b p{font-size:14px;line-height:1.4;margin-top:8px}
+.award .b .ex{margin-top:auto;font-size:13px;font-weight:700;opacity:.7}
+.w-ed .b{border-top:10px solid var(--ed)}.w-rem .b{border-top:10px solid var(--rem)}.w-mar .b{border-top:10px solid var(--mar)}
+.flipall{margin-top:18px;border:0;border-radius:99px;padding:12px 22px;font:800 15px "Plus Jakarta Sans";background:var(--navy);color:#fff;cursor:pointer}
+
+.reveal-btn{margin-top:26px;border:0;border-radius:99px;padding:18px 34px;font:800 20px "Plus Jakarta Sans";background:#fff;color:var(--navy);cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.hidden{display:none}
+.note{font-size:13px;opacity:.7;margin-top:18px;line-height:1.5;max-width:820px}
+.pill{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px;background:rgba(14,20,66,.1)}
+.bg-navy .pill,.bg-blue .pill,.bg-ed .pill,.bg-mar .pill{background:rgba(255,255,255,.18)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:640px){
+  .slide{padding:58px 16px 84px}
+  .award{height:250px}
+  .cols{height:160px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="bars" id="bars"></div>
+<div class="deck" id="deck">
+
+<!-- 1 WELKOM -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:380px;height:380px;background:var(--ed);top:-90px;right:-80px"></div>
+  <div class="blob" style="width:260px;height:260px;background:var(--rem);bottom:-60px;left:-60px;animation-delay:-3s"></div>
+  <div class="blob" style="width:160px;height:160px;background:var(--mar);bottom:18%;right:12%;animation-delay:-6s"></div>
+  <div class="inner">
+    <div class="kicker rise">De groepsapp · 6 sep – 18 dec 2026</div>
+    <h1 class="title rise d1">Chat<br>Recap <span style="color:var(--yellow)">2026</span></h1>
+    <div class="trio rise d2">
+      <span class="chip c-rem">Remmert</span><span class="chip c-mar">Marcel</span><span class="chip c-ed">Ed</span>
+    </div>
+    <p class="lead rise d3" style="margin-top:28px">Drie heren, één groepsapp, heel veel 😂. Wat staat er nou eigenlijk allemaal in? Tik, swipe of gebruik de pijltjes.</p>
+  </div>
+</section>
+
+<!-- 2 GROTE CIJFERS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">In 104 dagen tikten jullie…</h2>
+    <div class="grid g2">
+      <div class="card rise d2"><div class="num" data-count="695">0</div><div class="lab">berichten</div></div>
+      <div class="card rise d3"><div class="num" data-count="6246">0</div><div class="lab">woorden</div></div>
+      <div class="card rise d4"><div class="num" data-count="513">0</div><div class="lab">emoji's</div></div>
+      <div class="card dark rise d5"><div class="num" data-count="45">0</div><div class="lab">dagen met minstens één bericht</div></div>
+    </div>
+    <p class="note rise d6">Dat is gemiddeld <b>6,7 berichten per dag</b>. Of: om de 3,6 uur een bericht, dag en nacht, 104 dagen lang.</p>
+  </div>
+</section>
+
+<!-- 3 WIE STUURT HET MEEST -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Wie had de grootste mond?</h2>
+    <div class="hbar rise d2"><div class="row"><span>Ed</span><span>324 berichten · 47%</span></div><div class="track"><div class="fill" data-w="100" style="background:var(--ed)">🏆</div></div></div>
+    <div class="hbar rise d3"><div class="row"><span>Remmert</span><span>219 berichten · 31%</span></div><div class="track"><div class="fill" data-w="68" style="background:var(--rem)"></div></div></div>
+    <div class="hbar rise d4"><div class="row"><span>Marcel</span><span>152 berichten · 22%</span></div><div class="track"><div class="fill" data-w="47" style="background:var(--mar)"></div></div></div>
+    <div class="grid g2 rise d5" style="margin-top:24px">
+      <div class="card"><span class="pill">Maar wacht even…</span><p style="margin-top:10px;font-size:18px;line-height:1.4">In <b>woorden</b> is het bijna gelijkspel: Ed <b>2.562</b>, Remmert <b>2.528</b>. Ed typt vaker, Remmert typt langer.</p></div>
+      <div class="card dark"><span class="pill">Gemiddeld per bericht</span><p style="margin-top:10px;font-size:18px;line-height:1.5">Remmert <b style="color:var(--rem)">11,5 woorden</b><br>Ed <b style="color:var(--ed)">7,9 woorden</b><br>Marcel <b style="color:var(--mar)">7,6 woorden</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 RITME -->
+<section class="slide bg-blue">
+  <div class="blob" style="width:300px;height:300px;background:var(--lav);top:-80px;left:-90px;opacity:.35"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Het gouden uur: 18:00</h2>
+    <p class="lead rise d2">Tussen <b>18:00 en 19:00</b> vielen <b>138 berichten</b>: één op de vijf. Het uur van koken, borrel en voetbal.</p>
+    <div class="hours rise d3" id="hours"></div>
+    <div class="hlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+    <div class="grid g2 rise d4" style="margin-top:22px">
+      <div class="card"><div class="num" style="font-size:64px">84</div><div class="lab">berichten op 17 december, de drukste dag ooit: Ed bouwt een platenspeler-app, Remmert een softbal-app. Allebei met Claude.</div></div>
+      <div class="card"><div class="num" style="font-size:64px">64</div><div class="lab">berichten op 27 september: Oranje tegen Servië, Marcel op een terras in Aalsmeer en een Leffe die maar niet kwam.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 MAANDEN -->
+<section class="slide bg-lav">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Steeds gezelliger</h2>
+    <div class="cols rise d2" id="months">
+      <div><em>137</em><span class="c" data-h="63"></span><small>sep</small></div>
+      <div><em>207</em><span class="c" data-h="95"></span><small>okt</small></div>
+      <div><em>218</em><span class="c" data-h="100" style="background:var(--ed)"></span><small>nov</small></div>
+      <div><em>133</em><span class="c" data-h="61"></span><small>dec*</small></div>
+    </div>
+    <p class="note rise d3">* December telt maar tot en met de 18e, en zit nu al bijna op het niveau van september. Met kerst in Spanje voor de deur gaat dat record vast nog sneuvelen.</p>
+  </div>
+</section>
+
+<!-- 6 WIE IS WIE -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 2 · Wie is wie?</div>
+    <h2 class="rise d1">De crew</h2>
+    <p class="lead rise d1" style="margin-bottom:18px">De bijnamen komen niet van ons: Ed liet ze op 22 november zelf door AI maken. Wij kijken of ze kloppen.</p>
+    <div class="grid g3">
+      <div class="prof p-rem rise d2"><div class="emo">😜</div><h3>Remmy</h3><div class="nick">“The Boss” · Remmert</div>
+        <ul><li><b>219</b>berichten</li><li><b>11,5</b>woorden per bericht, de verteller</li><li><b>18×</b>😜, niemand anders gebruikt hem ooit</li><li><b>13×</b>aangesproken als “Fruit(ema)”</li></ul></div>
+      <div class="prof p-mar rise d3"><div class="emo">😂</div><h3>Marco</h3><div class="nick">“The Hammer” · Marcel</div>
+        <ul><li><b>152</b>berichten</li><li><b>30</b>berichten met alleen een emoji</li><li><b>30%</b>van zijn berichten valt tussen 18 en 19 uur</li><li><b>7</b>berichten op rij, het groepsrecord</li></ul></div>
+      <div class="prof p-ed rise d4"><div class="emo">👻</div><h3>Eddy</h3><div class="nick">“The Ghost” · Ed</div>
+        <ul><li><b>324</b>berichten</li><li><b>126×</b>😂, meer dan de rest samen</li><li><b>29</b>foto's, video's en albums</li><li><b>51</b>vragen gesteld, de meeste van iedereen</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ONDERWERPEN -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 3 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">Waar gaat het eigenlijk over?</h2>
+    <div class="rise d2" id="topics"></div>
+    <p class="note rise d3">Telling: berichten waarin trefwoorden van het onderwerp voorkomen (bijv. kip, Kloek, eitje, wijn → eten &amp; drinken). Een benadering, geen wetenschap.</p>
+  </div>
+</section>
+
+<!-- 8 WOORDKAMPIOENEN -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De woordkampioenen</div>
+    <h2 class="rise d1">Jullie woordenboek</h2>
+    <div class="words rise d2" id="words"></div>
+    <div class="legend rise d3"><span><i style="background:var(--ed)"></i>Ed</span><span><i style="background:var(--rem)"></i>Remmert</span><span><i style="background:var(--mar)"></i>Marcel</span></div>
+  </div>
+</section>
+
+<!-- 9 SHIZZLE -->
+<section class="slide bg-navy">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De woordkampioenen</div>
+    <h2 class="rise d1">De taalbarrière van 17 december</h2>
+    <div class="chat" data-chat>
+      <div class="msg m-ed"><small>Ed · 21:50</small>Shizzle. Ja? Heb je een GO??</div>
+      <div class="msg m-rem"><small>Remmert · 21:51</small>Wat is Shizzle? Ben nog niet bij geloof ik</div>
+      <div class="msg m-ed"><small>Ed · 21:51</small>🤟</div>
+      <div class="msg m-ed"><small>Ed · 21:51</small>Cool is dat</div>
+      <div class="msg m-rem"><small>Remmert · 21:53</small>Haha, Shit, Stuff …. Even opgezocht</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:20px auto 0">“Shizzle” valt 5 keer, waarvan 4 keer door Ed. Remmerts enige “shizzle” was de vraag wat het betekent.</p>
+  </div>
+</section>
+
+<!-- 10 QUOTES -->
+<section class="slide bg-mar">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische uitspraken</div>
+    <h2 class="rise d1">Op een tegeltje</h2>
+    <div class="quotes" id="quotes1"></div>
+  </div>
+</section>
+
+<section class="slide bg-rem">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische uitspraken</div>
+    <h2 class="rise d1">Nog meer tegeltjes</h2>
+    <div class="quotes" id="quotes2"></div>
+  </div>
+</section>
+
+<!-- 11 TYPO -->
+<section class="slide bg-navy">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische uitspraken</div>
+    <h2 class="rise d1">27 september, 18:31. Penalty voor Oranje.</h2>
+    <div class="chat" data-chat>
+      <div class="msg m-ed"><small>Ed</small>Wat een akNaaL!!</div>
+      <div class="msg m-ed"><small>Ed</small>*knal</div>
+      <div class="msg m-mar"><small>Marcel</small>Anaal????</div>
+      <div class="msg m-mar"><small>Marcel</small>O, knal</div>
+      <div class="msg m-rem"><small>Remmert</small>Ouwe viezerik</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:20px auto 0">Autocorrect: 1 · Ed: 0. Binnen 35 seconden had Marcel het al gezien.</p>
+  </div>
+</section>
+
+<!-- 12 PATRONEN -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:320px;height:320px;background:var(--blue);bottom:-120px;right:-80px;opacity:.5"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 6 · De verborgen patronen</div>
+    <h2 class="rise d1">Dit wist je nog niet over onze chats!</h2>
+    <div class="facts">
+      <div class="fact rise d1"><div class="k">4× genoemd</div><h3>Het etentje mét aanhang</h3><p>Ed (27 sep): “Met dames erbij”. Remmert (9 okt): “avondje met aanhang”. Marcel en Remmert (12 nov): “met of zonder”. Een datum? Nog nergens te bekennen.</p></div>
+      <div class="fact rise d2"><div class="k">23 → 24</div><h3>De datum-goochelaar</h3><p>Remmert op 9 okt: “23 oktober, mooie datum”. Op 18 okt: “We gaan zaterdag de 24ste wat doen”. Op 19 okt: “by mistake”. Ed: “Je wordt oud 😂😂”.</p></div>
+      <div class="fact rise d3"><div class="k">5 × 07:xx</div><h3>De vroege haan</h3><p>Alle berichten tussen 7 en 8 uur 's ochtends komen van Ed. Zijn verklaring: “ouwe man heeft minder slaap nodig”.</p></div>
+      <div class="fact rise d4"><div class="k">15× kip</div><h3>De kip als rode draad</h3><p>Van het woordspel “Ga, Kaas!” op 2 nov (vis, vlees, kip, Kees, kist, Frits) tot de sous-vide kippetjes bij Kloek op 12 nov. Remmert: “sowieso hartstikke veelzijdig die kip”.</p></div>
+      <div class="fact rise d5"><div class="k">20 &amp; 21 dec</div><h3>Kerst: allebei naar Spanje</h3><p>Remmert vliegt op de 20e naar Sevilla, Ed op de 21e naar Los Alcázares. Ongeveer 4 uur rijden van elkaar af, volgens Ed “net te ver”.</p></div>
+      <div class="fact rise d6"><div class="k">3 × 🗑️</div><h3>Het mysterie</h3><p>Er zijn 3 berichten verwijderd, en ze zijn alle drie van Ed. Wat stond daar? Dat neemt The Ghost mee in zijn graf.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 FEATURE CREEP -->
+<section class="slide bg-ed">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 6 · De verborgen patronen</div>
+    <h2 class="rise d1">De klant is koning</h2>
+    <p class="lead rise d2" style="margin-bottom:16px">Ed laat zijn vinyl-app zien. Remmert wordt spontaan productmanager.</p>
+    <div class="chat" data-chat>
+      <div class="msg m-rem"><small>Remmert · 17 dec 21:23</small>Een nummer uitzoeken uit eenljjstje is te makkelijk, dat moet eruit 😜</div>
+      <div class="msg m-ed"><small>Ed · 21:25</small>Hahah Ja en dan eerst dat kraakje even horen ..</div>
+      <div class="msg m-ed"><small>Ed · 22:33</small>Speciaal voor Remmert naald en het kraakje</div>
+      <div class="msg m-rem"><small>Remmert · 22:42</small>…dan moet je de groeven op de plaat zoeken welke nummer waar zit, beetje tellen en gokken 😁</div>
+      <div class="msg m-ed"><small>Ed · 22:51</small>I’ll make you proud</div>
+      <div class="msg m-ed"><small>Ed · 18 dec 10:39</small>Fruit, kraakje zit erin en lp draait om als je naar kant B gaat</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Doorlooptijd van wens tot oplevering: ruim 13 uur, met een nachtje slapen ertussen. Sneller dan elke helpdesk.</p>
+  </div>
+</section>
+
+<!-- 14 EMOTIE -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 7 · De emotionele rollercoaster</div>
+    <h2 class="rise d1">Gemeten in emoji</h2>
+    <p class="lead rise d2">We hebben elke emoji in een emotiebakje gestopt. Zo voelt iedereen zich, volgens zijn eigen duimen.</p>
+    <div id="emo" class="rise d3"></div>
+    <div class="legend rise d4">
+      <span><i style="background:var(--yellow)"></i>😂 Humor</span><span><i style="background:var(--rem)"></i>🔥 Enthousiasme</span><span><i style="background:var(--lav)"></i>😜 Ondeugend</span><span><i style="background:#FFB4CF"></i>🫣 Verlegen / verward</span><span><i style="background:#9FD3FF"></i>❤️ Gezelligheid</span>
+    </div>
+    <p class="note rise d5">Een humoristische indruk, geen psychologisch rapport. Opvallend: Marcel gebruikte geen enkele 🫣 of 🤔. Twijfel kent hij niet. Remmert is voor een derde ondeugend 😜😉😁.</p>
+  </div>
+</section>
+
+<!-- 15 AWARDS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 8 · De Awards</div>
+    <h2 class="rise d1">And the winner is…</h2>
+    <p class="lead rise d1" style="margin-bottom:16px">Tik op een kaart om de winnaar te onthullen.</p>
+    <div class="awards rise d2" id="awards"></div>
+    <button class="flipall" id="flipall">Alles in één keer onthullen 🎉</button>
+  </div>
+</section>
+
+<!-- 16 ONTHULLING -->
+<section class="slide bg-navy" id="reveal">
+  <div class="blob" style="width:420px;height:420px;background:var(--ed);top:-140px;left:-120px;opacity:.6"></div>
+  <div class="inner" style="text-align:center">
+    <div class="kicker rise">Hoofdstuk 9 · De grote onthulling</div>
+    <h2 class="rise d1">De grootste ontdekking uit 695 berichten is…</h2>
+    <button class="reveal-btn rise d2" id="revealBtn">Onthul het 🥁</button>
+    <div id="revealBox" class="hidden">
+      <div class="mega" style="color:var(--ed);font-size:clamp(70px,11vw,140px)">👻 ≠ 👻</div>
+      <h2 style="font-size:clamp(30px,4.6vw,58px);margin-top:10px">“The Ghost” is het minst spookachtige lid van de groep</h2>
+      <div class="grid g2" style="margin-top:20px;text-align:left">
+        <div class="card"><div class="num" style="font-size:58px">41/45</div><div class="lab">chatdagen waarop Ed iets stuurde</div></div>
+        <div class="card"><div class="num" style="font-size:58px">47%</div><div class="lab">van alle berichten</div></div>
+        <div class="card"><div class="num" style="font-size:58px">21×</div><div class="lab">opende hij de dag</div></div>
+        <div class="card"><div class="num" style="font-size:58px">27×</div><div class="lab">had hij het laatste woord</div></div>
+      </div>
+      <p class="lead" style="margin:20px auto 0">Een geest verdwijnt. Ed is er altijd. Voorstel voor een nieuwe bijnaam: <b>Eddy “The Poltergeist”</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 SLOT -->
+<section class="slide bg-ed">
+  <div class="blob" style="width:300px;height:300px;background:var(--yellow);bottom:-80px;right:-60px;opacity:.7"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 10 · Tot slot</div>
+    <h2 class="rise d1">De conclusie</h2>
+    <p class="lead rise d2" style="font-size:clamp(19px,2.4vw,27px)"><b>Ed</b> zet de toon en stuurt de foto's. <b>Remmert</b> vertelt het verhaal en bedenkt de volgende feature. <b>Marcel</b> zegt het meeste met één 😂 en meldt zich pas als de borrel begint.</p>
+    <p class="lead rise d3" style="margin-top:18px;font-size:clamp(19px,2.4vw,27px)">Samen: 2 concerten in één week (Ed kon er maar 1), 1 betaalverzoek dat binnen 7 minuten door iedereen betaald was, en 1 etentje met aanhang dat nog op een datum wacht.</p>
+    <div class="card rise d4" style="margin-top:26px;background:var(--navy);color:#fff">
+      <div class="kicker" style="color:var(--yellow);opacity:1">Actiepunt voor 2027</div>
+      <p style="font-size:22px;font-weight:700;line-height:1.35">Datum prikken. Echt. Marcel zei het zelf al op 12 november: <i>“Vast beginnen, dan lukt dat vast voor de zomer nog wel….😂”</i></p>
+    </div>
+    <p class="note rise d5">Verantwoording: alle cijfers komen uit de geëxporteerde groepsapp (6 sep – 18 dec 2026, 695 berichten). Foto's, video's, stickers en albums zijn bij de export weggelaten en zijn dus niet bekeken. Onderwerpen en emoties zijn met trefwoorden en emoji geteld en zijn daarom een benadering. Gemaakt door Eddy “The Ghost”, met een beetje hulp van Claude.</p>
+  </div>
+</section>
+
+</div>
+
+<div class="hint" id="hint">← → of swipe · tik rechts voor verder</div>
+<div class="nav"><button id="prev" aria-label="Vorige">←</button><button class="count" id="count">1/1</button><button id="next" aria-label="Volgende">Verder →</button></div>
+
+<script>
+const ED='var(--ed)',REM='var(--rem)',MAR='var(--mar)';
+
+// hours data (berichten per uur, alle drie samen)
+const H={0:3,1:1,7:5,8:25,9:79,10:55,11:22,12:23,13:27,14:12,15:15,16:12,17:37,18:138,19:48,20:69,21:56,22:53,23:15};
+const hoursEl=document.getElementById('hours');
+for(let h=0;h<24;h++){const d=document.createElement('div');const v=H[h]||0;d.dataset.h=Math.round(v/138*100);if(h===18)d.className='hot';d.title=h+':00 – '+v+' berichten';hoursEl.appendChild(d)}
+
+const topics=[['🍗','Eten & drinken',76],['🎸','Muziek & concerten',56],['🤖','AI & Claude',36],['📅','Plannen & afspreken',29],['🇪🇸','Spanje & reizen',24],['🧱','Klussen & huis',23],['⚽','Voetbal & sport',22],['🔋','Thuisbatterij & energie',10],['⛵','De boot',9]];
+const tc=['var(--ed)','var(--mar)','var(--blue)','var(--navy)','var(--rem)','#8a5cf6','var(--ed)','var(--rem)','var(--blue)'];
+document.getElementById('topics').innerHTML=topics.map((t,i)=>`<div class="topic"><div class="em">${t[0]}</div><div class="t"><div class="row"><span>${t[1]}</span><span>${t[2]}</span></div><div class="track"><div class="fill" data-w="${Math.round(t[2]/76*100)}" style="background:${tc[i]}"></div></div></div></div>`).join('');
+
+const words=[
+ ['😂',217,[126,53,38],'Ed is goed voor 58% van alle lachende tranen.'],
+ ['ff',34,[21,4,9],'“Ff” is Eds favoriete tijdseenheid. Ff tanken, ff Leffe, ff naar de schoonouders grasmaaien.'],
+ ['lekker',30,[9,12,9],'Het enige woord waar iedereen evenveel van houdt.'],
+ ['idd',26,[14,11,1],'Ed en Remmert zijn het voortdurend eens. Marcel zei 1 keer idd.'],
+ ['kip / kippie',15,[9,3,3],'De onofficiële mascotte van dit najaar 🐓'],
+ ['oei',8,[1,7,0],'Remmert: “oei oei oei”. Bij grijze haren, een bossa nova-gitaarsolo en Mark Lettieri.'],
+ ['😜',18,[0,18,0],'100% Remmert. Niemand anders durft hem aan te raken.'],
+ ['🫣',19,[15,4,0],'Ed verstopt zich graag achter zijn handjes. Marcel nooit.'],
+];
+document.getElementById('words').innerHTML=words.map(w=>{const t=w[2][0]+w[2][1]+w[2][2];return `<div class="word"><div class="w">${w[0]}</div><div class="n">${w[1]}× · Ed ${w[2][0]} · Remmert ${w[2][1]} · Marcel ${w[2][2]}</div><div class="split"><span style="width:${w[2][0]/t*100}%;background:${ED}"></span><span style="width:${w[2][1]/t*100}%;background:${REM}"></span><span style="width:${w[2][2]/t*100}%;background:${MAR}"></span></div><p>${w[3]}</p></div>`}).join('');
+
+const q1=[
+ ['rem','ik heb me lolbroek gewassen en m’n grapjas laten stomen en ik heb ontzettende dorst, ook dat nog.','Remmert · 22 okt','Toen Marcel dreigde af te haken voor zaterdag. De meest overtuigende uitnodiging van het jaar.'],
+ ['rem','Ik denk dat hij met 65ste z’n huis verkoopt en dan een grote villa in Thailand koopt met zwembad en palmbomen met genoeg slaapkamers voor ons 😜','Remmert · 1 okt','Pensioenplanning, maar dan voor andermans pensioen.'],
+ ['ed','Lichtinval van de zon 😇🥹☺️😅🙃😛','Ed · 6 sep','Zijn antwoord op Remmerts vraag “Word je nou grijs?”. Zes emoji’s als bewijs van onschuld.'],
+ ['ed','Niet te harde scheten laten, anders vliegen ze er weer af die tegels','Ed · 7 nov','Bouwtechnisch advies na zijn eigen tegelwerk op de wc.'],
+ ['mar','Ed die normaal. Je bent vrij. Veel te vroeg.','Marcel · 7 nov, 09:04','Gevolgd door “Nee, Fruit is er ook al.” en “Idioten!”.'],
+ ['rem','Huh, snap er niks van, natuurwerkdag en tegelen allemaal tegelijk? Hoeveel uren zitten er in jouw dag','Remmert · 7 nov','Eds antwoord: “Teveelll”.'],
+];
+const q2=[
+ ['ed','En iedere ochtend om 6:30 om de dag mee te starten','Ed · 10 okt','Over het zwembad van zijn Spaanse kersthuisje. In december. Remmert: “Niet wijs man”. Ed: “hoe ouwer hoe gekker”.'],
+ ['rem','Zo, ff getennist tegen een paar 4 tjes vandaag, kan mijn racket in de haard van je?','Remmert · 26 sep','Sportiviteit zit hem in kleine dingen.'],
+ ['ed','Friet is eigenlijk ook wel groente 😂😂','Ed · 8 nov','Een dag nadat Remmert over een ontbijt zei: “Als je heel snel kijkt, ziet het er echt super gezond uit”.'],
+ ['rem','Hoe weet ik nou dat dit geen ai is 🤪 misschien wel met Claude gemaakt 😂','Remmert · 8 nov','Over het krantenbericht met Ed op de natuurwerkdag. Vertrouwen is goed, controle is beter.'],
+ ['mar','Jullie houden in ieder geval dus nog wel van me 😂','Marcel · 23 okt','Nadat Ed aanbood om met wijn naar de boot te komen.'],
+ ['ed','Tegenwoordig bouwt men alles op met licht materiaal. Vroeger gebruikten ze complete bomen om een ombouw te maken man man man','Ed · 11 okt','Sloopwerk als geschiedenisles.'],
+];
+const rot=[-1.6,1.2,-.6,1.8,-1.2,.8];
+const qhtml=a=>a.map((q,i)=>`<div class="tile t-${q[0]}" style="--rot:${rot[i]}deg"><q>${q[1]}</q><div class="who">${q[2]}</div><div class="why">${q[3]}</div></div>`).join('');
+document.getElementById('quotes1').innerHTML=qhtml(q1);
+document.getElementById('quotes2').innerHTML=qhtml(q2);
+
+const emo=[['Ed',[62,17,5,6,10]],['Remmert',[48,10,33,6,3]],['Marcel',[69,11,20,0,0]]];
+const ec=['var(--yellow)','var(--rem)','var(--lav)','#FFB4CF','#9FD3FF'];const ei=['😂','🔥','😜','🫣','❤️'];
+document.getElementById('emo').innerHTML=emo.map(e=>`<div class="emo-row"><div class="name">${e[0]}</div><div class="stack">${e[1].map((v,i)=>v?`<span data-w="${v}" style="background:${ec[i]}" title="${v}%">${v>=8?ei[i]+' '+v+'%':''}</span>`:'').join('')}</div></div>`).join('');
+
+const awards=[
+ ['😂','De Gouden Lachkramp','ed','Ed','126 keer 😂: meer dan Remmert (53) en Marcel (38) samen.','Een gemiddeld Ed-bericht bevat 0,4 lachende huilgezichtjes.'],
+ ['📜','De Romanschrijver','rem','Remmert','11,5 woorden per bericht. De anderen blijven steken onder de 8.','Bijvoorbeeld: de lolbroek, de grapjas én de dorst, in één bericht.'],
+ ['🎯','Eén Emoji Zegt Genoeg','mar','Marcel','30 van zijn 152 berichten bestaan alleen uit emoji. Dat is 1 op de 5.','Klassieker: “😂”. Of als het echt leuk is: “🤣”.'],
+ ['🐓','De Vroege Haan','ed','Ed','Alle 5 berichten tussen 7 en 8 uur zijn van hem.','“Sorry ben al sinds 6:00 al wakker … ouwe man heeft minder slaap nodig”'],
+ ['🦉','De Nachtuil','rem','Remmert','Het laatste tijdstip van allemaal: 01:01 uur op 20 november.','“Huh, waar was jij dan, ziggo? Jackson 5?”'],
+ ['😱','De Oei-Oei-Oei Award','rem','Remmert','7 van de 8 keer “oei” komen van hem.','“Oei oei oei, paar uurtjes geleden live, Mark is hot”'],
+ ['🎤','Het Laatste Woord','ed','Ed','Op 27 van de 45 chatdagen was het laatste bericht van Ed.','Vaak gewoon: “😂😂👍👍”.'],
+ ['🍺','De Klok-Award','mar','Marcel','Drie keer “klok” vanaf een terras in Aalsmeer, tijdens Oranje–Servië.','“Klok!”, “Kloklok”, “Kloklokl”'],
+ ['🛠️','De Feature-Creep Award','rem','Remmert','Vroeg om een naald, een kraakje en groeven tellen in Eds vinyl-app.','“Een nummer uitzoeken uit eenljjstje is te makkelijk, dat moet eruit 😜”'],
+ ['🗣️','De Monoloog','mar','Marcel','7 berichten op rij op 22 oktober, het record van de groep.','Twaalf minuten lang alleen maar Marcel, van “Precies” tot “Fijn!!”.'],
+ ['🕵️','De Geheimzinnige Wisser','ed','Ed','Alle 3 verwijderde berichten zijn van hem.','“Je hebt dit bericht verwijderd” ×3. We zullen het nooit weten.'],
+ ['🥷','Het Ontvoeringsplan','ed','Ed &amp; Remmert','Ed: “kidnappen we je eventjes”. Remmert: “Ontvoeren ‘m gewoon”.','Doelwit: Marcel. Plan B: de Chinees in Woubrugge.'],
+];
+document.getElementById('awards').innerHTML=awards.map(a=>`<div class="award w-${a[2]}"><div class="in"><div class="f"><div class="ic">${a[0]}</div><h3>${a[1]}</h3><small>tik om te onthullen</small></div><div class="b"><div class="kicker" style="margin:0">${a[0]} ${a[1]}</div><div class="winner">${a[3]}</div><p>${a[4]}</p><div class="ex">${a[5]}</div></div></div></div>`).join('');
+document.querySelectorAll('.award').forEach(a=>a.addEventListener('click',e=>{e.stopPropagation();a.classList.toggle('flip');if(a.classList.contains('flip'))burst(e.clientX,e.clientY,40)}));
+document.getElementById('flipall').addEventListener('click',e=>{e.stopPropagation();document.querySelectorAll('.award').forEach((a,i)=>setTimeout(()=>a.classList.add('flip'),i*120));confetti(160)});
+document.getElementById('revealBtn').addEventListener('click',e=>{e.stopPropagation();e.target.classList.add('hidden');document.getElementById('revealBox').classList.remove('hidden');confetti(260)});
+
+// deck
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const bars=document.getElementById('bars');bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+const barEls=[...bars.children];
+function countUp(el){const t=+el.dataset.count;const s=performance.now();const dur=1400;(function f(n){const p=Math.min(1,(n-s)/dur);const v=Math.round(t*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('nl-NL');if(p<1)requestAnimationFrame(f)})(s)}
+function enter(sl){
+  sl.querySelectorAll('[data-count]').forEach(countUp);
+  sl.querySelectorAll('.fill,.stack span').forEach(f=>{f.style.width='0';setTimeout(()=>f.style.width=f.dataset.w+'%',250)});
+  sl.querySelectorAll('.cols .c,.hours div').forEach((c,i)=>{c.style.height='0';setTimeout(()=>c.style.height=c.dataset.h+'%',200+i*25)});
+  sl.querySelectorAll('[data-chat]').forEach(ch=>{const m=[...ch.children];m.forEach(x=>x.classList.remove('show'));m.forEach((x,i)=>setTimeout(()=>x.classList.add('show'),500+i*900))});
+}
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur&&slides[n].classList.contains('on'))return;
+  slides[cur].classList.remove('on');cur=n;const sl=slides[cur];
+  sl.querySelectorAll('.rise').forEach(r=>{r.style.animation='none';r.offsetHeight;r.style.animation=''});
+  sl.classList.add('on');sl.scrollTop=0;enter(sl);
+  barEls.forEach((b,i)=>b.classList.toggle('done',i<=cur));
+  document.getElementById('count').textContent=(cur+1)+'/'+slides.length;
+  document.getElementById('next').textContent=cur===slides.length-1?'Opnieuw ↺':'Verder →';
+  if(cur>0)document.getElementById('hint').style.display='none';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+document.getElementById('next').onclick=e=>{e.stopPropagation();go(cur===slides.length-1?0:cur+1)};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('count').onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==='f')document.getElementById('count').click()});
+document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('button,a,.award,.tile'))return;if(window.getSelection().toString())return;e.clientX<innerWidth*.3?go(cur-1):go(cur+1)});
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?go(cur+1):go(cur-1)}tx=null},{passive:true});
+
+// confetti
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],raf=null;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}size();addEventListener('resize',size);
+const cols=['#FF6A13','#12C9A0','#FF4F8B','#FFD23F','#3B5BFF','#B9A7FF'];
+function add(x,y,n,spread){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*spread,vy:-Math.random()*spread-2,g:.25,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],l:120+Math.random()*60})}
+function loop(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):null}
+function burst(x,y,n){add(x,y,n,10);if(!raf)loop()}
+function confetti(n){add(innerWidth/2,innerHeight*.55,n,22);if(!raf)loop()}
+
+const start=parseInt(location.hash.slice(1));cur=0;slides[0].classList.add('on');go(isNaN(start)?0:start-1);enter(slides[cur]);
+</script>
+</body>
+</html>
