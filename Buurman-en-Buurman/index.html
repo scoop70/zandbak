@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buurman &amp; Buurman · Recap 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E1442; --ink:#0E1442; --cream:#FFF6EA;
+  --ed:#FF6A13; --rem:#12C9A0; --mar:#FF4F8B;
+  --yellow:#FFD23F; --blue:#3B5BFF; --lav:#B9A7FF;
+  --r:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;line-height:.95}
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:72px 24px 88px;opacity:0;pointer-events:none;transform:scale(.96) translateY(20px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.inner{width:min(1100px,100%);margin:auto}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:14px;opacity:.75;margin-bottom:14px}
+h2{font-size:clamp(38px,6.4vw,86px);font-weight:800;margin-bottom:22px}
+p.lead{font-size:clamp(17px,2vw,23px);max-width:720px;line-height:1.45}
+.on .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.12s!important}.d2{animation-delay:.28s!important}.d3{animation-delay:.44s!important}.d4{animation-delay:.6s!important}.d5{animation-delay:.76s!important}.d6{animation-delay:.92s!important}
+
+/* backgrounds */
+.bg-ed{background:var(--ed);color:#fff}.bg-rem{background:var(--rem)}.bg-mar{background:var(--mar);color:#fff}
+.bg-navy{background:var(--navy);color:#fff}.bg-cream{background:var(--cream)}.bg-yellow{background:var(--yellow)}
+.bg-blue{background:var(--blue);color:#fff}.bg-lav{background:var(--lav)}
+
+/* blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9;z-index:-1;animation:float 9s ease-in-out infinite}
+.slide>.blob{z-index:0}.slide>.inner{position:relative;z-index:1}
+@keyframes float{50%{transform:translate(20px,-24px) scale(1.06)}}
+
+/* chrome */
+.bars{position:fixed;top:14px;left:16px;right:16px;display:flex;gap:5px;z-index:20}
+.bars i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden;position:relative;mix-blend-mode:difference}
+.bars i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.bars i.done b{transform:scaleX(1)}
+.nav{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:20}
+.nav button{font:800 15px "Plus Jakarta Sans";border:0;border-radius:99px;padding:12px 20px;background:rgba(255,255,255,.92);color:var(--navy);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .15s}
+.nav button:hover{transform:translateY(-2px)}
+.nav .count{background:rgba(14,20,66,.85);color:#fff;min-width:78px}
+.hint{position:fixed;bottom:74px;width:100%;text-align:center;font-size:12px;color:#fff;opacity:.55;z-index:20;mix-blend-mode:difference;pointer-events:none}
+
+/* intro */
+.title{font-size:clamp(56px,11vw,150px);font-weight:800}
+.title span{display:inline-block}
+.trio{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.chip{border-radius:99px;padding:12px 22px;font-weight:800;font-size:clamp(16px,2vw,22px);color:#fff}
+.c-ed{background:var(--ed)}.c-rem{background:var(--rem);color:var(--navy)}.c-mar{background:var(--mar)}
+
+/* stat grid */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{border-radius:var(--r);padding:26px;background:#fff;color:var(--navy);box-shadow:0 14px 40px rgba(14,20,66,.16)}
+.card.dark{background:var(--navy);color:#fff}
+.num{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(54px,8vw,104px);line-height:.9;letter-spacing:-.04em}
+.lab{font-weight:700;margin-top:8px;font-size:16px;opacity:.8}
+.mega{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(110px,22vw,280px);line-height:.85;letter-spacing:-.05em}
+
+/* bars chart */
+.hbar{margin:16px 0}
+.hbar .row{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:6px}
+.hbar .track{height:44px;border-radius:14px;background:rgba(14,20,66,.08);overflow:hidden}
+.bg-navy .hbar .track,.bg-blue .hbar .track{background:rgba(255,255,255,.12)}
+.hbar .fill{height:100%;width:0;border-radius:14px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font-weight:800;color:#fff}
+
+/* columns chart */
+.cols{display:flex;align-items:flex-end;gap:12px;height:220px;margin-top:20px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols .c{width:100%;border-radius:14px 14px 6px 6px;background:var(--yellow);height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.cols small{font-weight:800;margin-top:8px;font-size:13px}
+.cols em{font-style:normal;font-weight:800;margin-bottom:6px}
+.hours{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px}
+.hours div{flex:1;background:rgba(255,255,255,.25);border-radius:6px 6px 2px 2px;height:0;transition:height 1s;position:relative}
+.hours div.hot{background:var(--yellow)}
+.hlab{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.7;margin-top:6px}
+
+/* profiles */
+.prof{border-radius:var(--r);padding:26px;color:#fff;position:relative;overflow:hidden}
+.prof h3{font-size:clamp(30px,3.4vw,44px);font-weight:800}
+.prof .nick{font-weight:800;opacity:.85;margin:4px 0 16px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.prof ul{list-style:none;display:grid;gap:8px}
+.prof li{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}
+.prof li b{font-family:"Bricolage Grotesque";font-size:22px;margin-right:6px}
+.prof .emo{position:absolute;right:-10px;top:-14px;font-size:96px;opacity:.25;transform:rotate(12deg)}
+.p-ed{background:var(--ed)}.p-rem{background:#0B9E7E}.p-mar{background:var(--mar)}
+
+/* topics */
+.topic{display:flex;align-items:center;gap:14px;margin:10px 0}
+.topic .em{font-size:30px;width:44px;text-align:center}
+.topic .t{flex:1}
+.topic .row{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
+.topic .track{height:16px;border-radius:9px;background:rgba(14,20,66,.1);overflow:hidden}
+.topic .fill{height:100%;width:0;border-radius:9px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+
+/* words */
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.word{border-radius:24px;padding:20px;background:#fff;box-shadow:0 10px 30px rgba(14,20,66,.12)}
+.word .w{font-family:"Bricolage Grotesque";font-size:40px;font-weight:800}
+.word .n{font-weight:800;font-size:15px;margin:2px 0 10px;opacity:.7}
+.split{display:flex;height:12px;border-radius:9px;overflow:hidden}
+.split span{height:100%}
+.word p{font-size:14px;margin-top:10px;line-height:1.4}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tile{border-radius:24px;padding:24px;background:#fff;color:var(--navy);box-shadow:0 12px 34px rgba(0,0,0,.18);position:relative;transform:rotate(var(--rot,0deg));transition:transform .25s}
+.tile:hover{transform:rotate(0) scale(1.02)}
+.tile q{display:block;font-family:"Bricolage Grotesque";font-weight:700;font-size:22px;line-height:1.15;quotes:"“" "”"}
+.tile .who{margin-top:14px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.tile .why{font-size:14px;margin-top:6px;opacity:.75;line-height:1.4}
+.t-ed{border-top:10px solid var(--ed)}.t-rem{border-top:10px solid var(--rem)}.t-mar{border-top:10px solid var(--mar)}
+
+/* chat replay */
+.chat{max-width:460px;margin:10px auto 0;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:12px 16px;border-radius:20px;font-weight:600;font-size:17px;opacity:0;transform:translateY(12px) scale(.96);transition:all .4s}
+.msg.show{opacity:1;transform:none}
+.msg small{display:block;font-size:11px;font-weight:800;opacity:.7;margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.m-ed{align-self:flex-end;background:var(--ed);color:#fff;border-bottom-right-radius:6px}
+.m-rem{align-self:flex-start;background:var(--rem);color:var(--navy);border-bottom-left-radius:6px}
+.m-mar{align-self:flex-start;background:var(--mar);color:#fff;border-bottom-left-radius:6px}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fact{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:22px}
+.fact .k{font-family:"Bricolage Grotesque";font-size:44px;font-weight:800;color:var(--yellow);line-height:1}
+.fact h3{font-size:22px;margin:8px 0 8px}
+.fact p{font-size:15px;line-height:1.45;opacity:.9}
+
+/* emotion */
+.emo-row{margin:18px 0}
+.emo-row .name{font-weight:800;font-size:20px;margin-bottom:8px}
+.stack{display:flex;height:54px;border-radius:16px;overflow:hidden;background:rgba(14,20,66,.08)}
+.stack span{width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;white-space:nowrap;font-weight:800;color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-weight:700;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.award{perspective:900px;height:230px;cursor:pointer}
+.award .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.award.flip .in{transform:rotateY(180deg)}
+.award .f,.award .b{position:absolute;inset:0;border-radius:24px;padding:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.award .f{background:var(--navy);color:#fff;justify-content:center;align-items:center;text-align:center}
+.award .f .ic{font-size:56px}
+.award .f h3{font-size:22px;margin-top:10px}
+.award .f small{opacity:.6;font-weight:700;margin-top:8px}
+.award .b{transform:rotateY(180deg);background:#fff;color:var(--navy)}
+.award .b .winner{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px}
+.award .b p{font-size:14px;line-height:1.4;margin-top:8px}
+.award .b .ex{margin-top:auto;font-size:13px;font-weight:700;opacity:.7}
+.w-ed .b{border-top:10px solid var(--ed)}.w-rem .b{border-top:10px solid var(--rem)}.w-mar .b{border-top:10px solid var(--mar)}
+.flipall{margin-top:18px;border:0;border-radius:99px;padding:12px 22px;font:800 15px "Plus Jakarta Sans";background:var(--navy);color:#fff;cursor:pointer}
+
+.reveal-btn{margin-top:26px;border:0;border-radius:99px;padding:18px 34px;font:800 20px "Plus Jakarta Sans";background:#fff;color:var(--navy);cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.hidden{display:none}
+.note{font-size:13px;opacity:.7;margin-top:18px;line-height:1.5;max-width:820px}
+.pill{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px;background:rgba(14,20,66,.1)}
+.bg-navy .pill,.bg-blue .pill,.bg-ed .pill,.bg-mar .pill{background:rgba(255,255,255,.18)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:640px){
+  .slide{padding:58px 16px 84px}
+  .award{height:250px}
+  .cols{height:160px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="bars" id="bars"></div>
+<div class="deck" id="deck">
+
+<!-- WELKOM -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:380px;height:380px;background:var(--rem);top:-90px;right:-80px"></div>
+  <div class="blob" style="width:260px;height:260px;background:var(--ed);bottom:-60px;left:-60px;animation-delay:-3s"></div>
+  <div class="inner">
+    <div class="kicker rise">17 dec 2025 – 18 dec 2026</div>
+    <h1 class="title rise d1">Buurman &amp;<br>Buurman <span style="color:var(--yellow)">2026</span></h1>
+    <div class="trio rise d2"><span class="chip c-rem">Gerrit</span><span class="chip c-ed">Ed</span></div>
+    <p class="lead rise d3" style="margin-top:28px">Twee buren, één heg, en een jaar lang containers, auto's, bassloopjes, sterren en gereedschap. Tik, swipe of gebruik de pijltjes.</p>
+  </div>
+</section>
+
+<!-- CIJFERS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Over de heg heen getypt</h2>
+    <div class="grid g2">
+      <div class="card rise d2"><div class="num" data-count="2077">0</div><div class="lab">berichten</div></div>
+      <div class="card rise d3"><div class="num" data-count="23758" style="font-size:clamp(44px,6vw,84px)">0</div><div class="lab">woorden</div></div>
+      <div class="card rise d4"><div class="num" data-count="1163">0</div><div class="lab">emoji's</div></div>
+      <div class="card dark rise d5"><div class="num" data-count="188">0</div><div class="lab">dagen met minstens één bericht</div></div>
+    </div>
+    <p class="note rise d6">Dat is gemiddeld 5,7 berichten per dag, voor twee mensen die gewoon naast elkaar wonen. Op meer dan de helft van alle dagen van het jaar ging er wel iets over de heg.</p>
+  </div>
+</section>
+
+<!-- WIE -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Gerrit praat, Ed lacht</h2>
+    <div class="hbar rise d2"><div class="row"><span>Gerrit · berichten</span><span>1.219 · 59%</span></div><div class="track"><div class="fill" data-w="100" style="background:var(--rem)">🏆</div></div></div>
+    <div class="hbar rise d2"><div class="row"><span>Ed · berichten</span><span>858 · 41%</span></div><div class="track"><div class="fill" data-w="70" style="background:var(--ed)"></div></div></div>
+    <div class="grid g2 rise d3" style="margin-top:20px">
+      <div class="card"><span class="pill">Woorden</span><p style="margin-top:10px;font-size:18px;line-height:1.5">Gerrit <b style="color:#0B9E7E">14.694</b><br>Ed <b style="color:var(--ed)">9.064</b></p></div>
+      <div class="card dark"><span class="pill">Emoji</span><p style="margin-top:10px;font-size:18px;line-height:1.5">Ed <b style="color:var(--ed)">769</b><br>Gerrit <b style="color:var(--rem)">394</b></p></div>
+    </div>
+    <p class="note rise d4">Gerrit schrijft de verhalen, Ed zet er 😂👍 onder. Ed stuurde bijna twee keer zoveel emoji, met minder berichten.</p>
+  </div>
+</section>
+
+<!-- RITME -->
+<section class="slide bg-blue">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 1 · De grote cijfers</div>
+    <h2 class="rise d1">Het jaarritme</h2>
+    <div class="cols rise d2" id="months"></div>
+    <div class="grid g3 rise d3" style="margin-top:22px">
+      <div class="card"><div class="num" style="font-size:52px">290</div><div class="lab">berichten in juli: Gerrit in Toscane, Ed in Catalonië. Op vakantie appt het blijkbaar extra makkelijk.</div></div>
+      <div class="card"><div class="num" style="font-size:52px">17:00</div><div class="lab">Het gouden uur: 319 berichten tussen 17 en 18 uur. Gerrit sluit vaak af met “Fijne aaf”.</div></div>
+      <div class="card"><div class="num" style="font-size:52px">57</div><div class="lab">berichten op de allereerste dag, 17 december 2025: kerstlichtjes, nestkastjes en een boeddhabeeld.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFIELEN -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 2 · Wie is wie?</div>
+    <h2 class="rise d1">De buren</h2>
+    <div class="grid g2">
+      <div class="prof p-rem rise d2"><div class="emo">👊</div><h3>Gerrit</h3><div class="nick">“Mr. Bass” · De Buurtwacht</div>
+        <ul><li><b>1.219</b>berichten, 12,1 woorden per stuk</li><li><b>45×</b>👊🏻 en 23× “Thnx”</li><li><b>39×</b>“lol / lols / lolz”</li><li><b>15</b>Spotify-links, allemaal met een dikke baslijn</li><li><b>8×</b>“voor de sociale controle”</li><li><b>114</b>keer de eerste van de dag</li></ul></div>
+      <div class="prof p-ed rise d3"><div class="emo">🔭</div><h3>Ed</h3><div class="nick">“De Sterrenkijker” · De Emoji-machine</div>
+        <ul><li><b>858</b>berichten</li><li><b>196×</b>😂 en 138× 👍</li><li><b>40</b>albums met foto's (sterren, drone, vakantie)</li><li><b>6×</b>gereedschap geleend</li><li><b>45×</b>🙏, de dankbaarste buurman</li><li><b>0×</b>“Thnx”: Ed zegt “Thanks!”</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- WOORDENBOEK -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 3 · De woordkampioenen</div>
+    <h2 class="rise d1">Het buurman-woordenboek</h2>
+    <div class="words rise d2" id="words"></div>
+    <div class="legend rise d3"><span><i style="background:var(--rem)"></i>Gerrit</span><span><i style="background:var(--ed)"></i>Ed</span></div>
+  </div>
+</section>
+
+<!-- ONDERWERPEN -->
+<section class="slide bg-rem">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">Waar gaat het over tussen buren?</h2>
+    <div id="topics" class="rise d2"></div>
+    <p class="note rise d3">Telling op trefwoorden, dus een benadering. Auto's en parkeren staan hoog: wie wanneer weg moet, wie voor wie staat en of “de rode bolide” even een stukje op kan schuiven.</p>
+  </div>
+</section>
+
+<!-- BASS -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:300px;height:300px;background:var(--mar);top:-80px;right:-80px;opacity:.4"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">🎸 Bass, buurman!</h2>
+    <p class="lead rise d2">Gerrit stuurde dit jaar <b>15 Spotify-nummers</b> en schreef <b>21 keer</b> “bass”, allemaal voor de buurman die bas speelt.</p>
+    <div class="chat" data-chat>
+      <div class="msg m-rem"><small>Gerrit · 16 jan</small>Bass en drumms buurman ! Laters ... 👊🏻</div>
+      <div class="msg m-rem"><small>Gerrit · 30 mrt</small>Dum dum dum dum. Bass buurman !</div>
+      <div class="msg m-rem"><small>Gerrit · 14 sep</small>BASS rules !!</div>
+      <div class="msg m-ed"><small>Ed</small>Vette bass!! 👍👍</div>
+      <div class="msg m-rem"><small>Gerrit · 6 nov</small>Je kan het !! Blijven oefenen... Dus pak de bass weer eens !</div>
+      <div class="msg m-rem"><small>Gerrit · 2 dec</small>Bass is Boss !</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Gerrit mist zijn drumstel, maar drumt “in gedachten en niet live, anders zouden de buren zomaar eens kunnen gaan klagen 😉”.</p>
+  </div>
+</section>
+
+<!-- GEREEDSCHAP -->
+<section class="slide bg-ed">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">De gereedschapsbalans</h2>
+    <div class="grid g2 rise d2">
+      <div class="card"><span class="pill">Ed leende van Gerrit</span>
+        <ul style="list-style:none;margin-top:12px;display:grid;gap:8px;font-weight:600">
+          <li>✂️ Lange snoeischaar (incl. 2 accu's) · jul</li>
+          <li>🪜 Trapje (uiteindelijk niet nodig) · aug</li>
+          <li>🔩 Boormachine · sep</li>
+          <li>⚙️ Slijptol · okt</li>
+          <li>🧽 Spons &amp; rubber voegspatel · nov</li>
+          <li>🔨 Klopboor + 6-boortje · dec</li>
+        </ul></div>
+      <div class="card dark"><span class="pill">Gerrit leende van Ed</span>
+        <ul style="list-style:none;margin-top:12px;display:grid;gap:8px;font-weight:600">
+          <li>🔌 Een reisstekker voor Malta (van vóór 2000!)</li>
+        </ul>
+        <p style="margin-top:18px;font-size:15px;opacity:.85;line-height:1.5">En Ed schreef de handleiding erbij: “Draai de witte binnenring van de stekker totdat de zwarte driehoek…”. Gerrit vanuit Malta: “Die stekkers zijn top!”</p>
+      </div>
+    </div>
+    <p class="note rise d3">Eindstand: <b>6 – 1</b> voor Gerrit. Zijn eigen woorden: <b>“At your service ☘️”</b>.</p>
+  </div>
+</section>
+
+<!-- CONTAINERS -->
+<section class="slide bg-lav">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 4 · De meest besproken onderwerpen</div>
+    <h2 class="rise d1">🗑️ De containerdienst</h2>
+    <p class="lead rise d2">Containers kwamen <b>36 keer</b> voorbij: grijs, groen, oranje, papier en plastic. Ed 17 keer, Gerrit 19 keer. Een perfect samenwerkend afvalteam.</p>
+    <div class="chat" data-chat>
+      <div class="msg m-ed"><small>Ed · 7 jan</small>Was je nog optijd voor de grijze container vandaag?</div>
+      <div class="msg m-rem"><small>Gerrit</small>Shit. Weer vergeten</div>
+      <div class="msg m-ed"><small>Ed · 3 feb</small>Friendly reminder : Grijze container morgen</div>
+      <div class="msg m-rem"><small>Gerrit</small>Thnx !!!!</div>
+      <div class="msg m-rem"><small>Gerrit · 15 mei</small>Deze oranje van ons maakt extra veel herrie want er zit een 3 kwart wiel aan een kant onder. Bonk bonk bonk ....</div>
+      <div class="msg m-rem"><small>Gerrit · 28 okt</small>Ik ben zo brutaal geweest om jullie gft container in der loop mee met de onze aan de weg te zetten.</div>
+    </div>
+  </div>
+</section>
+
+<!-- KERSTOCHTEND -->
+<section class="slide bg-navy">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Eerste kerstdag 2025, 07:27</h2>
+    <p class="lead rise d2" style="margin-bottom:12px">Ed zit in Thailand. Thuis hebben de dochters de auto vóór die van Gerrit geparkeerd.</p>
+    <div class="chat" data-chat>
+      <div class="msg m-rem"><small>Gerrit · 07:27</small>Kun jij de meiden bereiken zodat wij eruit kunnen?</div>
+      <div class="msg m-ed"><small>Ed</small>🫣😅 ik ga ze proberen te bereiken</div>
+      <div class="msg m-rem"><small>Gerrit</small>Vervelend om ze zo wakker te maken.</div>
+      <div class="msg m-ed"><small>Ed</small>Zal ze leren 😆😆😂😂</div>
+      <div class="msg m-ed"><small>Ed · 07:52</small>Krijg ze niet te pakken via tel. Staan vast op stil.. aanbellen maar :)</div>
+      <div class="msg m-rem"><small>Gerrit · 08:29</small>De (grote) cadeaux pastten gelukkig met bank opklappen net in de A1. Kunnen de dames hun roesje volmaken. Ieder nadeel heeft zijn voordeel.</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Een buurman die liever zijn cadeaus in een kleinere auto propt dan iemand wakker te bellen. Dat is goed nabuurschap.</p>
+  </div>
+</section>
+
+<!-- PAARD -->
+<section class="slide bg-rem">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">23 oktober: de woordgrappenwedstrijd</h2>
+    <p class="lead rise d2" style="margin-bottom:12px">Er staat een paardentrailer in de straat, en er is een Sint-figuur zoek. Daarna gaat het helemaal mis:</p>
+    <div class="chat" data-chat>
+      <div class="msg m-ed"><small>Ed</small>Beter oud dan van het paard gevallen 😂😂</div>
+      <div class="msg m-rem"><small>Gerrit</small>Of over het paard getild ... 😂</div>
+      <div class="msg m-ed"><small>Ed</small>Neem ik het stokje wel van jou over</div>
+      <div class="msg m-rem"><small>Gerrit</small>Krijg je die van mij. Je mag een gegeven paard immers niet naar de tandarts sturen...</div>
+      <div class="msg m-ed"><small>Ed</small>Niet wanneer de tandarts geen gaatje voor hem heeft</div>
+      <div class="msg m-rem"><small>Gerrit</small>Ik ken een tandarts die op een booreiland werkte</div>
+    </div>
+    <p class="note rise d3" style="text-align:center;margin:18px auto 0">Uitslag: onbeslist. Ed later die dag: “je lolbroek en grapjas aan vandaag ?? 🤣🤣”</p>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="slide bg-mar">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Op een tegeltje</h2>
+    <div class="quotes" id="quotes1"></div>
+  </div>
+</section>
+<section class="slide bg-lav">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">Nog meer tegeltjes</h2>
+    <div class="quotes" id="quotes2"></div>
+  </div>
+</section>
+
+<!-- ECHT TEGELTJE -->
+<section class="slide bg-yellow">
+  <div class="inner" style="text-align:center">
+    <div class="kicker rise">Hoofdstuk 5 · De legendarische momenten</div>
+    <h2 class="rise d1">1 juli: ze maakten hun eigen tegeltjes</h2>
+    <div class="grid g2 rise d2" style="margin-top:20px;text-align:left">
+      <div class="tile" style="--rot:-1.5deg;border-top:10px solid var(--ed)"><q>We hebben allemaal ons eigen talent. Just the right time, right moment and right person 😂</q><div class="who">Ed · 20:48</div><div class="why">Gevolgd door: “Zo die kan op een tegel”.</div></div>
+      <div class="tile" style="--rot:1.5deg;border-top:10px solid var(--rem)"><q>Als we elkaar gunnen met wat geven / Kan de hele wereld in rijkdom leven</q><div class="who">Gerrit · 21:00</div><div class="why">Gevolgd door de vraag: “(Past dat op een tegel?)”. Ja, Gerrit. Bij deze.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STERREN -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:340px;height:340px;background:var(--blue);bottom:-140px;left:-100px;opacity:.5"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 6 · De verborgen patronen</div>
+    <h2 class="rise d1">🔭 De sterrenkijker en de UFO-spotter</h2>
+    <div class="facts">
+      <div class="fact rise d1"><div class="k">04:00–06:00</div><h3>Komeetjacht</h3><p>Ed stond in april tussen 4 en 6 uur 's nachts in de polder voor komeet PanSTARRS. “Zal je hobby zijn 😂😂😂”</p></div>
+      <div class="fact rise d2"><div class="k">🌌 🌑 ⚡</div><h3>Ed's sterrenjaar</h3><p>Noorderlicht, een maansikkel, een zonsverduistering vanaf Bataviastad, bliksem achter het raam en Lunar X &amp; V. Zijn eigen omschrijving: “enthousiaste astronerd, geen pro”.</p></div>
+      <div class="fact rise d3"><div class="k">🛸</div><h3>Gerrit en de ruimte</h3><p>Gerrit vertelde over lichtbollen die stilstonden en wegschoten, over ruimteschroot op de maan en over een rakelings passerende asteroïde. “Er is meer tussen hemel en aarde” zei hij twee keer.</p></div>
+      <div class="fact rise d4"><div class="k">“Wubbo!!”</div><h3>Erkenning</h3><p>Gerrits reactie op Ed's maanfoto's van Lunar X en V. Een groter compliment bestaat niet voor een astronerd.</p></div>
+      <div class="fact rise d5"><div class="k">Dalí</div><h3>De drone heeft een naam</h3><p>Gerrit: “Hoe noem je hem? Onze apparaten hebben een naampje.” Ed, op vakantie in Dalí-land: “Dalí 😆😆”.</p></div>
+      <div class="fact rise d6"><div class="k">🎄 → 🎄</div><h3>Het jaar is rond</h3><p>Op de allereerste dag schreef Gerrit: “Kerst is mijn favoriete tijd !” Een jaar later, op 10 december: “Ben dol op kerst... 🎅🏼”. Sommige dingen veranderen nooit.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PATRONEN -->
+<section class="slide bg-cream">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 6 · De verborgen patronen</div>
+    <h2 class="rise d1">Dit wist je nog niet over Buurman &amp; Buurman!</h2>
+    <div class="facts" style="color:var(--navy)">
+      <div class="fact rise d1" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">2×</div><h3>Het levensmotto</h3><p>Gerrit zei twee keer “Ieder nadeel heeft zijn voordeel”. Ed: “Cruiff had altijd gelijk 😆”.</p></div>
+      <div class="fact rise d2" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">04:15</div><h3>De vroege dienst</h3><p>Gerrits wekker ging om 5:00, om 4:45 en zelfs om 4:15 uur. In de app: “Morgen 🕰️ 5 uur opstaan 😟” en “Wordt steeds moeilijker naar mate mijn jonge leeftijd”.</p></div>
+      <div class="fact rise d3" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">18</div><h3>De Thailand-vlogs</h3><p>Gerrit stuurde 18 YouTube-links, vooral Thailand-vlogs van zijn maat Dirk. Gerrit: “Ik wordt er helemaal ZEN van !!” en “Jouw land staat mij steeds beter aan”.</p></div>
+      <div class="fact rise d4" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">🔔</div><h3>De deurbel</h3><p>“Hoi Ed. Ik moest kloppen want de bel doet het niet... 😂” Ed: “Ik moest de bel opladen. Die was al leeg.”</p></div>
+      <div class="fact rise d5" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">🚽</div><h3>De wc-verbouwing</h3><p>Ed hakte, zaagde en tegelde. Gerrit meldde zich als “doorgewinterde ervaren kitter” met bewijsfoto's, en kwam op 10 december de klus afmaken.</p></div>
+      <div class="fact rise d6" style="background:#fff;border-color:transparent"><div class="k" style="color:var(--ed)">🦟</div><h3>Ruilhandel</h3><p>Gerrit nam muggendoekjes mee uit Toscane: “kwanta costa nullo 👊🏻”. Ed bracht een cadeautje mee van vakantie. Het oordeel: “Geen calculerende burgers. Top !”</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section class="slide bg-yellow">
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 7 · De Awards</div>
+    <h2 class="rise d1">And the winner is…</h2>
+    <p class="lead rise d1" style="margin-bottom:16px">Tik op een kaart om de winnaar te onthullen.</p>
+    <div class="awards rise d2" id="awards"></div>
+    <button class="flipall" id="flipall">Alles in één keer onthullen 🎉</button>
+  </div>
+</section>
+
+<!-- ONTHULLING -->
+<section class="slide bg-navy">
+  <div class="blob" style="width:420px;height:420px;background:var(--rem);top:-140px;left:-120px;opacity:.5"></div>
+  <div class="inner" style="text-align:center">
+    <div class="kicker rise">Hoofdstuk 8 · De grote onthulling</div>
+    <h2 class="rise d1">Als je alles achter elkaar zet, schreven de buren samen…</h2>
+    <button class="reveal-btn rise d2" id="revealBtn">Onthul het 🥁</button>
+    <div id="revealBox" class="hidden">
+      <div class="mega" style="color:var(--yellow);font-size:clamp(70px,13vw,160px)">📖 95 pagina's</div>
+      <h2 style="font-size:clamp(24px,3.6vw,44px);margin-top:8px">23.758 woorden: een compleet boek</h2>
+      <div class="grid g3" style="margin-top:20px;text-align:left">
+        <div class="card"><div class="num" style="font-size:44px">Deel 1</div><div class="lab">“Voor de sociale controle”: wie er weg is, wie er komt, en waar de Toyota staat.</div></div>
+        <div class="card"><div class="num" style="font-size:44px">Deel 2</div><div class="lab">“Bass, buurman!”: 15 nummers, één baslijn per keer.</div></div>
+        <div class="card"><div class="num" style="font-size:44px">Deel 3</div><div class="lab">“Mag ik je … even lenen?”: een gereedschapsthriller in 6 hoofdstukken.</div></div>
+      </div>
+      <p class="lead" style="margin:20px auto 0">Titel: <b>Buurman &amp; Buurman</b>. Ondertitel, in Gerrits woorden: <b>“Goed nabuurschap zoals ze in het oosten ook zeggen. Wij adopteren dat gewoon naar hier. 💪🏻👊🏻”</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- SLOT -->
+<section class="slide bg-ed">
+  <div class="blob" style="width:300px;height:300px;background:var(--yellow);bottom:-80px;right:-60px;opacity:.7"></div>
+  <div class="inner">
+    <div class="kicker rise">Hoofdstuk 9 · Tot slot</div>
+    <h2 class="rise d1">De conclusie</h2>
+    <p class="lead rise d2" style="font-size:clamp(18px,2.3vw,26px)"><b>Gerrit</b> houdt de straat in de gaten, stuurt bass, deelt woordgrappen en leent zijn hele schuur uit. <b>Ed</b> kijkt naar de sterren, laat zijn drone vliegen, reageert met 😂👍 en zet de containers buiten als Gerrit het vergeet. Samen bewijzen ze dat het met de buren helemaal goed kan gaan.</p>
+    <div class="card rise d3" style="margin-top:24px;background:var(--navy);color:#fff">
+      <div class="kicker" style="color:var(--yellow);opacity:1">Actiepunten voor 2027</div>
+      <p style="font-size:20px;font-weight:700;line-height:1.45">🚁 Een dronefoto van Gerrits “domein”, met Gerrit als co-piloot · 🌕 Samen naar de supermaan kijken · 🎸 Ed pakt “de bass weer eens”, op last van Gerrit · 🗑️ Gewoon blijven herinneren aan de grijze container</p>
+    </div>
+    <p class="note rise d4">Verantwoording: alle cijfers komen uit de geëxporteerde chat (17 dec 2025 – 18 dec 2026, 2.077 berichten). Foto's en video's zijn bij de export weggelaten. Onderwerpen zijn op trefwoorden geteld en zijn een benadering. Persoonlijke en gevoelige zaken zijn bewust weggelaten. 95 pagina's bij ongeveer 250 woorden per pagina. Gemaakt door Ed, met een beetje hulp van Claude.</p>
+  </div>
+</section>
+
+</div>
+<div class="hint" id="hint">← → of swipe · tik rechts voor verder</div>
+<div class="nav"><button id="prev" aria-label="Vorige">←</button><button class="count" id="count">1/1</button><button id="next" aria-label="Volgende">Verder →</button></div>
+
+<script>
+const G='var(--rem)',E='var(--ed)';
+const months=[['dec',103],['jan',150],['feb',98],['mrt',130],['apr',100],['mei',132],['jun',125],['jul',290],['aug',218],['sep',66],['okt',264],['nov',241],['dec',160]];
+document.getElementById('months').innerHTML=months.map((m,i)=>`<div><em>${m[1]}</em><span class="c" data-h="${Math.round(m[1]/290*100)}" style="${m[1]===290?'background:var(--ed)':''}"></span><small>${m[0]}${i===0?' ’25':i===12?'*':''}</small></div>`).join('');
+
+const words=[
+ ['😂',284,[88,196],'Ed lacht het hardst: 196 keer.'],
+ ['👍',180,[42,138],'Ed’s standaardantwoord, het liefst dubbel: 👍👍.'],
+ ['👊🏻',51,[45,6],'Gerrits handtekening onder bijna elk afscheid.'],
+ ['lol / lols / lolz',40,[39,1],'Gerrit wisselt drie spellingen af, en zelfs “L😂L”.'],
+ ['Thnx',23,[23,0],'100% Gerrit. Ed zegt gewoon “Thanks!”.'],
+ ['haha / hihi',98,[70,28],'Gerrit lacht 70 keer in letters, Ed 28 keer.'],
+ ['Ltrs',10,[10,0],'Gerrits officiële groet, soms als “Laters ... 👊🏻”.'],
+ ['🙏',45,[0,45],'Ed bedankt met gevouwen handen.'],
+];
+document.getElementById('words').innerHTML=words.map(w=>{const t=w[2][0]+w[2][1];return `<div class="word"><div class="w" style="font-size:32px">${w[0]}</div><div class="n">${w[1]}× · Gerrit ${w[2][0]} · Ed ${w[2][1]}</div><div class="split"><span style="width:${w[2][0]/t*100}%;background:${G}"></span><span style="width:${w[2][1]/t*100}%;background:${E}"></span></div><p>${w[3]}</p></div>`}).join('');
+
+const topics=[['🍽️','Eten (van cannoli tot boerenkool)',124],['🚗','Auto’s & parkeren',87],['✈️','Reizen (Thailand, Toscane, Catalonië, Malta)',79],['🔭','Sterren, maan & ruimte',59],['🎸','Muziek & bass',59],['🛠️','Klussen & gereedschap',56],['🌱','Tuin & natuur',42],['🗑️','Containers & afval',34]];
+const tc=['var(--ed)','var(--navy)','var(--blue)','#8a5cf6','var(--mar)','var(--ed)','#0B9E7E','var(--navy)'];
+document.getElementById('topics').innerHTML=topics.map((t,i)=>`<div class="topic"><div class="em">${t[0]}</div><div class="t"><div class="row"><span>${t[1]}</span><span>${t[2]}</span></div><div class="track"><div class="fill" data-w="${Math.round(t[2]/124*100)}" style="background:${tc[i]}"></div></div></div></div>`).join('');
+
+const q1=[
+ ['g','Ik had er wel rekening meegehouden maar wist niet dat je een tandem hebt 😂','Gerrit · 20 jan','Toen Ed meldde dat Gerrits tweede auto niet handig voor het schuurtje stond.'],
+ ['g','Ik denk dat zulke complexen in het veen zouden wegzakken 🤔','Gerrit · 25 jan','Na het bekijken van Bangkoks wolkenkrabbers. Gevolgd door: “Kun je mij zien ? Klein he 😂”.'],
+ ['g','Hoog Sammy , kijk omhoog Sammy dan word je lekker nat !!','Gerrit · 29 jan','Toen Ed naar een Ramses Shaffy-tribute ging. Gerrit zong gewoon mee in de app.'],
+ ['e','Mijn naam is haas 😂😂🤪🤪','Ed · 21 nov','Na Gerrits melding vanuit Malta dat konijn daar het nationale gerecht is.'],
+ ['g','Ja met een cd of vinyl lukt het niet 😂','Gerrit · 10 okt','Toen Ed vroeg naar een diamantschijf voor zijn slijptol.'],
+ ['e','Ik zal mijn drone instrueren geen acties te nemen op engelse auto en vreemde mannen met brillen 😆👍','Ed · 15 sep','Na Gerrits “voor de sociale controle”-melding over bezoek.'],
+];
+const q2=[
+ ['g','Gewoon een Kango roe nemen 😂 ... Of een Kang Goeroe 😂','Gerrit · 10 okt','Op de vraag hoe je snel tegels weghaalt. “Als we dan toch al met woordspelingen spelen 😂”.'],
+ ['g','Japan, Neepan, Colombia , Colombinee, Nepal, Japal, Nieuw Guinee.... JA ! Libanon , Libawie ? 🤔😂','Gerrit · 10 okt','Met als nagekomen bonus: “Ps India Indinee 😂”.'],
+ ['e','Met zn 11 ven poepen? 😂😂','Ed · 11 okt','Nadat Gerrit adviseerde om bij het plaatsen van de wc te letten op “het elfen potje effect”.'],
+ ['g','Dus kom ik vaak even bij jullie plassen whahahaha','Gerrit · 9 nov','Over het voldoening gevende resultaat van goed kitwerk.'],
+ ['e','Sticky is zooo 2025. Kan ook via de cloud delen :)','Ed · 4 aug','Toen Gerrit aanbood oude foto’s op een USB-stick te zetten.'],
+ ['g','Jouw bloed lusten ze niet... Op zijn Hollands gezegd. Blauw bloed','Gerrit · 17 jul','Toen alleen Erna door de Spaanse muggen werd gestoken. Ed: “To spicy 😂”.'],
+];
+const rot=[-1.6,1.2,-.6,1.8,-1.2,.8];
+const qhtml=a=>a.map((q,i)=>`<div class="tile" style="--rot:${rot[i]}deg;border-top:10px solid ${q[0]==='g'?G:E}"><q>${q[1]}</q><div class="who">${q[2]}</div><div class="why">${q[3]}</div></div>`).join('');
+document.getElementById('quotes1').innerHTML=qhtml(q1);
+document.getElementById('quotes2').innerHTML=qhtml(q2);
+
+const awards=[
+ ['🎸','Mr. Bass','g','Gerrit','15 Spotify-nummers en 21 keer “bass”.','“Bass is Boss !”'],
+ ['😂','De Emoji-Koning','e','Ed','769 emoji, waarvan 196× 😂 en 138× 👍.','Bijna twee keer zoveel als Gerrit, met minder berichten.'],
+ ['👀','De Buurtwacht','g','Gerrit','8 keer een melding “voor de sociale controle”.','“Als je straks een vreemde man ziet met een bril en engelse auto… Dan is dat goed volk.”'],
+ ['⏰','De Vroege Dienst','g','Gerrit','Wekker om 5:00, 4:45 en zelfs 4:15.','“Morgen 🕰️ 5 uur opstaan 😟”'],
+ ['🧰','De Leenkampioen','e','Ed','6 keer gereedschap geleend, van snoeischaar tot klopboor.','“Ha Gerrit, zou ik je klopboor nog even mogen lenen?”'],
+ ['🔭','De Astronerd','e','Ed','Noorderlicht, een komeet om 4 uur ’s nachts, een eclips en Lunar X.','“Ben enthousiaste astronerd, geen pro 😆”'],
+ ['🪄','De Meesterkitter','g','Gerrit','Leverde bewijsfoto’s van zijn kitwerk aan.','“Ik ben een goede doorgewinterde ervaren kitter.”'],
+ ['🎭','De Woordgrap van het Jaar','g','Gerrit','Kango roe → Kang Goeroe.','Eervolle vermelding: “haalde ik net de Midnet niet!”'],
+ ['🗑️','Het Containerduo','e','Gerrit & Ed','36 containermeldingen, eerlijk verdeeld: 19 om 17.','“Friendly reminder : Grijze container morgen”'],
+ ['🎤','Het Laatste Woord','g','Gerrit','Op 111 van de 188 chatdagen was het laatste bericht van Gerrit.','Vaak: “Fijne aaf samen 👊🏻”'],
+ ['🙏','De Dankbaarste Buurman','e','Ed','45× 🙏.','“dank voor lenen! 🙏🏼”'],
+ ['💬','Thnx-Kampioen','g','Gerrit','23× “Thnx”, 0× voluit gespeld.','“Thnx !!!!”'],
+];
+document.getElementById('awards').innerHTML=awards.map(a=>`<div class="award"><div class="in"><div class="f"><div class="ic">${a[0]}</div><h3>${a[1]}</h3><small>tik om te onthullen</small></div><div class="b" style="border-top:10px solid ${a[2]==='g'?G:E}"><div class="kicker" style="margin:0">${a[0]} ${a[1]}</div><div class="winner">${a[3]}</div><p>${a[4]}</p><div class="ex">${a[5]}</div></div></div></div>`).join('');
+document.querySelectorAll('.award').forEach(a=>a.addEventListener('click',e=>{e.stopPropagation();a.classList.toggle('flip');if(a.classList.contains('flip'))burst(e.clientX,e.clientY,40)}));
+document.getElementById('flipall').addEventListener('click',e=>{e.stopPropagation();document.querySelectorAll('.award').forEach((a,i)=>setTimeout(()=>a.classList.add('flip'),i*120));confetti(160)});
+document.getElementById('revealBtn').addEventListener('click',e=>{e.stopPropagation();e.target.classList.add('hidden');document.getElementById('revealBox').classList.remove('hidden');confetti(260)});
+
+// deck
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const bars=document.getElementById('bars');bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+const barEls=[...bars.children];
+function countUp(el){const t=+el.dataset.count;const s=performance.now();const dur=1400;(function f(n){const p=Math.min(1,(n-s)/dur);const v=Math.round(t*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('nl-NL');if(p<1)requestAnimationFrame(f)})(s)}
+function enter(sl){
+  sl.querySelectorAll('[data-count]').forEach(countUp);
+  sl.querySelectorAll('.fill,.stack span').forEach(f=>{f.style.width='0';setTimeout(()=>f.style.width=f.dataset.w+'%',250)});
+  sl.querySelectorAll('.cols .c,.hours div').forEach((c,i)=>{c.style.height='0';setTimeout(()=>c.style.height=c.dataset.h+'%',200+i*25)});
+  sl.querySelectorAll('[data-chat]').forEach(ch=>{const m=[...ch.children];m.forEach(x=>x.classList.remove('show'));m.forEach((x,i)=>setTimeout(()=>x.classList.add('show'),500+i*900))});
+}
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur&&slides[n].classList.contains('on'))return;
+  slides[cur].classList.remove('on');cur=n;const sl=slides[cur];
+  sl.querySelectorAll('.rise').forEach(r=>{r.style.animation='none';r.offsetHeight;r.style.animation=''});
+  sl.classList.add('on');sl.scrollTop=0;enter(sl);
+  barEls.forEach((b,i)=>b.classList.toggle('done',i<=cur));
+  document.getElementById('count').textContent=(cur+1)+'/'+slides.length;
+  document.getElementById('next').textContent=cur===slides.length-1?'Opnieuw ↺':'Verder →';
+  if(cur>0)document.getElementById('hint').style.display='none';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+document.getElementById('next').onclick=e=>{e.stopPropagation();go(cur===slides.length-1?0:cur+1)};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('count').onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==='f')document.getElementById('count').click()});
+document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('button,a,.award,.tile'))return;if(window.getSelection().toString())return;e.clientX<innerWidth*.3?go(cur-1):go(cur+1)});
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?go(cur+1):go(cur-1)}tx=null},{passive:true});
+
+// confetti
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],raf=null;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}size();addEventListener('resize',size);
+const ccols=['#FF6A13','#12C9A0','#FF4F8B','#FFD23F','#3B5BFF','#B9A7FF'];
+function add(x,y,n,spread){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*spread,vy:-Math.random()*spread-2,g:.25,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:ccols[i%ccols.length],l:120+Math.random()*60})}
+function loop(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):null}
+function burst(x,y,n){add(x,y,n,10);if(!raf)loop()}
+function confetti(n){add(innerWidth/2,innerHeight*.55,n,22);if(!raf)loop()}
+
+const start=parseInt(location.hash.slice(1));slides[0].classList.add('on');go(isNaN(start)?0:start-1);enter(slides[cur]);
+</script>
+</body>
+</html>
