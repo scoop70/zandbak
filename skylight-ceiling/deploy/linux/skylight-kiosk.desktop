@@ -1,0 +1,8 @@
+# Sjabloon – wordt door install-linux.sh --kiosk geïnstalleerd in ~/.config/autostart/
+[Desktop Entry]
+Type=Application
+Name=Skylight projector
+Comment=Opent de plafondprojectie schermvullend na het inloggen
+Exec=@KIOSK_CMD@
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=8

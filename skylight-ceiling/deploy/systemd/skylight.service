@@ -1,0 +1,26 @@
+# Sjabloon – scripts/install-linux.sh vult @USER@, @APPDIR@ en @NODE@ in en installeert
+# dit als /etc/systemd/system/skylight.service
+[Unit]
+Description=SKYLIGHT CEILING – ADS-B plafondprojectie
+Documentation=file://@APPDIR@/README.md
+After=network-online.target readsb.service dump1090-fa.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@APPDIR@
+ExecStart=@NODE@ @APPDIR@/dist/server/index.js
+Environment=NODE_ENV=production
+# poort 80 zonder root:
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+Restart=always
+RestartSec=5
+# logging gaat naar logs/skylight.log (met rotatie) én naar journald: journalctl -u skylight -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

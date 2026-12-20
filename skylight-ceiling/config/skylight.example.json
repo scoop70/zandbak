@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "location": {
+    "name": "Thuis",
+    "lat": 52.0907,
+    "lon": 5.1214,
+    "altitudeM": 5,
+    "timezone": ""
+  },
+  "server": {
+    "port": 80,
+    "fallbackPort": 8088,
+    "host": "0.0.0.0",
+    "hostname": "skylight",
+    "mdns": true
+  },
+  "source": {
+    "type": "auto",
+    "readsbPaths": [
+      "/run/readsb/aircraft.json",
+      "/run/dump1090-fa/aircraft.json",
+      "/run/dump1090/aircraft.json",
+      "http://127.0.0.1:8080/data/aircraft.json",
+      "http://127.0.0.1/tar1090/data/aircraft.json",
+      "http://127.0.0.1:8080/skyaware/data/aircraft.json",
+      "http://127.0.0.1:8080/data.json"
+    ],
+    "sbsHost": "127.0.0.1",
+    "sbsPort": 30003,
+    "pollIntervalMs": 1000,
+    "aircraftTimeoutS": 60,
+    "demoFallback": true
+  },
+  "enrichment": {
+    "online": true,
+    "apiBase": "https://api.adsbdb.com/v0",
+    "cacheDays": 30,
+    "routePlausibility": true
+  },
+  "satellites": {
+    "enabled": true,
+    "tleUrls": [
+      "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle",
+      "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle"
+    ],
+    "refreshHours": 12,
+    "minElevationDeg": 10,
+    "onlySunlit": false,
+    "maxCount": 40
+  },
+  "display": {
+    "projection": "range",
+    "rangeKm": 60,
+    "mirror": true,
+    "rotationDeg": 0,
+    "brightness": 1,
+    "labelMode": "full",
+    "labelScale": 1,
+    "iconScale": 1,
+    "units": "aviation",
+    "theme": "night",
+    "language": "nl",
+    "trailSeconds": 120,
+    "starMagLimit": 4.8,
+    "minAltitudeFt": 0,
+    "maxAltitudeFt": 60000,
+    "hideGroundTraffic": true,
+    "realisticDaylight": false,
+    "layers": {
+      "aircraft": true,
+      "labels": true,
+      "trails": true,
+      "rings": true,
+      "compass": true,
+      "stars": true,
+      "starNames": true,
+      "constellations": true,
+      "planets": true,
+      "moon": true,
+      "sun": true,
+      "satellites": true,
+      "runways": true,
+      "clock": false,
+      "infoPanel": false
+    },
+    "calibration": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 1,
+      "aspect": 1
+    }
+  },
+  "logging": {
+    "level": "info",
+    "file": "logs/skylight.log",
+    "maxSizeMB": 5,
+    "keepFiles": 5
+  },
+  "backup": {
+    "dir": "backups",
+    "keep": 30,
+    "autoOnChange": true
+  }
+}

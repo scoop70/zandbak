@@ -1,0 +1,25 @@
+# /etc/default/dump1090-fa  –  voorbeeldconfiguratie (dump1090-fa 7.x / 8.x / 9.x, FlightAware)
+# Na wijzigen: sudo systemctl restart dump1090-fa
+# Skylight leest /run/dump1090-fa/aircraft.json of SBS op poort 30003.
+
+ENABLED=yes
+RECEIVER=rtlsdr
+RECEIVER_SERIAL=
+RECEIVER_GAIN=auto
+ADAPTIVE_DYNAMIC_RANGE=yes
+ADAPTIVE_BURST=no
+SLOW_CPU=auto
+WISDOM=
+
+# Locatie (installer vult dit in vanuit config/skylight.json)
+CONFIG_STYLE=6
+RECEIVER_LAT=
+RECEIVER_LON=
+MAX_RANGE=360
+
+NET_RAW_INPUT_PORTS=30001
+NET_RAW_OUTPUT_PORTS=30002
+NET_SBS_OUTPUT_PORTS=30003
+NET_BEAST_INPUT_PORTS=30004,30104
+NET_BEAST_OUTPUT_PORTS=30005
+JSON_LOCATION_ACCURACY=2

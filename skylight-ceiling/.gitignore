@@ -1,0 +1,9 @@
+node_modules/
+dist/
+var/
+logs/
+backups/
+config/skylight.json
+config/skylight.json.tmp
+config/*.broken-*
+*.log

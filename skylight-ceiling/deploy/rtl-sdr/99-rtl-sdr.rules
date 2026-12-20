@@ -1,0 +1,6 @@
+# /etc/udev/rules.d/99-rtl-sdr.rules
+# Geeft gebruikers in de groep 'plugdev' toegang tot RTL-SDR-sticks (zonder root).
+# Na installeren: sudo udevadm control --reload-rules && sudo udevadm trigger  (en stick opnieuw insteken)
+# RTL2832U (generiek, NooElec, FlightAware Pro Stick, RTL-SDR Blog V3/V4)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2832", MODE="0660", GROUP="plugdev", SYMLINK+="rtl_sdr"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2838", MODE="0660", GROUP="plugdev", SYMLINK+="rtl_sdr"
