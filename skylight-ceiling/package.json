@@ -19,7 +19,8 @@
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
     "test": "tsx --test server/test/*.test.ts",
     "backup": "node dist/server/cli/backup.js",
-    "restore": "node dist/server/cli/restore.js"
+    "restore": "node dist/server/cli/restore.js",
+    "build:demo": "vite build -c vite.demo.config.ts"
   },
   "dependencies": {
     "@photostructure/tz-lookup": "^11.8.0",

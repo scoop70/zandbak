@@ -1,0 +1,12 @@
+.demo-bar { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; background: linear-gradient(#000c, #0000); font-size: 15px; z-index: 3; }
+.demo-bar .muted { color: var(--muted); }
+.demo-note { font-size: 13px; color: var(--muted); }
+.demo-btn { background: #ffffff14; color: var(--text); border: 1px solid #ffffff2a; min-height: 44px; backdrop-filter: blur(6px); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 72vh; overflow-y: auto; z-index: 4; background: #0b1019f2; backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 8px 18px calc(env(safe-area-inset-bottom) + 18px); max-width: 640px; margin: 0 auto; }
+.sheet h2 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 16px 0 4px; }
+.sheet .seg button { min-height: 40px; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 0 30%; }
+.sheet button:focus-visible, .demo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

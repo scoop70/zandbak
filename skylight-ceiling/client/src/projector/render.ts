@@ -43,6 +43,12 @@ const PLANET_RGB: Record<string, [number, number, number]> = {
   mercury: [220, 210, 200], venus: [255, 250, 225], mars: [255, 150, 110], jupiter: [255, 235, 200], saturn: [240, 220, 160],
 };
 
+/** Databronnen; de browserdemo vervangt deze (geen server). */
+export const loaders = {
+  catalog: (): Promise<unknown> => fetch('/api/sky/catalog').then((r) => r.json()),
+  runways: (): Promise<unknown> => fetch('/api/runways.geojson').then((r) => r.json()),
+};
+
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
   private w = 0;
@@ -82,7 +88,7 @@ export class Renderer {
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
-    void fetch('/api/sky/catalog').then((r) => r.json()).then((c: Catalog) => { this.catalog = c; this.starCache = null; }).catch(() => {});
+    void loaders.catalog().then((c) => { this.catalog = c as Catalog; this.starCache = null; }).catch(() => {});
   }
 
   resize(): void {
@@ -99,7 +105,7 @@ export class Renderer {
     const key = `${c.location.lat},${c.location.lon},${c.display.rangeKm}`;
     if (key === this.runwayKey) return;
     this.runwayKey = key;
-    void fetch('/api/runways.geojson').then((r) => r.json()).then((g: RunwayGeo) => (this.runways = g)).catch(() => {});
+    void loaders.runways().then((g) => (this.runways = g as RunwayGeo)).catch(() => {});
   }
 
   // ---------- projectie ----------
@@ -643,10 +649,21 @@ export class Renderer {
         }
       }
       if (!rect) {
-        // geen vrije plek: compacte variant op standaardpositie (of overslaan bij grote drukte)
+        // geen vrije plek: alleen de callsign tonen (of overslaan bij grote drukte)
         if (items.length > 25 && !hl) continue;
-        chosen = ds.labelPos;
-        rect = { x: it.x + cands[chosen][0], y: it.y + cands[chosen][1], w: wMax, h: hTot };
+        if (!hl) {
+          lines.splice(1);
+          ctx.font = lines[0].font;
+          wMax = ctx.measureText(lines[0].text).width;
+        }
+        const h1 = lh * lines.length;
+        const alt: [number, number][] = [[off, -off - h1], [-off - wMax, -off - h1], [off, off], [-off - wMax, off]];
+        chosen = alt.findIndex(([ox, oy]) => {
+          const r = { x: it.x + ox, y: it.y + oy, w: wMax, h: h1 };
+          return !placed.some((p) => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
+        });
+        if (chosen < 0) chosen = 0;
+        rect = { x: it.x + alt[chosen][0], y: it.y + alt[chosen][1], w: wMax, h: h1 };
       }
       ds.labelPos = chosen;
       placed.push(rect);

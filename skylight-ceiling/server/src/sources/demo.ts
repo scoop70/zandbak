@@ -4,7 +4,7 @@
 import type { AircraftSource, RawAircraft, SourceStatus } from './types.js';
 import type { AirportRef } from '../shared/types.js';
 import { airportByCode, nearestAirports, runwaysNear } from '../refdata.js';
-import { bearingDeg, destinationPoint, distanceKm, deadReckon, norm360 } from '../shared/geo.js';
+import { bearingDeg, destinationPoint, distanceKm, deadReckon, norm360, routeIsPlausible } from '../shared/geo.js';
 
 interface SimPlane {
   raw: Omit<RawAircraft, 'seenS' | 'seenPosS'>;
@@ -103,8 +103,14 @@ export class DemoSource implements AircraftSource {
       const entry = rnd(0, 360);
       const d = initial ? rnd(0, range * 0.9) : range * 1.1;
       const [lat, lon] = destinationPoint(this.obsLat, this.obsLon, entry, d);
-      const origin = airportByCode(pick(far));
-      const destination = airportByCode(pick(far.filter((x) => x !== origin?.icao)));
+      // kies een herkomst/bestemming waarvan de grootcirkel echt langs deze plek loopt
+      let origin: AirportRef | null = null;
+      let destination: AirportRef | null = null;
+      for (let i = 0; i < 40 && !destination; i++) {
+        const o = airportByCode(pick(far));
+        const de = airportByCode(pick(far.filter((x) => x !== o?.icao)));
+        if (o && de && routeIsPlausible(lat, lon, o.lat, o.lon, de.lat, de.lon, 1.08, 60)) [origin, destination] = [o, de];
+      }
       const trk = destination ? bearingDeg(lat, lon, destination.lat, destination.lon) : norm360(entry + 180 + rnd(-35, 35));
       // een overvlieger moet wel over het gebied komen: draai richting waarnemer als de koers ver weg wijst
       const toObs = bearingDeg(lat, lon, this.obsLat, this.obsLon);
