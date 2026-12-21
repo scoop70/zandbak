@@ -12,6 +12,7 @@ import {
   quoteInSource,
   hashtagify,
   wordCount,
+  cleanCaption,
 } from '../public/js/core.js';
 
 // Let op: alle teksten hieronder zijn verzonnen testdata over het fictieve "Testdorp".
@@ -85,9 +86,9 @@ test('sjabloontekst: plaatsnaam, bronzin, max 5 hashtags, legende gemarkeerd', (
   assert.equal(t.kind, 'legende');
   assert.match(t.caption, /Testdorp/);
   assert.match(t.caption, /witte dame/);
-  const tags = t.caption.match(/#\S+/g);
-  assert.ok(tags.length >= 3 && tags.length <= 5, tags.join(' '));
-  assert.ok(wordCount(t.caption.replace(/#\S+/g, '')) <= 110);
+  assert.equal(t.caption.match(/#\S+/g), null, 'geen hashtags');
+  assert.ok(!/\?\s*\S{0,3}$/.test(t.caption.trim()), 'geen afsluitende vraag');
+  assert.ok(wordCount(t.caption) <= 110);
 });
 
 test('citaatcontrole: echt citaat ja, verzonnen citaat nee', () => {
@@ -101,4 +102,11 @@ test('citaatcontrole: echt citaat ja, verzonnen citaat nee', () => {
 test('hashtags zonder accenten of spaties', () => {
   assert.equal(hashtagify("'s-Hertogenbosch"), '#sHertogenbosch');
   assert.equal(hashtagify('Zuid-Scharwoude'), '#zuidScharwoude');
+});
+
+test('opschonen: hashtags, slotvraag en Instagram-opmerking verdwijnen', () => {
+  const raw = 'Wist je dat hier vlakbij Testdorp een walvis aanspoelde? 🐋\n\nIn 1653 trok dat honderden kijkers.\n\nWist jij dit al? 👇\n\n#vlakbij #testdorp #wistjedat\n\n📲 Klaar om te delen op Instagram!';
+  assert.equal(cleanCaption(raw), 'Wist je dat hier vlakbij Testdorp een walvis aanspoelde? 🐋\n\nIn 1653 trok dat honderden kijkers.');
+  // Een vraag middenin blijft staan, net als de eerste alinea.
+  assert.equal(cleanCaption('Wie had dat gedacht?'), 'Wie had dat gedacht?');
 });

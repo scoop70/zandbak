@@ -1,6 +1,6 @@
-// Vlakbij – maakt met Claude van een bronartikel één weetje + Instagram-tekst.
+// Vlakbij – maakt met Claude van een bronartikel één weetje + tekst om te delen.
 import Anthropic from '@anthropic-ai/sdk';
-import { formatDistance, quoteInSource, wordCount } from '../public/js/core.js';
+import { formatDistance, quoteInSource, wordCount, cleanCaption } from '../public/js/core.js';
 
 export const MODEL = process.env.VLAKBIJ_MODEL || 'claude-opus-5-5';
 const EFFORT = process.env.VLAKBIJ_EFFORT || 'low'; // low = snel genoeg voor een mobiele app
@@ -31,13 +31,12 @@ Je krijgt de tekst van één Wikipedia-artikel. Jouw taak:
    - "feit": de bron presenteert het als vaststaand.
    - "onzeker": de bron gebruikt woorden als vermoedelijk, waarschijnlijk, zou, naar verluidt. Formuleer dan ook in de tekst voorzichtig.
    - "legende": het is een sage, volksverhaal, overlevering of bijgeloof. Maak in de tekst ondubbelzinnig duidelijk dat het een legende is.
-4. Schrijf een Nederlandstalige Instagram-tekst van 50–100 woorden (exclusief hashtags):
+4. Schrijf een Nederlandstalige tekst van 50–100 woorden:
    - Begin met een pakkende openingszin (variatie! bijvoorbeeld in de stijl van de meegegeven openingssuggestie).
    - Noem de plaatsnaam of locatie.
    - Vertel het verrassende feit met een leuke invalshoek of twist.
    - Vlot, toegankelijk, enthousiast; 2–4 passende emoji's.
-   - Eindig eventueel met een korte vraag die reacties uitlokt.
-   - Sluit af met een witregel en 3–5 relevante hashtags op één regel.
+   - GEEN hashtags, GEEN afsluitende vraag aan de lezer, en geen opmerking als "klaar voor Instagram". Eindig gewoon met het verhaal.
 5. "quote": kopieer de zin(nen) uit de brontekst waarop het weetje rust, LETTERLIJK en ongewijzigd.
 6. Zet "usable" op false als de tekst geen weetje bevat dat écht aan deze plek gebonden én interessant is. Vul de andere velden dan zo kort mogelijk in.
 Is de brontekst in een andere taal, schrijf dan toch in het Nederlands, maar kopieer de quote in de oorspronkelijke taal.`;
@@ -52,7 +51,7 @@ const SCHEMA = {
     fact: { type: 'string', description: 'Neutrale samenvatting van het weetje in één zin' },
     quote: { type: 'string', description: 'Letterlijke zin(nen) uit de brontekst' },
     kind: { type: 'string', enum: ['feit', 'onzeker', 'legende'] },
-    caption: { type: 'string', description: 'De volledige Instagram-tekst inclusief emoji en hashtags' },
+    caption: { type: 'string', description: 'De volledige tekst met emoji, zonder hashtags en zonder afsluitende vraag' },
   },
 };
 
@@ -126,8 +125,8 @@ export async function makeWeetje({ article, placeName, distanceKm, personPlace }
     fact: String(out.fact || '').trim(),
     quote: String(out.quote || '').trim(),
     kind: personPlace && out.kind === 'feit' ? 'persoon' : out.kind,
-    caption: String(out.caption || '').trim(),
-    words: wordCount(String(out.caption || '').replace(/#\S+/g, '')),
+    caption: cleanCaption(out.caption),
+    words: wordCount(cleanCaption(out.caption)),
     verified,
     model: response.model,
   };

@@ -199,13 +199,6 @@ const OPENERS = [
   () => `Wat veel mensen niet weten over deze plek…`,
 ];
 
-const QUESTIONS = [
-  'Wist jij dit al? 👇',
-  'Ben jij hier weleens geweest?',
-  'Kende jij dit verhaal? Laat het weten in de reacties!',
-  'Wie gaat er binnenkort een kijkje nemen? 👀',
-];
-
 export function templateCaption({ title, placeName, distanceKm, sentences, kind, personPlace }, rng = Math.random) {
   const place = placeName || title;
   const d = formatDistance(Math.max(distanceKm ?? 1, 1));
@@ -215,10 +208,25 @@ export function templateCaption({ title, placeName, distanceKm, sentences, kind,
   if (personPlace) body = `${title} werd geboren in ${personPlace}. ${body}`;
   if (isLegend && !LEGEND_RE.test(sentences[0] || '')) body = `Volgens de overlevering: ${body}`;
   const theme = themeOf(`${title} ${body}`);
-  const tags = [...new Set(['#vlakbij', hashtagify(place), theme.tag, '#wistjedat'])].slice(0, 5);
-  const question = QUESTIONS[Math.floor(rng() * QUESTIONS.length)];
-  const caption = `${opener} ${theme.emoji}\n\n📍 ${title}\n${body}\n\n${question}\n\n${tags.join(' ')}`;
+  const caption = `${opener} ${theme.emoji}\n\n📍 ${title}\n${body}`;
   return { caption, headline: title, kind: isLegend ? 'legende' : personPlace ? 'persoon' : UNCERTAIN_RE.test(body) ? 'onzeker' : 'feit' };
+}
+
+// Haalt hashtags, een afsluitende vraag en meta-tekst ("klaar voor Instagram") uit een tekst.
+export function cleanCaption(text) {
+  let paras = String(text || '')
+    .replace(/(^|\s)#[\p{L}\p{N}_]+/gu, '$1')
+    .split(/\n\s*\n/)
+    .map((p) => p.split('\n').map((l) => l.replace(/[ \t]+$/g, '')).filter((l) => !/\binsta(gram)?\b|klaar (om|voor) (te )?(delen|posten|plaatsen)/i.test(l)).join('\n').trim())
+    .filter(Boolean);
+  // Laatste alinea is een korte vraag aan de lezer? Weg ermee.
+  while (paras.length > 1) {
+    const last = paras[paras.length - 1];
+    const bare = last.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/gu, '');
+    if (bare.endsWith('?') && wordCount(last) <= 25) paras.pop();
+    else break;
+  }
+  return paras.join('\n\n');
 }
 
 /* ---------- Bronverificatie ---------- */

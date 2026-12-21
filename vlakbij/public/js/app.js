@@ -1,5 +1,6 @@
 // Vlakbij – de app: locatie → kandidaten binnen 10 km → weetje → Instagram-tekst.
 import {
+  cleanCaption,
   formatDistance,
   haversineKm,
   weightedPick,
@@ -347,7 +348,7 @@ async function buildWeetje(cand, onStage) {
   };
 
   if (state.ai) {
-    onStage('Instagram-tekst schrijven…', 'Het weetje wordt gecontroleerd tegen de bron.');
+    onStage('Het verhaal schrijven…', 'Het weetje wordt gecontroleerd tegen de bron.');
     try {
       const r = await fetchJson(`${API}/api/weetje`, {
         method: 'POST',
@@ -362,7 +363,7 @@ async function buildWeetje(cand, onStage) {
         timeout: 60000,
       });
       if (!r.usable) return null;
-      return { ...base, headline: r.headline, caption: r.caption, kind: r.kind, quote: r.quote, verified: r.verified, ai: true };
+      return { ...base, headline: r.headline, caption: cleanCaption(r.caption), kind: r.kind, quote: r.quote, verified: r.verified, ai: true };
     } catch (e) {
       if (e.status === 503) {
         state.ai = false;

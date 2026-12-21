@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vlakbij – bijzondere weetjes om je heen</title>
-<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een kant-en-klare Instagram-tekst met emoji, hashtags en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
+<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een korte, pakkende tekst met emoji en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f7f5f0,#14120f);--card:light-dark(#fff,#1f1c19);--ink:light-dark(#1d1b19,#f3efe9);
@@ -96,7 +96,7 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage'), again = $('again'), input = $('place');
 const RECENT_KEY = 'vlakbij:recent', SEEN_KEY = 'vlakbij:seen';
 const KIND = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon' };
-const STEPS = ['Het web doorzoeken…', 'Archieven en erfgoedsites bekijken…', 'Onbekende verhalen selecteren…', 'Bronnen controleren…', 'Instagram-teksten schrijven…'];
+const STEPS = ['Het web doorzoeken…', 'Archieven en erfgoedsites bekijken…', 'Onbekende verhalen selecteren…', 'Bronnen controleren…', 'Verhalen schrijven…'];
 
 let st = { place: '', queue: [], current: null };
 let sample = null, canSearch = false, busy = false, loading = null;
@@ -170,11 +170,10 @@ BETROUWBAARHEID (heel belangrijk)
 - "kind": "feit" (bewezen), "onzeker" (bron is niet zeker: formuleer dan ook voorzichtig), "legende" (sage/volksverhaal: maak in de tekst duidelijk dat het een legende is), "persoon" (over iemand die hier geboren is of woonde).
 - "source_url" is de exacte URL van de pagina waar het feit staat, zoals gevonden bij het zoeken.
 
-INSTAGRAM-TEKST ("caption"), Nederlands, 50–100 woorden exclusief hashtags:
+TEKST ("caption"), Nederlands, 50–100 woorden:
 - Pakkende openingszin, gevarieerd, bijv. "Hier vlakbij ${place} ligt een plek met een bijzonder verhaal…", "Wist je dat hier, op nog geen paar kilometer afstand…", "Je loopt er misschien dagelijks langs, maar wist je dat…", "Wat veel mensen niet weten over deze plek…".
 - Noem de plaatsnaam of locatie, vertel het verrassende feit met een leuke twist, vlot en enthousiast, 2–4 passende emoji's.
-- Eventueel een korte vraag die reacties uitlokt.
-- Sluit af met een witregel en 3–5 relevante hashtags op één regel.
+- GEEN hashtags, GEEN afsluitende vraag aan de lezer, en geen opmerking als "klaar voor Instagram". Eindig gewoon met het verhaal.
 
 ANTWOORD: uitsluitend JSON, zonder uitleg ervoor of erna, in deze vorm:
 {"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon","caption":"...","source_name":"naam van de bron","source_url":"https://..."}]}`;
@@ -184,6 +183,22 @@ function parseJson(text) {
   const s = text.indexOf('{'), e = text.lastIndexOf('}');
   if (s < 0 || e < s) throw new Error('geen JSON');
   return JSON.parse(text.slice(s, e + 1));
+}
+
+// Vangnet: hashtags, een afsluitende vraag en "klaar voor Instagram"-tekst eruit.
+function cleanCaption(text) {
+  const wc = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+  const paras = String(text || '')
+    .replace(/(^|\s)#[\p{L}\p{N}_]+/gu, '$1')
+    .split(/\n\s*\n/)
+    .map((p) => p.split('\n').map((l) => l.replace(/[ \t]+$/g, '')).filter((l) => !/\binsta(gram)?\b|klaar (om|voor) (te )?(delen|posten|plaatsen)/i.test(l)).join('\n').trim())
+    .filter(Boolean);
+  while (paras.length > 1) {
+    const last = paras[paras.length - 1];
+    if (last.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/gu, '').endsWith('?') && wc(last) <= 25) paras.pop();
+    else break;
+  }
+  return paras.join('\n\n');
 }
 
 const norm = (u) => { try { const x = new URL(u); return (x.host.replace(/^www\./, '') + x.pathname.replace(/\/$/, '')).toLowerCase(); } catch { return ''; } };
@@ -199,7 +214,7 @@ async function fetchBatch(place) {
       const url = /^https:\/\//.test(w.source_url || '') ? w.source_url : '';
       let host = ''; try { host = new URL(url).host; } catch {}
       return {
-        ...w, source_url: url,
+        ...w, caption: cleanCaption(w.caption), source_url: url,
         checked: canSearch && url ? (found.has(norm(url)) ? 'exact' : hosts.has(host) ? 'site' : 'no') : 'no',
         kind: KIND[w.kind] ? w.kind : 'feit',
       };
