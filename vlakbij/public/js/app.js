@@ -1,4 +1,4 @@
-// Vlakbij – de app: locatie → kandidaten binnen 20 km (Wikipedia, Wikidata, OSM-horeca) → weetje → tekst.
+// Vlakbij – de app: locatie → kandidaten binnen 20 km (Wikipedia, OSM-horeca) → weetje → tekst.
 import {
   cleanCaption,
   formatDistance,
@@ -8,6 +8,8 @@ import {
   bestSentenceScore,
   templateCaption,
   categoryOf,
+  isPersonArticle,
+  INCLUDE_PEOPLE,
   pickCategory,
   cleanRating,
   ratingLine,
@@ -105,8 +107,8 @@ async function detectBackend() {
 
 function updatePowered() {
   el.powered.textContent = state.ai
-    ? 'Bronnen: Wikipedia, Wikidata & OpenStreetMap · tekst door AI, gecontroleerd tegen de bron'
-    : 'Bronnen: Wikipedia, Wikidata & OpenStreetMap · tekst letterlijk uit de bron samengesteld';
+    ? 'Bronnen: Wikipedia & OpenStreetMap · tekst door AI, gecontroleerd tegen de bron'
+    : 'Bronnen: Wikipedia & OpenStreetMap · tekst letterlijk uit de bron samengesteld';
 }
 
 /* ================= Geocoding ================= */
@@ -254,7 +256,9 @@ async function buildPool(gen) {
   const wikiJobs = langs.map((lang) =>
     cached(`geo${RADIUS_KM}:${lang}:${cellKey}`, 3 * DAY, () => wikiGeoCandidates(lang, center)).then(recompute)
   );
-  const peopleJob = cached(`people${RADIUS_KM}:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute);
+  const peopleJob = INCLUDE_PEOPLE
+    ? cached(`people${RADIUS_KM}:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute)
+    : Promise.resolve([]);
   const horecaJob = cached(`horeca${RADIUS_KM}:${cellKey}`, 3 * DAY, () => osmHorecaCandidates(center)).then(recompute);
 
   const results = await Promise.allSettled(wikiJobs);
@@ -264,7 +268,8 @@ async function buildPool(gen) {
     const err = results.find((r) => r.status === 'rejected')?.reason;
     throw Object.assign(new Error('Wikipedia is nu niet bereikbaar.'), { cause: err, kind: 'network' });
   }
-  mergeIntoPool(lists.flat());
+  // Personen staan uit: ook Wikipedia-artikelen over mensen eruit.
+  mergeIntoPool(INCLUDE_PEOPLE ? lists.flat() : lists.flat().filter((c) => !isPersonArticle(c)));
 
   // Personen komen erbij zodra Wikidata antwoordt (die query is soms traag).
   peopleJob
@@ -278,8 +283,8 @@ async function buildPool(gen) {
       if (gen === state.gen) mergeIntoPool(list);
     })
     .catch((e) => console.warn('Vlakbij: OpenStreetMap niet bereikbaar', e));
-  // Even wachten op personen als er weinig plekken zijn.
-  if (state.pool.length < 5) await peopleJob.catch(() => {});
+  // Weinig plekken? Even wachten op de uitgaanstips uit OpenStreetMap.
+  if (state.pool.length < 5) await Promise.allSettled([peopleJob, horecaJob]);
   if (gen !== state.gen) return;
   if (!state.pool.length) throw Object.assign(new Error('empty'), { kind: 'empty' });
 }

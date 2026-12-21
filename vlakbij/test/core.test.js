@@ -128,7 +128,7 @@ test('coverCenters: 7 zoekcirkels van 10 km dekken de hele 20 km-cirkel', async 
   assert.equal(coverCenters(c, 8, 10).length, 1);
 });
 
-test('categorieën: personen domineren niet meer, ook al zijn het er honderden', async () => {
+test('categorieën: personen staan uit, ook al zijn het er honderden', async () => {
   const { categoryOf, pickCategory } = await import('../public/js/core.js');
   assert.equal(categoryOf({ kind: 'persoon', title: 'Jan' }), 'persoon');
   assert.equal(categoryOf({ title: 'Galgenveld', description: 'voormalige gerechtsplaats' }), 'ramp');
@@ -149,7 +149,21 @@ test('categorieën: personen domineren niet meer, ook al zijn het er honderden',
     count[prev] = (count[prev] || 0) + 1;
   }
   const share = (k) => count[k] / n;
-  assert.ok(share('persoon') < 0.12, `personen ${(share('persoon') * 100).toFixed(1)}%`);
+  assert.equal(count.persoon, undefined, 'personen staan uit');
   for (const k of ['natuur', 'bouw', 'oorlog']) assert.ok(share(k) > 0.09, `${k} ${(share(k) * 100).toFixed(1)}%`);
   console.log('verdeling:', Object.entries(count).map(([k, v]) => `${k} ${((v / n) * 100).toFixed(0)}%`).join(', '));
+});
+
+test('isPersonArticle: herkent artikelen over mensen aan de Wikidata-beschrijving', async () => {
+  const { isPersonArticle } = await import('../public/js/core.js');
+  assert.ok(isPersonArticle({ description: 'Nederlands kunstschilder (1850-1920)' }));
+  assert.ok(isPersonArticle({ description: 'Duits politicus' }));
+  assert.ok(isPersonArticle({ description: 'voetballer' }));
+  assert.ok(isPersonArticle({ kind: 'persoon', description: '' }));
+  assert.ok(!isPersonArticle({ description: 'molen in Proefland' }));
+  assert.ok(!isPersonArticle({ description: 'Nederlands dorp' }));
+  assert.ok(!isPersonArticle({ description: 'Nederlands museum' }));
+  assert.ok(isPersonArticle({ description: 'Nederlandse zangeres (1960)' }));
+  assert.ok(!isPersonArticle({ description: 'rijksmonument in Lelystad' }));
+  assert.ok(!isPersonArticle({ description: 'plas ontstaan door dijkdoorbraak' }));
 });

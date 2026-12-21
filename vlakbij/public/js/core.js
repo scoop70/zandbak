@@ -326,10 +326,20 @@ export const CATEGORIES = [
   ['plaats', 'Dorpen, straten & namen', /\b(buurtschap|gehucht|dorp|wijk|straat|plein|kern\b|woonplaats|stad\b|voormalige gemeente|plaats in)/, 0.9],
   ['overig', 'Overig', /(?:)/, 1],
 ];
-export const CATEGORY_WEIGHT = { persoon: 0.8, ...Object.fromEntries(CATEGORIES.map(([id, , , w]) => [id, w])) };
+// Personen staan uit: geen Wikidata-personen, en Wikipedia-artikelen over mensen worden overgeslagen.
+// Zet op true en geef 'persoon' weer een gewicht (bv. 0.8) om ze terug te halen.
+export const INCLUDE_PEOPLE = false;
+export const CATEGORY_WEIGHT = { persoon: INCLUDE_PEOPLE ? 0.8 : 0, ...Object.fromEntries(CATEGORIES.map(([id, , , w]) => [id, w])) };
+
+// Wikidata-beschrijvingen van mensen: "Nederlands kunstschilder (1850-1920)", "Duits politicus", …
+const PERSON_RE = /\(\s*(\*|geb\.?|geboren)\s*\d{3,4}\s*\)|\(\s*\d{3,4}\s*[-–]\s*\d{3,4}\s*\)|\b(schrijver|schrijfster|auteur|dichter|dichteres|kunstschilder|schilder|kunstenaar|kunstenares|beeldhouwer|fotograaf|illustrator|politicus|politica|staatsman|voetballer|wielrenner|schaatser|atleet|sporter|zanger|zangeres|musicus|componist|dirigent|acteur|actrice|regisseur|cabaretier|presentator|presentatrice|journalist|predikant|dominee|pastoor|bisschop|theoloog|filosoof|historicus|wetenschapper|natuurkundige|scheikundige|botanicus|arts|uitvinder|ondernemer|zakenman|burgemeester|militair|officier|verzetsstrijder|edelman|edelvrouw|graaf|gravin)\b/;
+export function isPersonArticle(c) {
+  return c.kind === 'persoon' || PERSON_RE.test(String(c.description || '').toLowerCase().trim());
+}
 
 export function categoryOf(c) {
-  if (c.kind === 'horeca' || c.kind === 'persoon') return c.kind;
+  if (c.kind === 'horeca') return c.kind;
+  if (isPersonArticle(c)) return 'persoon';
   const hay = `${c.title || ''} | ${c.description || ''}`.toLowerCase();
   for (const [id, , re] of CATEGORIES) if (re.test(hay)) return id;
   return 'overig';
@@ -341,7 +351,7 @@ export function categoryOf(c) {
  */
 export function pickCategory(groups, previous, rng = Math.random) {
   const opts = Object.keys(groups)
-    .filter((k) => groups[k]?.length)
+    .filter((k) => groups[k]?.length && (CATEGORY_WEIGHT[k] ?? 1) > 0)
     .map((k) => [k, (CATEGORY_WEIGHT[k] ?? 1) * (k === previous ? 0.25 : 1)]);
   if (!opts.length) return null;
   const total = opts.reduce((s, [, w]) => s + w, 0);

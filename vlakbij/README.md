@@ -21,7 +21,7 @@ npm start                             # → http://localhost:8080
 GPS (Geolocation API)
   └─► Nominatim reverse geocoding ............ plaats/wijk bovenaan
   └─► Wikipedia geosearch (nl + lokale taal + en; 7 zoekcirkels van 10 km = 20 km, max 500 per cirkel)
-  └─► Wikidata SPARQL wikibase:around ......... personen geboren in plaatsen binnen 20 km
+  └─► (uit) Wikidata-personen – zie "Personen staan uit"
   └─► OpenStreetMap Overpass (around:20000) .... bijzondere horeca/uitgaansplekken (± 1 op 4 weetjes)
         │
         ▼
@@ -42,7 +42,7 @@ Wikipedia-geosearch zoekt per keer maximaal **10 km** rond een punt (en geeft ma
 van 20 km zoekt de app daarom in **7 cirkels van 10 km**: één in het midden en zes in een ring op √3 × 10 ≈ 17,3 km
 (om de 60°). Die afstand is precies zo gekozen dat de 20 km-cirkel volledig gedekt is (zie `coverCenters` in
 `core.js` en de test die dat narekent). Resultaten worden op `pageid` ontdubbeld en daarna opnieuw op afstand gefilterd.
-Wikidata (`wikibase:around`, straal 20 km, dichtstbijzijnde 800 eerst) en Overpass (`around:20000`) kunnen 20 km in één keer.
+Overpass (`around:20000`) kan 20 km in één keer.
 Dichterbij weegt iets zwaarder: −0,07 punt per km.
 
 ### Uitgaanstips uit OpenStreetMap
@@ -80,7 +80,7 @@ gebruik van Google ook hun naamsvermelding (staat op de kaart als "volgens Googl
 Google niet; die komen alleen via webzoeken.
 
 ### Variatie: eerst een categorie, dan een verhaal
-Bronnen verschillen sterk in omvang (binnen 20 km levert Wikidata soms honderden personen op). Daarom kiest de app
+Bronnen verschillen sterk in omvang. Daarom kiest de app
 eerst een **categorie** en pas daarna een verhaal daarbinnen (`categoryOf` / `pickCategory` in `core.js`):
 
 | Categorie | Kans-gewicht |
@@ -88,11 +88,16 @@ eerst een **categorie** en pas daarna een verhaal daarbinnen (`categoryOf` / `pi
 | Natuur & landschap, Gebouwen & techniek | 1,2 |
 | Legendes, Rampen & misdaad, Oorlog, Archeologie, Overig | 1 |
 | Dorpen, straten & namen | 0,9 |
-| Personen | 0,8 |
+| Personen | 0 (uit) |
 
 Alleen categorieën met nog ongeziene verhalen doen mee, en dezelfde categorie als de vorige krijgt een kwart van
-zijn kans. Uitgaanstips staan hier los van (± 1 op 4). Resultaat bij 800 personen tegenover 10 verhalen per
-andere categorie: personen ± 9%, elke andere categorie 10–13%.
+zijn kans. Uitgaanstips staan hier los van (± 1 op 4). Elke categorie komt zo op 11–15%.
+
+### Personen staan uit
+Weetjes over personen komen niet voor: de Wikidata-query naar mensen die hier geboren zijn wordt niet meer
+uitgevoerd, en Wikipedia-artikelen over mensen worden overgeslagen (`isPersonArticle`: beroep in de beschrijving,
+zoals "kunstschilder" of "politicus", of levensjaren als "(1850-1920)"). Terugzetten: `INCLUDE_PEOPLE = true` en
+`persoon` een gewicht geven in `public/js/core.js`.
 
 ### Betrouwbaarheid
 - **Alleen de brontekst**: het model krijgt uitsluitend het Wikipedia-artikel en mag niets toevoegen.
@@ -107,7 +112,6 @@ andere categorie: personen ± 9%, elke andere categorie 10–13%.
 | Wat | Waar | Duur |
 |---|---|---|
 | Geosearch-resultaten per ~1 km-cel | browser (localStorage) | 3 dagen |
-| Personen (Wikidata) per cel | browser | 7 dagen |
 | Artikeltekst | browser 1 dag, server 1 dag | |
 | Plaatsnamen (Nominatim) | browser 30 dagen, server 7 dagen | max. 1 verzoek/s naar Nominatim |
 | Horeca (Overpass) per cel | browser | 3 dagen; server max. 1 verzoek/s naar Overpass |
