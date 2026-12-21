@@ -16,7 +16,7 @@ import {
   RADIUS_KM,
 } from './core.js';
 import { wikiGeoCandidates, wikidataPeople, wikiArticle, localLanguageFor } from './wiki.js';
-import { cached, isSeen, markSeen, unmarkSeen } from './store.js';
+import { cached, cacheGet, cacheSet, isSeen, markSeen, unmarkSeen } from './store.js';
 import { osmHorecaCandidates, osmFactsText, osmSentences, osmUrl, parseWikipediaTag, horecaTypeNl, cuisineNl, openingHoursNl } from './osm.js';
 
 const API = String(window.VLAKBIJ_API_BASE ?? '').replace(/\/$/, '');
@@ -248,14 +248,22 @@ async function buildPool(gen) {
       .map((c) => ({ ...c, distKm: haversineKm(center, c) }))
       .filter((c) => c.distKm <= RADIUS_KM);
 
+  // Nederlands + de taal van het land. Engels alleen als aanvulling als dat te weinig oplevert:
+  // elke taal kost 7 zoekopdrachten (20 km = 7 cirkels) en Wikipedia remt bij te veel verzoeken af.
   const langs = ['nl'];
   const local = localLanguageFor(place?.cc);
-  if (local && !['nl'].includes(local)) langs.push(local);
-  langs.push('en');
+  if (local && local !== 'nl') langs.push(local);
 
-  const wikiJobs = langs.map((lang) =>
-    cached(`geo${RADIUS_KM}:${lang}:${cellKey}`, 3 * DAY, () => wikiGeoCandidates(lang, center)).then(recompute)
-  );
+  // Alleen complete resultaten 3 dagen bewaren; een half resultaat (sommige cirkels mislukt) 10 minuten.
+  const geo = async (lang) => {
+    const key = `c:geo${RADIUS_KM}v2:${lang}:${cellKey}`;
+    const hit = cacheGet(key);
+    if (hit) return recompute(hit);
+    const list = await wikiGeoCandidates(lang, center);
+    cacheSet(key, list, list.partial ? 10 * 60e3 : 3 * DAY);
+    return recompute(list);
+  };
+  const wikiJobs = langs.map(geo);
   const peopleJob = INCLUDE_PEOPLE
     ? cached(`people${RADIUS_KM}:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute)
     : Promise.resolve([]);
@@ -269,7 +277,15 @@ async function buildPool(gen) {
     throw Object.assign(new Error('Wikipedia is nu niet bereikbaar.'), { cause: err, kind: 'network' });
   }
   // Personen staan uit: ook Wikipedia-artikelen over mensen eruit.
-  mergeIntoPool(INCLUDE_PEOPLE ? lists.flat() : lists.flat().filter((c) => !isPersonArticle(c)));
+  const noPeople = (l) => (INCLUDE_PEOPLE ? l : l.filter((c) => !isPersonArticle(c)));
+  mergeIntoPool(noPeople(lists.flat()));
+  // Weinig gevonden? Dan Engelstalige Wikipedia erbij (op de achtergrond, of erop wachten als er bijna niets is).
+  if (state.pool.length < 40) {
+    const enJob = geo('en')
+      .then((l) => gen === state.gen && mergeIntoPool(noPeople(l)))
+      .catch((e) => console.warn('Vlakbij: Engelstalige Wikipedia niet bereikbaar', e));
+    if (state.pool.length < 5) await enJob;
+  }
 
   // Personen komen erbij zodra Wikidata antwoordt (die query is soms traag).
   peopleJob

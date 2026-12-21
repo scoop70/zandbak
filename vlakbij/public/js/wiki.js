@@ -5,15 +5,52 @@ import { RADIUS_KM, GEOSEARCH_MAX_KM, haversineKm, scoreCandidate, cleanWikiExtr
 
 const TIMEOUT_MS = 12000;
 
-export async function getJson(url, { fetchImpl = fetch, headers = {}, timeout = TIMEOUT_MS } = {}) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeout);
-  try {
-    const res = await fetchImpl(url, { headers, signal: ctrl.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status} bij ${new URL(url).host}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Wikipedia geeft "429 Too Many Requests" bij een piek aan verzoeken. Daarom per host:
+// max. 2 tegelijk, minstens 200 ms tussen de starts, en bij 429/503 even wachten en opnieuw proberen.
+const hostQueues = new Map();
+function hostSlot(host) {
+  let q = hostQueues.get(host);
+  if (!q) hostQueues.set(host, (q = { active: 0, last: 0, waiting: [] }));
+  return q;
+}
+async function acquire(q, max = 2, gapMs = 200) {
+  while (q.active >= max) await new Promise((r) => q.waiting.push(r));
+  q.active++;
+  const wait = q.last + gapMs - Date.now();
+  q.last = Math.max(Date.now(), q.last + gapMs);
+  if (wait > 0) await sleep(wait);
+}
+function release(q) {
+  q.active--;
+  q.waiting.shift()?.();
+}
+
+export const RETRY_DELAYS_MS = [1500, 4000];
+
+export async function getJson(url, { fetchImpl = fetch, headers = {}, timeout = TIMEOUT_MS, retryDelays = RETRY_DELAYS_MS } = {}) {
+  const host = new URL(url).host;
+  const throttled = /(^|\.)wikipedia\.org$/.test(host);
+  for (let attempt = 0; ; attempt++) {
+    const q = throttled ? hostSlot(host) : null;
+    if (q) await acquire(q);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    let res;
+    try {
+      res = await fetchImpl(url, { headers, signal: ctrl.signal });
+      if (res.ok) return await res.json();
+    } finally {
+      clearTimeout(timer);
+      if (q) release(q);
+    }
+    if ((res.status === 429 || res.status === 503) && attempt < retryDelays.length) {
+      const ra = Number(res.headers?.get?.('retry-after'));
+      await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 8000) : retryDelays[attempt]);
+      continue;
+    }
+    throw Object.assign(new Error(`HTTP ${res.status} bij ${host}`), { status: res.status });
   }
 }
 
@@ -36,16 +73,24 @@ export function articleUrl(lang, title) {
 export async function wikiGeoCandidates(lang, center, opts = {}) {
   const pages = new Map();
   const circles = coverCenters(center);
-  // Max. 3 tegelijk: vriendelijk voor de Wikipedia-API.
-  for (let i = 0; i < circles.length; i += 3) {
-    const batch = await Promise.allSettled(circles.slice(i, i + 3).map((c) => geosearchCircle(lang, c, opts)));
-    if (i === 0 && batch[0].status === 'rejected') throw batch[0].reason; // middelpunt mislukt = echte fout
-    for (const r of batch) if (r.status === 'fulfilled') for (const p of r.value) {
+  // getJson verdeelt de verzoeken al over de tijd; het middelpunt eerst, dat is het belangrijkst.
+  const results = await Promise.allSettled(circles.map((c) => geosearchCircle(lang, c, opts)));
+  if (results[0].status === 'rejected') throw results[0].reason; // middelpunt mislukt = echte fout
+  let failed = 0;
+  for (const r of results) {
+    if (r.status !== 'fulfilled') {
+      failed++;
+      continue;
+    }
+    for (const p of r.value) {
       const prev = pages.get(p.pageid) || {};
       pages.set(p.pageid, { ...prev, ...p, coordinates: p.coordinates || prev.coordinates });
     }
   }
-  return toCandidates(lang, center, pages.values());
+  const out = toCandidates(lang, center, pages.values());
+  // Niet alle cirkels gelukt? Dan mag de app dit resultaat gebruiken, maar niet lang bewaren.
+  out.partial = failed > 0;
+  return out;
 }
 
 async function geosearchCircle(lang, center, opts) {
@@ -61,7 +106,7 @@ async function geosearchCircle(lang, center, opts) {
   };
   const pages = new Map();
   let cont = {};
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 2; round++) {
     const data = await getJson(apiUrl(lang, { ...params, ...cont }), opts);
     for (const p of data?.query?.pages || []) {
       const prev = pages.get(p.pageid) || {};

@@ -211,3 +211,29 @@ test('server: ongeldig OSM-object geeft 400', async () => {
   const r = await realFetch(`${base}/api/weetje`, { method: 'POST', body: JSON.stringify({ source: 'osm', osmType: 'area', osmId: 1 }) });
   assert.equal(r.status, 400);
 });
+
+test('getJson: wacht en probeert opnieuw bij 429, geeft het daarna op', async () => {
+  const { getJson } = await import('../public/js/wiki.js');
+  let n = 0;
+  const flaky = async () => (++n <= 2 ? new Response('druk', { status: 429 }) : jsonResponse({ ok: 1 }));
+  const r = await getJson('https://nl.wikipedia.org/w/api.php?x=1', { fetchImpl: flaky, retryDelays: [5, 5] });
+  assert.deepEqual([r.ok, n], [1, 3]);
+  n = 0;
+  const always = async () => (n++, new Response('druk', { status: 429 }));
+  await assert.rejects(getJson('https://nl.wikipedia.org/w/api.php?x=2', { fetchImpl: always, retryDelays: [5] }), /HTTP 429/);
+  assert.equal(n, 2);
+});
+
+test('geosearch: mislukte ringcirkel → resultaat gemarkeerd als "partial" (wordt niet lang bewaard)', async () => {
+  let calls = 0;
+  const someFail = async (url) => {
+    const u = new URL(url);
+    if (u.searchParams.get('generator') === 'geosearch' && ++calls === 3) return new Response('druk', { status: 500 });
+    return fakeFetch(url);
+  };
+  const list = await wikiGeoCandidates('nl', CENTER, { fetchImpl: someFail });
+  assert.ok(list.length > 0);
+  assert.equal(list.partial, true);
+  const full = await wikiGeoCandidates('nl', CENTER, { fetchImpl: fakeFetch });
+  assert.equal(full.partial, false);
+});
