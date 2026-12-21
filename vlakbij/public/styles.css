@@ -134,18 +134,19 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .caption { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; }
 
 .btn-copy {
-  margin: 0 0 14px;
+  margin: 16px 0 0;
   width: 100%;
   min-height: 50px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1.5px solid var(--ink);
-  background: var(--surface);
+  border: 1px solid #d9d6d0;
+  background: #ecebe8;
+  color: #3d3b38;
   border-radius: 14px;
   font-weight: 650;
   transition: transform .1s, background .2s, color .2s;
 }
 .btn-copy:active { transform: scale(.98); }
-.btn-copy.done { background: var(--ink); color: #fff; }
+.btn-copy.done { background: #8a8781; border-color: #8a8781; color: #fff; }
 
 .proof { margin-top: 14px; font-size: 14px; color: var(--muted); }
 .proof summary { cursor: pointer; font-weight: 600; }
