@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vlakbij – bijzondere weetjes om je heen</title>
+<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een kant-en-klare Instagram-tekst met emoji, hashtags en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f5f0,#14120f);--card:light-dark(#fff,#1f1c19);--ink:light-dark(#1d1b19,#f3efe9);
+  --muted:light-dark(#6f6a63,#a9a29a);--line:light-dark(#ebe6de,#34302b);--soft:light-dark(#faf8f4,#26221e);
+  --accent:#dd2a7b;--grad:linear-gradient(115deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);
+  --shadow:0 1px 2px rgba(40,30,20,.06),0 10px 30px -12px rgba(40,30,20,.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
+.app{max-width:560px;margin:0 auto;padding:20px 16px 130px}
+h1{margin:0;font-weight:800;font-size:32px;line-height:1.05;letter-spacing:.14em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}
+.tag{margin:6px 0 16px;color:var(--muted)}
+form.loc{display:flex;gap:8px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 12px;box-shadow:var(--shadow)}
+form.loc svg{width:26px;height:26px;fill:var(--accent);align-self:center}
+form.loc input{flex:1;border:0;background:none;font-size:17px;font-weight:600;padding:8px 4px;outline:none}
+form.loc button{border:0;border-radius:13px;padding:0 16px;background:var(--ink);color:var(--bg);font-weight:650;min-height:46px}
+form.loc:focus-within{border-color:var(--accent)}
+.sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 4px 0;font-size:13px;color:var(--muted)}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.recent button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+main{margin-top:16px}
+.post{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;animation:rise .35s ease-out}
+.head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--grad)}
+.who{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.who strong{font-size:14px}.who span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e9f6ee;color:#1f7a45;white-space:nowrap}
+.badge.legende{background:#f1eafc;color:#6a3bb5}.badge.onzeker{background:#fff3df;color:#9a5b00}.badge.persoon{background:#e8f1fd;color:#23599e}
+.hero{aspect-ratio:21/9;min-height:130px;background:var(--grad);display:flex;align-items:flex-end;padding:18px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 0 28px rgba(255,255,255,.08),0 0 0 60px rgba(255,255,255,.05)}
+.hero p{margin:0;font-weight:750;font-size:clamp(22px,6vw,30px);line-height:1.12;text-shadow:0 2px 12px rgba(0,0,0,.18);position:relative}
+.body{padding:16px 18px 18px}
+.cap{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.copy{margin-top:16px;width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:var(--card);border-radius:14px;font-weight:650}
+.copy.done{background:var(--ink);color:var(--bg)}
+.meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}
+.meta a{text-underline-offset:2px}
+.warn{color:#9a5b00}
+.box{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:28px 22px;text-align:center}
+.box h2{margin:6px 0 8px;font-size:19px}.box p{margin:0 0 6px;color:var(--muted)}
+.box .big{font-size:38px}
+.radar{width:86px;height:86px;margin:4px auto 16px;border-radius:50%;position:relative;background:radial-gradient(circle,#fde3ef 0 30%,transparent 31%)}
+.radar::before,.radar::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:ping 2s ease-out infinite}
+.radar::after{animation-delay:1s}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.again{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:528px;margin:0 auto;min-height:58px;border:0;border-radius:18px;background:var(--grad);color:#fff;font-size:18px;font-weight:750;box-shadow:0 12px 24px -10px rgba(221,42,123,.55)}
+.again:disabled{opacity:.5;cursor:default}
+.again svg{width:22px;height:22px}.again.busy svg{animation:spin 1s linear infinite}
+.foot{margin:8px 0 0;text-align:center;font-size:11.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>VLAKBIJ</h1>
+  <p class="tag">Ontdek de bijzondere verhalen om je heen.</p>
+  <form class="loc" id="locForm">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 6.1 11.4 6.4 11.7a.8.8 0 0 0 1.2 0c.3-.3 6.4-6.6 6.4-11.7a7 7 0 0 0-7-7Zm0 9.7a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4Z"/></svg>
+    <input id="place" name="place" placeholder="Waar ben je? Bijv. Lelystad" autocomplete="off" enterkeyhint="search" aria-label="Plaatsnaam">
+    <button type="submit">Zoek</button>
+  </form>
+  <div class="sub"><span id="where">Zoekradius: 10 km</span><span>Typ je plaats (GPS werkt niet in deze weergave)</span></div>
+  <div class="recent" id="recent"></div>
+  <main id="stage" aria-live="polite">
+    <section class="box"><div class="big">🧭</div><h2>Waar ben je nu?</h2><p>Typ een plaats, dorp of wijk. Vlakbij zoekt op het web naar verrassende verhalen binnen ongeveer 10 km.</p></section>
+  </main>
+</div>
+<div class="bar">
+  <button class="again" id="again" type="button" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3Z"/></svg>Opnieuw
+  </button>
+  <p class="foot" id="foot">Weetjes gezocht met Claude + webzoeken · bron bij elk weetje</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+{
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), again = $('again'), input = $('place');
+const RECENT_KEY = 'vlakbij:recent', SEEN_KEY = 'vlakbij:seen';
+const KIND = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon' };
+const STEPS = ['Het web doorzoeken…', 'Archieven en erfgoedsites bekijken…', 'Onbekende verhalen selecteren…', 'Bronnen controleren…', 'Instagram-teksten schrijven…'];
+
+let st = { place: '', queue: [], current: null };
+let sample = null, canSearch = false, busy = false, loading = null;
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const seenFor = (p) => store.get(SEEN_KEY, {})[p.toLowerCase()] || [];
+function addSeen(p, title) {
+  const all = store.get(SEEN_KEY, {});
+  const k = p.toLowerCase();
+  all[k] = [...new Set([...(all[k] || []), title])].slice(-60);
+  store.set(SEEN_KEY, all);
+}
+
+let tt;
+function toast(msg, ms = 2200) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function box(emoji, title, text, btn) {
+  stage.innerHTML = '<section class="box"><div class="big"></div><h2></h2><p></p></section>';
+  const b = stage.firstElementChild;
+  b.querySelector('.big').textContent = emoji;
+  b.querySelector('h2').textContent = title;
+  b.querySelector('p').textContent = text;
+  if (btn) {
+    const x = document.createElement('button');
+    x.className = 'copy'; x.type = 'button'; x.textContent = btn.label;
+    x.addEventListener('click', btn.run); b.appendChild(x);
+  }
+}
+
+function loadingView(place) {
+  stage.innerHTML = '<section class="box"><div class="radar"></div><h2></h2><p></p><p style="font-size:13px"></p></section>';
+  const b = stage.firstElementChild, h = b.querySelector('h2'), ps = b.querySelectorAll('p');
+  h.textContent = STEPS[0];
+  ps[0].textContent = `Rond ${place} · straal ±10 km`;
+  const t0 = Date.now();
+  const iv = setInterval(() => {
+    if (!b.isConnected) return clearInterval(iv);
+    const s = Math.round((Date.now() - t0) / 1000);
+    h.textContent = STEPS[Math.min(STEPS.length - 1, Math.floor(s / 9))];
+    ps[1].textContent = `${s} s · goed zoeken kost even tijd`;
+  }, 1000);
+}
+
+function renderRecent() {
+  const r = $('recent'); r.innerHTML = '';
+  for (const p of store.get(RECENT_KEY, []).slice(0, 5)) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = p;
+    b.addEventListener('click', () => { input.value = p; start(p); });
+    r.appendChild(b);
+  }
+}
+
+function prompt(place, avoid) {
+  return `Je bent onderzoeker en redacteur van "Vlakbij", een app die mensen verrast met bijzondere weetjes over hun directe omgeving.
+
+Locatie van de gebruiker: "${place}". Zoekgebied: binnen ongeveer 10 km van deze plek.
+
+OPDRACHT
+Zoek op het web naar 4 verschillende, VERRASSENDE en weinig bekende weetjes die écht aan een plek binnen ~10 km gekoppeld zijn. Denk aan: opmerkelijke historische gebeurtenissen, verdwenen of verborgen plekken, vreemde of grappige lokale voorvallen, bijzondere personen die hier geboren zijn of woonden, ongewone straatnamen, records en primeurs, bijzondere natuur, dieren en planten, water en landschap, lokale legendes en volksverhalen. Vermijd de bekende toeristische highlights en algemene weetjes die niets met deze plek te maken hebben. Varieer in onderwerp.
+${avoid.length ? `Deze onderwerpen zijn al getoond, kies iets anders: ${avoid.map((a) => `"${a}"`).join(', ')}.` : ''}
+
+BETROUWBAARHEID (heel belangrijk)
+- Gebruik alleen informatie die je via webzoeken in een betrouwbare bron hebt gevonden (bijv. Wikipedia, gemeente, provincie, Rijksdienst voor het Cultureel Erfgoed, archieven, historische verenigingen, regionale omroep of krant, natuurorganisaties).
+- Verzin nooit feiten, jaartallen, namen of getallen. Weet je iets niet zeker, laat het weg.
+- "kind": "feit" (bewezen), "onzeker" (bron is niet zeker: formuleer dan ook voorzichtig), "legende" (sage/volksverhaal: maak in de tekst duidelijk dat het een legende is), "persoon" (over iemand die hier geboren is of woonde).
+- "source_url" is de exacte URL van de pagina waar het feit staat, zoals gevonden bij het zoeken.
+
+INSTAGRAM-TEKST ("caption"), Nederlands, 50–100 woorden exclusief hashtags:
+- Pakkende openingszin, gevarieerd, bijv. "Hier vlakbij ${place} ligt een plek met een bijzonder verhaal…", "Wist je dat hier, op nog geen paar kilometer afstand…", "Je loopt er misschien dagelijks langs, maar wist je dat…", "Wat veel mensen niet weten over deze plek…".
+- Noem de plaatsnaam of locatie, vertel het verrassende feit met een leuke twist, vlot en enthousiast, 2–4 passende emoji's.
+- Eventueel een korte vraag die reacties uitlokt.
+- Sluit af met een witregel en 3–5 relevante hashtags op één regel.
+
+ANTWOORD: uitsluitend JSON, zonder uitleg ervoor of erna, in deze vorm:
+{"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon","caption":"...","source_name":"naam van de bron","source_url":"https://..."}]}`;
+}
+
+function parseJson(text) {
+  const s = text.indexOf('{'), e = text.lastIndexOf('}');
+  if (s < 0 || e < s) throw new Error('geen JSON');
+  return JSON.parse(text.slice(s, e + 1));
+}
+
+const norm = (u) => { try { const x = new URL(u); return (x.host.replace(/^www\./, '') + x.pathname.replace(/\/$/, '')).toLowerCase(); } catch { return ''; } };
+
+async function fetchBatch(place) {
+  const res = await sample(prompt(place, seenFor(place)), { webSearch: canSearch, modelTier: 'default' });
+  const data = parseJson(res.text || '');
+  const found = new Set((res.sources || []).map((s) => norm(s.url)));
+  const hosts = new Set((res.sources || []).map((s) => { try { return new URL(s.url).host; } catch { return ''; } }));
+  return (data.weetjes || [])
+    .filter((w) => w && w.caption && w.title)
+    .map((w) => {
+      const url = /^https:\/\//.test(w.source_url || '') ? w.source_url : '';
+      let host = ''; try { host = new URL(url).host; } catch {}
+      return {
+        ...w, source_url: url,
+        checked: canSearch && url ? (found.has(norm(url)) ? 'exact' : hosts.has(host) ? 'site' : 'no') : 'no',
+        kind: KIND[w.kind] ? w.kind : 'feit',
+      };
+    })
+    .filter((w) => !seenFor(place).includes(w.title));
+}
+
+function fullText(w) {
+  return `${w.caption}${w.source_url ? `\n\nBron: ${w.source_name || new URL(w.source_url).host}` : ''}`;
+}
+
+function renderPost(w) {
+  stage.innerHTML = `<article class="post">
+    <div class="head"><span class="av">V</span><span class="who"><strong>vlakbij</strong><span class="loc"></span></span><span class="badge"></span></div>
+    <div class="hero"><p class="hl"></p></div>
+    <div class="body"><p class="cap"></p>
+      <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1Zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16h-9V7h9v14Z"/></svg><span>Kopieer tekst</span></button>
+      <div class="meta"><span class="m1"></span><a class="map" target="_blank" rel="noopener">Bekijk op kaart (OpenStreetMap)</a><span class="m2"></span></div>
+    </div></article>`;
+  const q = (s) => stage.querySelector(s);
+  const dist = Number.isFinite(w.distance_km) ? ` · ca. ${String(Math.round(w.distance_km * 10) / 10).replace('.', ',')} km` : '';
+  q('.loc').textContent = `${w.location || st.place}${dist}`;
+  const b = q('.badge'); b.textContent = KIND[w.kind]; b.classList.add(w.kind);
+  q('.hl').textContent = w.headline || w.title;
+  q('.cap').textContent = w.caption;
+  q('.m1').textContent = `📍 ${w.title} – ${w.location || st.place}${dist ? `${dist} van ${st.place}` : ''}`;
+  q('.map').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${w.title}, ${w.location || st.place}`)}`;
+  const m2 = q('.m2');
+  if (w.source_url) {
+    const a = document.createElement('a');
+    a.href = w.source_url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = `Bron: ${w.source_name || new URL(w.source_url).host}`;
+    m2.appendChild(a);
+    const note = document.createElement('span');
+    note.textContent = w.checked === 'exact' ? ' ✓ gevonden bij het zoeken' : w.checked === 'site' ? ' ✓ website gevonden bij het zoeken' : ' · niet gecontroleerd, check de bron';
+    if (w.checked === 'no') note.className = 'warn';
+    m2.appendChild(note);
+  } else {
+    m2.className = 'warn'; m2.textContent = 'Geen bron gevonden – controleer dit weetje voordat je het deelt.';
+  }
+  const btn = q('.copy');
+  btn.addEventListener('click', () => copy(fullText(w), btn));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function copy(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  if (!ok) return toast('Kopiëren lukte niet – houd de tekst ingedrukt om te selecteren.', 3500);
+  toast('Tekst gekopieerd!');
+  const l = btn.querySelector('span'); btn.classList.add('done'); l.textContent = 'Gekopieerd ✓';
+  setTimeout(() => { btn.classList.remove('done'); l.textContent = 'Kopieer tekst'; }, 1800);
+}
+
+function setBusy(b) { busy = b; again.disabled = b || !st.place; again.classList.toggle('busy', b); }
+
+function refill(place) {
+  if (!loading) loading = fetchBatch(place).finally(() => { loading = null; });
+  return loading;
+}
+
+async function next() {
+  if (!st.place || busy) return;
+  if (!sample) return toast('Even geduld, Vlakbij wordt nog geladen…');
+  const place = st.place;
+  setBusy(true);
+  try {
+    if (!st.queue.length) {
+      loadingView(place);
+      let got = [];
+      for (let i = 0; i < 2 && !got.length; i++) got = await refill(place);
+      if (place !== st.place) return;
+      st.queue.push(...got);
+    }
+    const w = st.queue.shift();
+    if (!w) return box('🏝️', 'Geen nieuwe verhalen gevonden', 'Probeer een nabijgelegen dorp of wijk, of iets later opnieuw.');
+    st.current = w; addSeen(place, w.title); renderPost(w); save();
+    if (st.queue.length < 2) refill(place).then((g) => { if (place === st.place) { st.queue.push(...g.filter((x) => !st.queue.some((y) => y.title === x.title))); save(); } }).catch(() => {});
+  } catch (e) {
+    console.error(e);
+    if (e?.code === 'rate_limited') box('⏳', 'Even rustig aan', 'Je hebt veel weetjes opgevraagd. Probeer het over een paar minuten opnieuw.');
+    else if (e?.code === 'not_granted') box('🔒', 'Geen toestemming', 'Vlakbij heeft toestemming nodig om Claude te gebruiken. Herlaad de pagina en sta het toe.');
+    else box('🔎', 'Dat lukte even niet', 'Het zoeken gaf geen bruikbaar resultaat. Probeer het nog eens.', { label: 'Probeer opnieuw', run: next });
+  } finally { if (place === st.place) setBusy(false); }
+}
+
+function start(place) {
+  place = place.trim().replace(/\s+/g, ' ').slice(0, 80);
+  if (place.length < 2) return;
+  st = { place, queue: [], current: null };
+  loading = null;
+  $('where').textContent = `📍 ${place} · zoekradius 10 km`;
+  store.set(RECENT_KEY, [place, ...store.get(RECENT_KEY, []).filter((p) => p.toLowerCase() !== place.toLowerCase())].slice(0, 6));
+  renderRecent();
+  input.blur();
+  busy = false;
+  next();
+}
+
+function save() { window.claude?.hot?.snapshot?.(() => ({ st })); }
+
+$('locForm').addEventListener('submit', (e) => { e.preventDefault(); start(input.value); });
+again.addEventListener('click', next);
+renderRecent();
+
+function boot(d) {
+  if (d?.st?.place) {
+    st = d.st; input.value = st.place;
+    $('where').textContent = `📍 ${st.place} · zoekradius 10 km`;
+    if (st.current) renderPost(st.current);
+    again.disabled = false;
+  }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+
+(async () => {
+  sample = await window.claude?.use?.('sample');
+  if (!sample) {
+    box('🔌', 'Zoeken niet beschikbaar', 'Deze weergave kan Claude niet aanroepen. Open Vlakbij op claude.ai, ingelogd met je account.');
+    $('locForm').querySelector('button').disabled = true;
+    return;
+  }
+  try { canSearch = Boolean((await sample.limits())?.webSearch); } catch {}
+  if (!canSearch) $('foot').textContent = 'Let op: webzoeken is hier niet beschikbaar – weetjes komen dan uit Claude\'s kennis, controleer ze.';
+})();
+}
+</script>
+</body>
+</html>
