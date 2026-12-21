@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vlakbij – bijzondere weetjes om je heen</title>
-<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een korte, pakkende tekst met emoji en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
+<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een korte, pakkende tekst met emoji en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Tussendoor tipt de app ook bijzondere horeca- en uitgaansplekken, met hun beoordeling en eventuele Michelinsterren. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f7f5f0,#14120f);--card:light-dark(#fff,#1f1c19);--ink:light-dark(#1d1b19,#f3efe9);
@@ -36,7 +36,12 @@ main{margin-top:16px}
 .who{flex:1;display:flex;flex-direction:column;line-height:1.25}
 .who strong{font-size:14px}.who span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e9f6ee;color:#1f7a45;white-space:nowrap}
-.badge.legende{background:#f1eafc;color:#6a3bb5}.badge.onzeker{background:#fff3df;color:#9a5b00}.badge.persoon{background:#e8f1fd;color:#23599e}
+.badge.legende{background:#f1eafc;color:#6a3bb5}.badge.onzeker{background:#fff3df;color:#9a5b00}.badge.persoon{background:#e8f1fd;color:#23599e}.badge.horeca{background:#fde8ee;color:#b0224f}
+.rating{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.rating b{color:var(--ink);font-size:17px}
+.stars{position:relative;display:inline-block;font-size:18px;line-height:1;letter-spacing:2px;color:light-dark(#e4ded5,#45403a)}
+.stars::before{content:'★★★★★'}.stars i{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:#f5a524;font-style:normal}.stars i::before{content:'★★★★★'}
+.mich{background:#b0224f;color:#fff;border-radius:99px;padding:3px 10px;font-weight:700;font-size:12.5px}
 .hero{aspect-ratio:21/9;min-height:130px;background:var(--grad);display:flex;align-items:flex-end;padding:18px;color:#fff;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 0 28px rgba(255,255,255,.08),0 0 0 60px rgba(255,255,255,.05)}
 .hero p{margin:0;font-weight:750;font-size:clamp(22px,6vw,30px);line-height:1.12;text-shadow:0 2px 12px rgba(0,0,0,.18);position:relative}
@@ -95,7 +100,7 @@ main{margin-top:16px}
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), again = $('again'), input = $('place');
 const RECENT_KEY = 'vlakbij:recent', SEEN_KEY = 'vlakbij:seen';
-const KIND = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon' };
+const KIND = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon', horeca: 'Uitgaan' };
 const STEPS = ['Het web doorzoeken…', 'Archieven en erfgoedsites bekijken…', 'Onbekende verhalen selecteren…', 'Bronnen controleren…', 'Verhalen schrijven…'];
 
 let st = { place: '', queue: [], current: null };
@@ -162,12 +167,14 @@ Locatie van de gebruiker: "${place}". Zoekgebied: binnen ongeveer 10 km van deze
 
 OPDRACHT
 Zoek op het web naar 4 verschillende, VERRASSENDE en weinig bekende weetjes die écht aan een plek binnen ~10 km gekoppeld zijn. Denk aan: opmerkelijke historische gebeurtenissen, verdwenen of verborgen plekken, vreemde of grappige lokale voorvallen, bijzondere personen die hier geboren zijn of woonden, ongewone straatnamen, records en primeurs, bijzondere natuur, dieren en planten, water en landschap, lokale legendes en volksverhalen. Vermijd de bekende toeristische highlights en algemene weetjes die niets met deze plek te maken hebben. Varieer in onderwerp.
+Maak precies 1 van de 4 een BIJZONDERE UITGAANS- OF HORECAPLEK binnen ~10 km: geen gewone keten, maar iets met een verhaal of een opvallend kenmerk (bijv. een restaurant met Michelinster, een café in een molen of op een schip, het oudste café van de streek, een lokale brouwerij of stokerij, een bijzondere strandtent, theehuis, wijngaard met proeverij, een opmerkelijke club of muziekkroeg). Kies alleen plekken die volgens je bronnen nu nog open zijn.
 ${avoid.length ? `Deze onderwerpen zijn al getoond, kies iets anders: ${avoid.map((a) => `"${a}"`).join(', ')}.` : ''}
 
 BETROUWBAARHEID (heel belangrijk)
 - Gebruik alleen informatie die je via webzoeken in een betrouwbare bron hebt gevonden (bijv. Wikipedia, gemeente, provincie, Rijksdienst voor het Cultureel Erfgoed, archieven, historische verenigingen, regionale omroep of krant, natuurorganisaties).
 - Verzin nooit feiten, jaartallen, namen of getallen. Weet je iets niet zeker, laat het weg.
-- "kind": "feit" (bewezen), "onzeker" (bron is niet zeker: formuleer dan ook voorzichtig), "legende" (sage/volksverhaal: maak in de tekst duidelijk dat het een legende is), "persoon" (over iemand die hier geboren is of woonde).
+- "kind": "feit" (bewezen), "onzeker" (bron is niet zeker: formuleer dan ook voorzichtig), "legende" (sage/volksverhaal: maak in de tekst duidelijk dat het een legende is), "persoon" (over iemand die hier geboren is of woonde), "horeca" (de uitgaans- of horecaplek).
+- Voor "horeca": vul "rating" (het gemiddelde cijfer), "rating_scale" (5 of 10), "rating_count" (aantal beoordelingen) en "rating_source" (bijv. Google, Tripadvisor, TheFork) ALLEEN in met waarden die je letterlijk bij het zoeken hebt gevonden; anders null. "michelin_stars": 1, 2 of 3 als de plek volgens de Michelingids sterren heeft, anders null. Noem de rating of de sterren ook kort in de tekst als je ze gevonden hebt. Voor andere soorten zijn deze velden null.
 - "source_url" is de exacte URL van de pagina waar het feit staat, zoals gevonden bij het zoeken.
 
 TEKST ("caption"), Nederlands, 50–100 woorden:
@@ -176,7 +183,7 @@ TEKST ("caption"), Nederlands, 50–100 woorden:
 - GEEN hashtags, GEEN afsluitende vraag aan de lezer, en geen opmerking als "klaar voor Instagram". Eindig gewoon met het verhaal.
 
 ANTWOORD: uitsluitend JSON, zonder uitleg ervoor of erna, in deze vorm:
-{"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon","caption":"...","source_name":"naam van de bron","source_url":"https://..."}]}`;
+{"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon|horeca","caption":"...","rating":getal of null,"rating_scale":5 of 10 of null,"rating_count":getal of null,"rating_source":"tekst of null","michelin_stars":getal of null,"source_name":"naam van de bron","source_url":"https://..."}]}`;
 }
 
 function parseJson(text) {
@@ -217,9 +224,33 @@ async function fetchBatch(place) {
         ...w, caption: cleanCaption(w.caption), source_url: url,
         checked: canSearch && url ? (found.has(norm(url)) ? 'exact' : hosts.has(host) ? 'site' : 'no') : 'no',
         kind: KIND[w.kind] ? w.kind : 'feit',
+        rating: cleanRating(w),
       };
     })
     .filter((w) => !seenFor(place).includes(w.title));
+}
+
+// Alleen plausibele ratings tonen; alles wat niet klopt wordt weggelaten.
+function cleanRating(w) {
+  const scale = Number(w.rating_scale) === 10 ? 10 : 5;
+  const r = Number(w.rating);
+  const n = Math.round(Number(w.rating_count));
+  const m = Math.round(Number(w.michelin_stars));
+  const out = {
+    value: Number.isFinite(r) && r > 0 && r <= scale ? r : null,
+    scale,
+    count: Number.isFinite(n) && n > 0 ? n : null,
+    source: typeof w.rating_source === 'string' ? w.rating_source.slice(0, 40) : '',
+    michelin: m >= 1 && m <= 3 ? m : null,
+  };
+  return out.value || out.michelin ? out : null;
+}
+
+const nl = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
 }
 
 function fullText(w) {
@@ -230,7 +261,7 @@ function renderPost(w) {
   stage.innerHTML = `<article class="post">
     <div class="head"><span class="av">V</span><span class="who"><strong>vlakbij</strong><span class="loc"></span></span><span class="badge"></span></div>
     <div class="hero"><p class="hl"></p></div>
-    <div class="body"><p class="cap"></p>
+    <div class="body"><div class="rating" hidden></div><p class="cap"></p>
       <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1Zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16h-9V7h9v14Z"/></svg><span>Kopieer tekst</span></button>
       <div class="meta"><span class="m1"></span><a class="map" target="_blank" rel="noopener">Bekijk op kaart (OpenStreetMap)</a><span class="m2"></span></div>
     </div></article>`;
@@ -240,6 +271,26 @@ function renderPost(w) {
   const b = q('.badge'); b.textContent = KIND[w.kind]; b.classList.add(w.kind);
   q('.hl').textContent = w.headline || w.title;
   q('.cap').textContent = w.caption;
+  if (w.rating) {
+    const r = w.rating, box = q('.rating');
+    if (r.value) {
+      const stars = document.createElement('span');
+      stars.className = 'stars'; stars.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('i'); fill.style.width = `${(r.value / r.scale) * 100}%`;
+      stars.appendChild(fill);
+      const val = document.createElement('b'); val.textContent = `${nl(r.value, 1)}${r.scale === 10 ? '/10' : ''}`;
+      const info = document.createElement('span');
+      info.textContent = [r.count ? `${nl(r.count)} beoordelingen` : '', r.source ? `volgens ${r.source}` : ''].filter(Boolean).join(' · ');
+      box.append(stars, val, info);
+      box.setAttribute('aria-label', `Beoordeling ${nl(r.value, 1)} van ${r.scale}`);
+    }
+    if (r.michelin) {
+      const m = document.createElement('span');
+      m.className = 'mich'; m.textContent = `${r.michelin} Michelinster${r.michelin > 1 ? 'ren' : ''}`;
+      box.appendChild(m);
+    }
+    box.hidden = false;
+  }
   q('.m1').textContent = `📍 ${w.title} – ${w.location || st.place}${dist ? `${dist} van ${st.place}` : ''}`;
   q('.map').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${w.title}, ${w.location || st.place}`)}`;
   const m2 = q('.m2');
@@ -293,12 +344,12 @@ async function next() {
       let got = [];
       for (let i = 0; i < 2 && !got.length; i++) got = await refill(place);
       if (place !== st.place) return;
-      st.queue.push(...got);
+      st.queue.push(...shuffle(got));
     }
     const w = st.queue.shift();
     if (!w) return box('🏝️', 'Geen nieuwe verhalen gevonden', 'Probeer een nabijgelegen dorp of wijk, of iets later opnieuw.');
     st.current = w; addSeen(place, w.title); renderPost(w); save();
-    if (st.queue.length < 2) refill(place).then((g) => { if (place === st.place) { st.queue.push(...g.filter((x) => !st.queue.some((y) => y.title === x.title))); save(); } }).catch(() => {});
+    if (st.queue.length < 2) refill(place).then((g) => { if (place === st.place) { st.queue.push(...shuffle(g).filter((x) => !st.queue.some((y) => y.title === x.title))); save(); } }).catch(() => {});
   } catch (e) {
     console.error(e);
     if (e?.code === 'rate_limited') box('⏳', 'Even rustig aan', 'Je hebt veel weetjes opgevraagd. Probeer het over een paar minuten opnieuw.');
