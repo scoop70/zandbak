@@ -22,6 +22,7 @@ GPS (Geolocation API)
   └─► Nominatim reverse geocoding ............ plaats/wijk bovenaan
   └─► Wikipedia geosearch (nl + lokale taal + en, r = 10 km, max 500 per taal)
   └─► Wikidata SPARQL wikibase:around ......... personen geboren in plaatsen binnen 10 km
+  └─► OpenStreetMap Overpass (around:10000) .... bijzondere horeca/uitgaansplekken (± 1 op 4 weetjes)
         │
         ▼
   Kandidaten scoren (verrassing ↑, saaie onderwerpen zoals stations/sportclubs/lijsten ↓,
@@ -35,6 +36,26 @@ GPS (Geolocation API)
   Controle: het "citaat" dat Claude opgeeft moet letterlijk in de bron staan,
   anders wordt het weetje afgekeurd en volgt de volgende kandidaat
 ```
+
+### Uitgaanstips uit OpenStreetMap
+Overpass-query (straal 10 km, ketens met `brand`/`brand:wikidata` eruit):
+`amenity ∈ {restaurant, cafe, bar, pub, biergarten, nightclub}`, `craft ∈ {brewery, distillery, winery}` en `microbrewery=yes`.
+
+Een plek komt alleen in aanmerking als hij **bijzonder** is volgens de tags (score ≥ 2,5):
+
+| Kenmerk (OSM-tag) | Punten |
+|---|---|
+| `wikipedia` / `wikidata` | +4 |
+| `ref:rce` (rijksmonument) of `heritage` | +3 |
+| bijzonder gebouw: `building`/`man_made`/`historic` = molen, kerk, kapel, fort, kasteel, vuurtoren, watertoren, schip, station, boerderij … of `floating=yes` | +3 |
+| `start_date` vóór 1900 (+2) of vóór 1950 (+1) | +1/+2 |
+| `craft=brewery/distillery/winery`, `microbrewery=yes` | +2 |
+| naam met molen/fort/sluis/veer/herberg/oude … | +1,5 |
+
+Heeft de plek een `wikipedia`-tag, dan is dat artikel de brontekst; anders schrijft Claude alleen op basis van de
+OSM-gegevens (de server haalt het object zelf op via Overpass). **OpenStreetMap bevat geen beoordelingen of
+Michelinsterren**; de kaart toont soort, keuken, openingstijden en website uit OSM. De artifact-versie
+(`artifact/`) zoekt wél ratings via Claude-webzoeken.
 
 ### Betrouwbaarheid
 - **Alleen de brontekst**: het model krijgt uitsluitend het Wikipedia-artikel en mag niets toevoegen.
@@ -52,6 +73,7 @@ GPS (Geolocation API)
 | Personen (Wikidata) per cel | browser | 7 dagen |
 | Artikeltekst | browser 1 dag, server 1 dag | |
 | Plaatsnamen (Nominatim) | browser 30 dagen, server 7 dagen | max. 1 verzoek/s naar Nominatim |
+| Horeca (Overpass) per cel | browser | 3 dagen; server max. 1 verzoek/s naar Overpass |
 | Gemaakte weetjes | server | 7 dagen |
 | Rate limit | server | 20 weetjes/min per IP, 30 geocodes/min per IP |
 
@@ -83,6 +105,7 @@ public/index.html    interface
 public/styles.css    vormgeving (mobile-first)
 public/js/app.js     app-logica: locatie, kandidaten, weetjes, kopiëren
 public/js/wiki.js    bronnen: Wikipedia, Wikidata (browser + Node)
+public/js/osm.js     bron: OpenStreetMap/Overpass – bijzondere horeca, scoring, feitentekst
 public/js/core.js    pure functies: afstand, scoring, tekst, sjabloon, verificatie
 public/js/store.js   localStorage-cache en "al gezien"-lijst
 test/                node:test, met nagebootste bronnen en een nagebootste Claude

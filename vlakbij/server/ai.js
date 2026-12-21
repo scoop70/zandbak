@@ -24,7 +24,7 @@ export function aiConfigured() {
 
 const SYSTEM = `Je bent de redacteur van "Vlakbij", een app die mensen verrast met bijzondere weetjes over hun directe omgeving (binnen 10 km).
 
-Je krijgt de tekst van één Wikipedia-artikel. Jouw taak:
+Je krijgt de tekst van één Wikipedia-artikel, of de gegevens van één plek uit OpenStreetMap. Jouw taak:
 1. Kies uit de brontekst het ENE meest verrassende, plaatsgebonden weetje: iets waarvan een lokale bewoner denkt "Wauw, dat wist ik niet, en dat is gewoon hier vlakbij!". Denk aan opmerkelijke gebeurtenissen, vreemde details, records, verdwenen plekken, bijzondere personen, natuur of lokale eigenaardigheden. Vermijd saaie basisfeiten (inwonertal, oppervlakte, stichtingsjaar zonder twist) en de meest voor de hand liggende toeristische kenmerken.
 2. Gebruik UITSLUITEND informatie die letterlijk in de brontekst staat. Voeg nooit feiten, jaartallen, namen, getallen, oorzaken of details toe uit eigen kennis. Overdrijf niet en trek geen conclusies die de bron niet trekt.
 3. Bepaal de betrouwbaarheid:
@@ -72,7 +72,7 @@ export class AiError extends Error {
   }
 }
 
-export async function makeWeetje({ article, placeName, distanceKm, personPlace }) {
+export async function makeWeetje({ article, placeName, distanceKm, personPlace, horeca = false }) {
   const opener = OPENER_STYLES[Math.floor(Math.random() * OPENER_STYLES.length)];
   const context = [
     `Huidige locatie van de gebruiker: ${placeName || 'onbekend'}`,
@@ -80,6 +80,12 @@ export async function makeWeetje({ article, placeName, distanceKm, personPlace }
     distanceKm != null ? `Afstand vanaf de gebruiker: ${formatDistance(distanceKm)}` : null,
     personPlace
       ? `Dit artikel gaat over een persoon die volgens Wikidata geboren is in ${personPlace} (binnen 10 km). Verbind het weetje met die plek.`
+      : null,
+    horeca
+      ? 'Dit is een bijzondere horeca- of uitgaansplek: schrijf het als uitgaanstip en vertel wat de plek bijzonder maakt. Verzin GEEN menu, gerechten, prijzen, sfeer, beoordelingen of sterren: gebruik alleen wat in de brontekst staat.'
+      : null,
+    article.osm
+      ? 'De brontekst bestaat uit gegevens uit OpenStreetMap. Kopieer voor "quote" de regel(s) uit de brontekst waarop het weetje rust.'
       : null,
     `Openingssuggestie: ${opener}`,
   ]
@@ -124,7 +130,7 @@ export async function makeWeetje({ article, placeName, distanceKm, personPlace }
     headline: String(out.headline || '').trim(),
     fact: String(out.fact || '').trim(),
     quote: String(out.quote || '').trim(),
-    kind: personPlace && out.kind === 'feit' ? 'persoon' : out.kind,
+    kind: out.kind === 'legende' || out.kind === 'onzeker' ? out.kind : horeca ? 'horeca' : personPlace ? 'persoon' : out.kind,
     caption: cleanCaption(out.caption),
     words: wordCount(cleanCaption(out.caption)),
     verified,

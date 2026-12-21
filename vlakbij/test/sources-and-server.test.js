@@ -48,6 +48,9 @@ function fakeFetch(url) {
       },
     });
   }
+  if (u.host === 'overpass-api.de') {
+    return jsonResponse({ elements: [{ type: 'node', id: 77, lat: 52.5, lon: 5.5, tags: { amenity: 'restaurant', name: 'De Proefmolen', building: 'windmill', 'ref:rce': '12345', start_date: '1850' } }] });
+  }
   if (u.host === 'nominatim.openstreetmap.org') {
     return jsonResponse({ name: 'Proefland', address: { village: 'Proefland', country_code: 'nl' } });
   }
@@ -98,6 +101,7 @@ before(async () => {
         create: async (req) => {
           lastRequest = req;
           const verzonnen = req.messages[0].content.includes('VERZIN');
+          const osm = req.messages[0].content.includes('OpenStreetMap');
           return {
             model: req.model,
             stop_reason: 'end_turn',
@@ -110,6 +114,8 @@ before(async () => {
                   fact: 'Bij een dijkdoorbraak in 1421 verdween een gehucht.',
                   quote: verzonnen
                     ? 'In 1421 landden hier buitenaardse wezens.'
+                    : osm
+                    ? 'Bijzonder volgens OpenStreetMap: rijksmonument (monumentnummer 12345); zit in een molen'
                     : 'Het water ontstond in 1421 tijdens een dijkdoorbraak, waarbij volgens de bronnen een heel gehucht verdween.',
                   kind: 'feit',
                   caption: 'Wist je dat hier, vlakbij Proefland… 🌊\n\nTekst.\n\n#vlakbij #proefland #geschiedenis',
@@ -183,4 +189,25 @@ test('server: ongeldige invoer geeft 400', async () => {
 test('server: reverse geocoding via proxy', async () => {
   const j = await (await realFetch(`${base}/api/geocode/reverse?lat=52.5&lon=5.5`)).json();
   assert.equal(j.address.village, 'Proefland');
+});
+
+test('server: uitgaanstip uit OpenStreetMap (server haalt OSM-object zelf op)', async () => {
+  const r = await realFetch(`${base}/api/weetje`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'osm', osmType: 'node', osmId: 77, placeName: 'Proefland', distanceKm: 0.4 }),
+  });
+  const j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.equal(j.usable, true);
+  assert.equal(j.verified, true);
+  assert.equal(j.kind, 'horeca');
+  assert.equal(j.source.url, 'https://www.openstreetmap.org/node/77');
+  assert.match(lastRequest.messages[0].content, /Verzin GEEN menu/);
+  assert.match(lastRequest.messages[0].content, /Naam: De Proefmolen/);
+});
+
+test('server: ongeldig OSM-object geeft 400', async () => {
+  const r = await realFetch(`${base}/api/weetje`, { method: 'POST', body: JSON.stringify({ source: 'osm', osmType: 'area', osmId: 1 }) });
+  assert.equal(r.status, 400);
 });

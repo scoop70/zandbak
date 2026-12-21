@@ -1,4 +1,4 @@
-// Vlakbij – de app: locatie → kandidaten binnen 10 km → weetje → Instagram-tekst.
+// Vlakbij – de app: locatie → kandidaten binnen 10 km (Wikipedia, Wikidata, OSM-horeca) → weetje → tekst.
 import {
   cleanCaption,
   formatDistance,
@@ -11,11 +11,13 @@ import {
 } from './core.js';
 import { wikiGeoCandidates, wikidataPeople, wikiArticle, localLanguageFor } from './wiki.js';
 import { cached, isSeen, markSeen, unmarkSeen } from './store.js';
+import { osmHorecaCandidates, osmFactsText, osmSentences, osmUrl, parseWikipediaTag, horecaTypeNl, cuisineNl, openingHoursNl } from './osm.js';
 
 const API = String(window.VLAKBIJ_API_BASE ?? '').replace(/\/$/, '');
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const MAX_ATTEMPTS = 6;
+const HORECA_SHARE = 0.25; // ongeveer 1 op de 4 weetjes is een uitgaanstip
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -97,8 +99,8 @@ async function detectBackend() {
 
 function updatePowered() {
   el.powered.textContent = state.ai
-    ? 'Bronnen: Wikipedia & Wikidata · tekst door AI, gecontroleerd tegen de bron'
-    : 'Bronnen: Wikipedia & Wikidata · tekst letterlijk uit de bron samengesteld';
+    ? 'Bronnen: Wikipedia, Wikidata & OpenStreetMap · tekst door AI, gecontroleerd tegen de bron'
+    : 'Bronnen: Wikipedia, Wikidata & OpenStreetMap · tekst letterlijk uit de bron samengesteld';
 }
 
 /* ================= Geocoding ================= */
@@ -247,6 +249,7 @@ async function buildPool(gen) {
     cached(`geo:${lang}:${cellKey}`, 3 * DAY, () => wikiGeoCandidates(lang, center)).then(recompute)
   );
   const peopleJob = cached(`people:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute);
+  const horecaJob = cached(`horeca:${cellKey}`, 3 * DAY, () => osmHorecaCandidates(center)).then(recompute);
 
   const results = await Promise.allSettled(wikiJobs);
   if (gen !== state.gen) return;
@@ -263,6 +266,12 @@ async function buildPool(gen) {
       if (gen === state.gen) mergeIntoPool(people);
     })
     .catch(() => {});
+  // Horeca uit OpenStreetMap komt er ook bij zodra Overpass antwoordt.
+  horecaJob
+    .then((list) => {
+      if (gen === state.gen) mergeIntoPool(list);
+    })
+    .catch((e) => console.warn('Vlakbij: OpenStreetMap niet bereikbaar', e));
   // Even wachten op personen als er weinig plekken zijn.
   if (state.pool.length < 5) await peopleJob.catch(() => {});
   if (gen !== state.gen) return;
@@ -277,7 +286,9 @@ function mergeIntoPool(list) {
     // Zelfde onderwerp in een andere taal? Nederlandstalig heeft voorrang.
     if (c.qid && byQid.has(c.qid)) {
       const other = byQid.get(c.qid);
-      if (other.lang === 'nl' || c.lang !== 'nl') continue;
+      // Horeca-versie wint (die heeft extra info); verder heeft Nederlandstalig voorrang.
+      const better = (c.kind === 'horeca' && other.kind !== 'horeca') || (other.kind !== 'horeca' && c.lang === 'nl' && other.lang !== 'nl');
+      if (!better) continue;
       byKey.delete(other.key);
     }
     byKey.set(c.key, c);
@@ -295,6 +306,11 @@ function pickCandidate() {
     fresh = state.pool.filter((c) => c.key !== state.current?.key);
     toast('Je hebt alle verhalen hier gezien – we beginnen opnieuw!', 3000);
   }
+  // Tussendoor een uitgaanstip: ongeveer 1 op 4, en nooit twee na elkaar.
+  const horeca = fresh.filter((c) => c.kind === 'horeca');
+  const rest = fresh.filter((c) => c.kind !== 'horeca');
+  const wantHoreca = horeca.length && (!rest.length || (state.current?.kind !== 'horeca' && Math.random() < HORECA_SHARE));
+  fresh = wantHoreca ? horeca : rest;
   // Eerst uit de beste helft kiezen (gewogen), zodat de kwaliteit hoog blijft maar het verrassend blijft.
   const sorted = [...fresh].sort((a, b) => b.score - a.score);
   const top = sorted.slice(0, Math.max(12, Math.ceil(sorted.length * 0.4)));
@@ -325,6 +341,7 @@ async function produceWeetje(gen, onStage = () => {}) {
 
 async function buildWeetje(cand, onStage) {
   onStage('Het mooiste verhaal kiezen…', `${cand.title} · ${formatDistance(cand.distKm)}`);
+  if (cand.source === 'osm') return buildHoreca(cand, onStage);
   let article;
   try {
     article = await cached(`art:${cand.key}`, DAY, () => wikiArticle(cand.lang, cand.title));
@@ -345,6 +362,7 @@ async function buildWeetje(cand, onStage) {
     sourceTitle: article.title,
     sourceUrl: article.url,
     lang: cand.lang,
+    sourceName: `Wikipedia${cand.lang !== 'nl' ? ` (${cand.lang})` : ''}`,
   };
 
   if (state.ai) {
@@ -388,6 +406,80 @@ async function buildWeetje(cand, onStage) {
   return { ...base, ...t, quote: sentences.join(' '), verified: true, ai: false };
 }
 
+// Uitgaanstip uit OpenStreetMap. Met een wikipedia-tag gebruiken we dat artikel als brontekst.
+async function buildHoreca(cand, onStage) {
+  const t = cand.tags || {};
+  const wp = parseWikipediaTag(t.wikipedia);
+  let article = null;
+  if (wp) {
+    try {
+      article = await cached(`art:${wp.lang}:${wp.title}`, DAY, () => wikiArticle(wp.lang, wp.title));
+    } catch {
+      article = null;
+    }
+    if (article && article.text.length < 200) article = null;
+  }
+  const info = {
+    type: horecaTypeNl(t),
+    cuisine: cuisineNl(t),
+    hours: openingHoursNl(t.opening_hours),
+    website: /^https?:\/\//.test(t.website || t['contact:website'] || '') ? t.website || t['contact:website'] : '',
+    osmUrl: osmUrl(cand.osmType, cand.osmId),
+  };
+  const base = {
+    key: cand.key,
+    locationName: cand.title,
+    distKm: cand.distKm,
+    lat: cand.lat,
+    lon: cand.lon,
+    image: article?.image || null,
+    imageName: article?.imageName || null,
+    sourceTitle: article?.title || cand.title,
+    sourceUrl: article?.url || info.osmUrl,
+    sourceName: article ? 'Wikipedia + OpenStreetMap' : 'OpenStreetMap',
+    lang: article?.lang || 'nl',
+    horeca: info,
+  };
+
+  if (state.ai) {
+    onStage('Een uitgaanstip schrijven…', 'Op basis van de gegevens uit de bron.');
+    try {
+      const payload = article
+        ? { lang: article.lang, title: article.title, horeca: true }
+        : { source: 'osm', osmType: cand.osmType, osmId: cand.osmId };
+      const r = await fetchJson(`${API}/api/weetje`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, placeName: state.place?.short, distanceKm: cand.distKm }),
+        timeout: 60000,
+      });
+      if (!r.usable) return null;
+      return { ...base, headline: r.headline, caption: cleanCaption(r.caption), kind: r.kind === 'legende' ? 'legende' : 'horeca', quote: r.quote, verified: r.verified, ai: true };
+    } catch (e) {
+      if (e.status === 503) {
+        state.ai = false;
+        updatePowered();
+      }
+      console.warn('Vlakbij: AI niet beschikbaar, terugval op sjabloon', e);
+    }
+  }
+
+  // Zonder AI: feitelijke zinnen uit OSM, eventueel aangevuld met de beste zin uit Wikipedia.
+  const sentences = osmSentences(t);
+  if (article) sentences.push(...pickFactSentences(article.text, 1));
+  const tc = templateCaption({ title: cand.title, placeName: state.place?.short, distanceKm: cand.distKm, sentences });
+  return {
+    ...base,
+    ...tc,
+    headline: `Uitgaanstip: ${cand.title}`,
+    caption: tc.caption.replace(/^.*?\n\n/, `Op zoek naar een bijzondere plek om uit te gaan, vlakbij ${state.place?.short || 'jou'}? 🍽️\n\n`),
+    kind: 'horeca',
+    quote: article ? '' : osmFactsText(t),
+    verified: true,
+    ai: false,
+  };
+}
+
 async function showNext(gen = state.gen) {
   setBusy(true);
   const stage = (t, s) => renderLoading(t, s);
@@ -418,7 +510,7 @@ async function showNext(gen = state.gen) {
 
 /* ================= Weergave ================= */
 
-const KIND_LABEL = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon' };
+const KIND_LABEL = { feit: 'Feit', onzeker: 'Onzeker', legende: 'Legende', persoon: 'Persoon', horeca: 'Uitgaan' };
 
 function renderLoading(title, sub = '') {
   el.stage.innerHTML = `
@@ -449,7 +541,7 @@ function renderNotice({ emoji, title, text, action }) {
 }
 
 function fullText(w) {
-  return `${w.caption}\n\nBron: Wikipedia – ${w.sourceTitle}`;
+  return `${w.caption}\n\nBron: ${w.sourceName || 'Wikipedia'} – ${w.sourceTitle}`;
 }
 
 function renderWeetje(w) {
@@ -477,6 +569,32 @@ function renderWeetje(w) {
   node.querySelector('.headline').textContent = w.headline;
   node.querySelector('.caption').textContent = w.caption;
 
+  if (w.horeca) {
+    const h = w.horeca;
+    const box = node.querySelector('.horeca-info');
+    const parts = [
+      `🍽️ ${h.type.charAt(0).toUpperCase()}${h.type.slice(1)}${h.cuisine.length ? ` · ${h.cuisine.join(', ')}` : ''}`,
+      h.hours ? `🕒 ${h.hours}` : '',
+    ].filter(Boolean);
+    for (const p of parts) {
+      const span = document.createElement('span');
+      span.textContent = p;
+      box.appendChild(span);
+    }
+    if (h.website) {
+      const a = document.createElement('a');
+      a.href = h.website;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '🔗 Website';
+      box.appendChild(a);
+    }
+    const note = document.createElement('small');
+    note.textContent = 'Gegevens uit OpenStreetMap – geen beoordelingen. Controleer openingstijden voordat je gaat.';
+    box.appendChild(note);
+    box.hidden = false;
+  }
+
   if (w.quote && w.verified) {
     const proof = node.querySelector('.proof');
     proof.querySelector('blockquote').textContent = `“${w.quote}”`;
@@ -488,7 +606,7 @@ function renderWeetje(w) {
   map.href = `https://www.openstreetmap.org/?mlat=${w.lat}&mlon=${w.lon}#map=16/${w.lat}/${w.lon}`;
   const src = node.querySelector('.meta-source');
   src.href = w.sourceUrl;
-  src.textContent = `Bron: Wikipedia${w.lang !== 'nl' ? ` (${w.lang})` : ''}`;
+  src.textContent = `Bron: ${w.sourceName || 'Wikipedia'}`;
 
   const copyBtn = node.querySelector('.btn-copy');
   copyBtn.addEventListener('click', () => copyText(fullText(w), copyBtn));

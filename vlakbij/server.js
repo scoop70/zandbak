@@ -1,12 +1,13 @@
 // Vlakbij – kleine Node-server zonder framework.
 //  • serveert de webapp uit ./public
 //  • /api/geocode/*  → Nominatim (OpenStreetMap), met cache en max. 1 verzoek/s
-//  • /api/weetje     → haalt het Wikipedia-artikel zelf op en laat Claude het weetje + Instagram-tekst maken
+//  • /api/weetje     → haalt Wikipedia-artikel of OSM-object zelf op en laat Claude het weetje + de tekst maken
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { wikiArticle } from './public/js/wiki.js';
+import { osmElement, osmFactsText, scoreHoreca, HORECA_MIN_SCORE } from './public/js/osm.js';
 import { makeWeetje, aiConfigured, AiError, MODEL } from './server/ai.js';
 import { TtlCache, RateLimiter, Throttle } from './server/util.js';
 
@@ -19,6 +20,7 @@ const geoCache = new TtlCache(2000, 7 * 24 * 3600e3);
 const articleCache = new TtlCache(1000, 24 * 3600e3);
 const weetjeCache = new TtlCache(1000, 7 * 24 * 3600e3);
 const nominatimThrottle = new Throttle(1100);
+const overpassThrottle = new Throttle(1000);
 const aiLimiter = new RateLimiter(20, 60e3); // 20 weetjes per minuut per IP
 const geoLimiter = new RateLimiter(30, 60e3);
 
@@ -104,27 +106,49 @@ async function handleApi(req, res, url) {
     if (!aiConfigured()) return sendJson(res, 503, { error: 'AI is niet geconfigureerd op de server.' });
     if (!aiLimiter.allow(ip)) return sendJson(res, 429, { error: 'Je vraagt wel héél veel weetjes. Probeer het over een minuut opnieuw.' });
     const body = await readBody(req);
-    const lang = String(body.lang || 'nl');
-    const title = String(body.title || '').slice(0, 250);
-    if (!/^[a-z]{2,3}$/.test(lang) || !title) return sendJson(res, 400, { error: 'lang en title zijn verplicht' });
     const placeName = String(body.placeName || '').replace(/[<>\n]/g, ' ').slice(0, 100);
     const personPlace = body.personPlace ? String(body.personPlace).replace(/[<>\n]/g, ' ').slice(0, 80) : null;
     const distanceKm = Number.isFinite(Number(body.distanceKm)) ? Number(body.distanceKm) : null;
+    const horeca = body.horeca === true;
 
-    const cacheKey = `${lang}:${title}|${placeName}`;
-    const cached = weetjeCache.get(cacheKey);
-    if (cached && !body.fresh) return sendJson(res, 200, { ...cached, cached: true });
-
-    // De server haalt de brontekst zelf op: zo kan niemand willekeurige tekst door het AI-model laten verwerken.
-    let article = articleCache.get(`${lang}:${title}`);
-    if (!article) {
-      article = await wikiArticle(lang, title, { headers: { 'User-Agent': UA } });
-      articleCache.set(`${lang}:${title}`, article);
+    let article;
+    let cacheKey;
+    if (body.source === 'osm') {
+      // Horeca zonder Wikipedia-artikel: de server haalt het OSM-object zelf op bij Overpass.
+      const osmType = String(body.osmType || '');
+      const osmId = Number(body.osmId);
+      if (!['node', 'way', 'relation'].includes(osmType) || !Number.isSafeInteger(osmId) || osmId <= 0) {
+        return sendJson(res, 400, { error: 'osmType en osmId zijn verplicht' });
+      }
+      cacheKey = `osm:${osmType}/${osmId}|${placeName}`;
+      const hit = weetjeCache.get(cacheKey);
+      if (hit && !body.fresh) return sendJson(res, 200, { ...hit, cached: true });
+      article = articleCache.get(`osm:${osmType}/${osmId}`);
+      if (!article) {
+        await overpassThrottle.wait();
+        const el = await osmElement(osmType, osmId, { headers: { 'User-Agent': UA } });
+        if (scoreHoreca(el.tags).score < HORECA_MIN_SCORE) return sendJson(res, 200, { usable: false, rejectedReason: 'geen bijzondere horecaplek' });
+        article = { title: el.tags.name, url: el.url, text: osmFactsText(el.tags), lang: 'osm', osm: true };
+        articleCache.set(`osm:${osmType}/${osmId}`, article);
+      }
+    } else {
+      const lang = String(body.lang || 'nl');
+      const title = String(body.title || '').slice(0, 250);
+      if (!/^[a-z]{2,3}$/.test(lang) || !title) return sendJson(res, 400, { error: 'lang en title zijn verplicht' });
+      cacheKey = `${lang}:${title}|${placeName}|${horeca ? 'h' : ''}`;
+      const hit = weetjeCache.get(cacheKey);
+      if (hit && !body.fresh) return sendJson(res, 200, { ...hit, cached: true });
+      // De server haalt de brontekst zelf op: zo kan niemand willekeurige tekst door het AI-model laten verwerken.
+      article = articleCache.get(`${lang}:${title}`);
+      if (!article) {
+        article = await wikiArticle(lang, title, { headers: { 'User-Agent': UA } });
+        articleCache.set(`${lang}:${title}`, article);
+      }
+      if (article.text.length < 200) return sendJson(res, 200, { usable: false, rejectedReason: 'artikel te kort' });
     }
-    if (article.text.length < 200) return sendJson(res, 200, { usable: false, rejectedReason: 'artikel te kort' });
 
-    const result = await makeWeetje({ article, placeName, distanceKm, personPlace });
-    const payload = { ...result, source: { title: article.title, url: article.url, lang } };
+    const result = await makeWeetje({ article, placeName, distanceKm, personPlace, horeca: horeca || Boolean(article.osm) });
+    const payload = { ...result, source: { title: article.title, url: article.url, lang: article.lang } };
     if (payload.usable) weetjeCache.set(cacheKey, payload);
     return sendJson(res, 200, payload);
   }

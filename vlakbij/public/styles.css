@@ -109,6 +109,15 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .badge.legende { background: #f1eafc; color: #6a3bb5; }
 .badge.onzeker { background: #fff3df; color: #9a5b00; }
 .badge.persoon { background: #e8f1fd; color: #23599e; }
+.badge.horeca { background: #fde8ee; color: #b0224f; }
+
+.horeca-info {
+  margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+  background: #fdf3f6; display: flex; flex-direction: column; gap: 4px;
+  font-size: 14.5px;
+}
+.horeca-info a { font-weight: 600; text-underline-offset: 2px; }
+.horeca-info small { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 
 .post-media { margin: 0; position: relative; background: #eee; }
 .post-media img { display: block; width: 100%; max-height: 62vh; aspect-ratio: 4 / 3; object-fit: cover; }

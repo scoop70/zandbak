@@ -5,7 +5,7 @@ import { RADIUS_KM, haversineKm, scoreCandidate, cleanWikiExtract } from './core
 
 const TIMEOUT_MS = 12000;
 
-async function getJson(url, { fetchImpl = fetch, headers = {}, timeout = TIMEOUT_MS } = {}) {
+export async function getJson(url, { fetchImpl = fetch, headers = {}, timeout = TIMEOUT_MS } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
