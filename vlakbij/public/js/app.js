@@ -7,6 +7,8 @@ import {
   pickFactSentences,
   bestSentenceScore,
   templateCaption,
+  cleanRating,
+  ratingLine,
   RADIUS_KM,
 } from './core.js';
 import { wikiGeoCandidates, wikidataPeople, wikiArticle, localLanguageFor } from './wiki.js';
@@ -90,9 +92,11 @@ async function detectBackend() {
     const j = await fetchJson(`${API}/api/health`, { timeout: 4000 });
     state.backend = Boolean(j?.ok);
     state.ai = Boolean(j?.ai);
+    state.ratings = j?.ratings || null;
   } catch {
     state.backend = false;
     state.ai = false;
+    state.ratings = null;
   }
   updatePowered();
 }
@@ -407,7 +411,29 @@ async function buildWeetje(cand, onStage) {
 }
 
 // Uitgaanstip uit OpenStreetMap. Met een wikipedia-tag gebruiken we dat artikel als brontekst.
+// Beoordeling via de server (Google Places of Claude met webzoeken). Komt los van de tekst binnen,
+// zodat de kaart niet hoeft te wachten; per plek 7 dagen in de browser bewaard.
+function fetchRating(cand) {
+  if (!state.backend || !state.ratings) return Promise.resolve(null);
+  const ttl = state.ratings === 'google' ? DAY / 4 : 7 * DAY;
+  return cached(`rating:${state.ratings}:${cand.osmType}/${cand.osmId}`, ttl, async () => {
+    const r = await fetchJson(`${API}/api/rating`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ osmType: cand.osmType, osmId: cand.osmId, placeName: state.place?.short }),
+      timeout: 90000,
+    });
+    return { rating: cleanRating(r?.rating), provider: r?.provider || null };
+  })
+    .then((r) => r?.rating || null)
+    .catch((e) => {
+      console.warn('Vlakbij: geen beoordeling', e);
+      return null;
+    });
+}
+
 async function buildHoreca(cand, onStage) {
+  const ratingP = fetchRating(cand);
   const t = cand.tags || {};
   const wp = parseWikipediaTag(t.wikipedia);
   let article = null;
@@ -425,7 +451,14 @@ async function buildHoreca(cand, onStage) {
     hours: openingHoursNl(t.opening_hours),
     website: /^https?:\/\//.test(t.website || t['contact:website'] || '') ? t.website || t['contact:website'] : '',
     osmUrl: osmUrl(cand.osmType, cand.osmId),
+    rating: undefined, // undefined = nog bezig, null = niets gevonden
+    ratingProvider: state.ratings,
   };
+  // Zodra de beoordeling binnen is: invullen en, als deze kaart in beeld is, bijwerken.
+  ratingP.then((r) => {
+    info.rating = r;
+    if (state.current?.horeca === info) renderRating(document.querySelector('#stage .post'), state.current);
+  });
   const base = {
     key: cand.key,
     locationName: cand.title,
@@ -541,7 +574,59 @@ function renderNotice({ emoji, title, text, action }) {
 }
 
 function fullText(w) {
-  return `${w.caption}\n\nBron: ${w.sourceName || 'Wikipedia'} – ${w.sourceTitle}`;
+  const r = ratingLine(w.horeca?.rating);
+  return `${w.caption}${r ? `\n\n${r}` : ''}\n\nBron: ${w.sourceName || 'Wikipedia'} – ${w.sourceTitle}`;
+}
+
+const nlNum = (n, d = 0) => n.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function renderRating(node, w) {
+  const box = node?.querySelector('.rating');
+  if (!box) return;
+  box.replaceChildren();
+  box.hidden = true;
+  const h = w.horeca;
+  if (!h || !h.ratingProvider) return;
+  if (h.rating === undefined) {
+    const s = document.createElement('span');
+    s.className = 'rating-wait';
+    s.textContent = 'Beoordeling zoeken…';
+    box.append(s);
+    box.hidden = false;
+    return;
+  }
+  const r = h.rating;
+  if (!r) return;
+  if (r.value) {
+    const stars = document.createElement('span');
+    stars.className = 'stars';
+    stars.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('i');
+    fill.style.width = `${(r.value / r.scale) * 100}%`;
+    stars.append(fill);
+    const val = document.createElement('b');
+    val.textContent = `${nlNum(r.value, 1)}${r.scale === 10 ? '/10' : ''}`;
+    const info = document.createElement(r.url ? 'a' : 'span');
+    info.textContent = [r.count ? `${nlNum(r.count)} beoordelingen` : '', `volgens ${r.source}`].filter(Boolean).join(' · ');
+    if (r.url) Object.assign(info, { href: r.url, target: '_blank', rel: 'noopener' });
+    box.append(stars, val, info);
+    box.setAttribute('aria-label', `Beoordeling ${nlNum(r.value, 1)} van ${r.scale}`);
+  }
+  if (r.michelin) {
+    const m = document.createElement(r.michelinUrl ? 'a' : 'span');
+    m.className = 'mich';
+    m.textContent = `${r.michelin} Michelinster${r.michelin > 1 ? 'ren' : ''}`;
+    if (r.michelinUrl) Object.assign(m, { href: r.michelinUrl, target: '_blank', rel: 'noopener' });
+    box.append(m);
+  }
+  box.hidden = false;
+  const note = node.querySelector('.horeca-info small');
+  if (note) note.textContent = horecaNote(h);
+}
+
+function horecaNote(h) {
+  if (h.rating?.value || h.rating?.michelin) return 'Gegevens uit OpenStreetMap, beoordeling zoals gevonden. Controleer openingstijden en beoordeling voordat je gaat.';
+  return 'Gegevens uit OpenStreetMap. Controleer openingstijden voordat je gaat.';
 }
 
 function renderWeetje(w) {
@@ -590,9 +675,10 @@ function renderWeetje(w) {
       box.appendChild(a);
     }
     const note = document.createElement('small');
-    note.textContent = 'Gegevens uit OpenStreetMap – geen beoordelingen. Controleer openingstijden voordat je gaat.';
+    note.textContent = horecaNote(h);
     box.appendChild(note);
     box.hidden = false;
+    renderRating(node, w);
   }
 
   if (w.quote && w.verified) {

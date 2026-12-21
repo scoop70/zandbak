@@ -2,6 +2,7 @@
 //  • serveert de webapp uit ./public
 //  • /api/geocode/*  → Nominatim (OpenStreetMap), met cache en max. 1 verzoek/s
 //  • /api/weetje     → haalt Wikipedia-artikel of OSM-object zelf op en laat Claude het weetje + de tekst maken
+//  • /api/rating     → beoordeling + Michelinsterren van een uitgaanstip (Google Places of Claude met webzoeken)
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -10,6 +11,7 @@ import { wikiArticle } from './public/js/wiki.js';
 import { osmElement, osmFactsText, scoreHoreca, HORECA_MIN_SCORE } from './public/js/osm.js';
 import { makeWeetje, aiConfigured, AiError, MODEL } from './server/ai.js';
 import { TtlCache, RateLimiter, Throttle } from './server/util.js';
+import { findRating, ratingProvider } from './server/ratings.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, 'public');
@@ -23,6 +25,22 @@ const nominatimThrottle = new Throttle(1100);
 const overpassThrottle = new Throttle(1000);
 const aiLimiter = new RateLimiter(20, 60e3); // 20 weetjes per minuut per IP
 const geoLimiter = new RateLimiter(30, 60e3);
+const ratingLimiter = new RateLimiter(10, 60e3);
+const elementCache = new TtlCache(1000, 24 * 3600e3);
+// Google-gegevens kort bewaren (voorwaarden Google Maps Platform); eigen webzoekresultaten een week.
+const ratingCache = new TtlCache(1000, 7 * 24 * 3600e3);
+const RATING_TTL = { google: 6 * 3600e3, websearch: 7 * 24 * 3600e3 };
+
+async function getOsmElement(osmType, osmId) {
+  const key = `${osmType}/${osmId}`;
+  let el = elementCache.get(key);
+  if (!el) {
+    await overpassThrottle.wait();
+    el = await osmElement(osmType, osmId, { headers: { 'User-Agent': UA } });
+    elementCache.set(key, el);
+  }
+  return el;
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -79,7 +97,7 @@ async function handleApi(req, res, url) {
   const ip = clientIp(req);
 
   if (url.pathname === '/api/health') {
-    return sendJson(res, 200, { ok: true, ai: aiConfigured(), model: aiConfigured() ? MODEL : null });
+    return sendJson(res, 200, { ok: true, ai: aiConfigured(), model: aiConfigured() ? MODEL : null, ratings: ratingProvider() });
   }
 
   if (url.pathname === '/api/geocode/reverse') {
@@ -125,8 +143,7 @@ async function handleApi(req, res, url) {
       if (hit && !body.fresh) return sendJson(res, 200, { ...hit, cached: true });
       article = articleCache.get(`osm:${osmType}/${osmId}`);
       if (!article) {
-        await overpassThrottle.wait();
-        const el = await osmElement(osmType, osmId, { headers: { 'User-Agent': UA } });
+        const el = await getOsmElement(osmType, osmId);
         if (scoreHoreca(el.tags).score < HORECA_MIN_SCORE) return sendJson(res, 200, { usable: false, rejectedReason: 'geen bijzondere horecaplek' });
         article = { title: el.tags.name, url: el.url, text: osmFactsText(el.tags), lang: 'osm', osm: true };
         articleCache.set(`osm:${osmType}/${osmId}`, article);
@@ -151,6 +168,36 @@ async function handleApi(req, res, url) {
     const payload = { ...result, source: { title: article.title, url: article.url, lang: article.lang } };
     if (payload.usable) weetjeCache.set(cacheKey, payload);
     return sendJson(res, 200, payload);
+  }
+
+  if (url.pathname === '/api/rating' && req.method === 'POST') {
+    const provider = ratingProvider();
+    if (!provider) return sendJson(res, 200, { rating: null, provider: null });
+    const body = await readBody(req);
+    const osmType = String(body.osmType || '');
+    const osmId = Number(body.osmId);
+    if (!['node', 'way', 'relation'].includes(osmType) || !Number.isSafeInteger(osmId) || osmId <= 0) {
+      return sendJson(res, 400, { error: 'osmType en osmId zijn verplicht' });
+    }
+    const key = `${provider}:${osmType}/${osmId}`;
+    const hit = ratingCache.get(key);
+    if (hit && Date.now() - hit.at < RATING_TTL[provider]) return sendJson(res, 200, { ...hit.data, cached: true });
+    if (!ratingLimiter.allow(ip)) return sendJson(res, 429, { error: 'Even rustig aan – probeer het zo opnieuw.' });
+    // Naam en ligging komen uit OpenStreetMap zelf, niet van de client.
+    const el = await getOsmElement(osmType, osmId);
+    if (scoreHoreca(el.tags).score < HORECA_MIN_SCORE) return sendJson(res, 200, { rating: null, provider });
+    const t = el.tags;
+    const data = await findRating({
+      name: t.name,
+      lat: el.lat,
+      lon: el.lon,
+      street: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' '),
+      city: t['addr:city'] || t['addr:place'] || '',
+      placeName: String(body.placeName || '').replace(/[<>\n]/g, ' ').slice(0, 100),
+      website: t.website || t['contact:website'] || '',
+    });
+    ratingCache.set(key, { at: Date.now(), data });
+    return sendJson(res, 200, data);
   }
 
   return sendJson(res, 404, { error: 'Onbekend API-pad' });

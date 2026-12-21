@@ -6,7 +6,7 @@ export const MODEL = process.env.VLAKBIJ_MODEL || 'claude-opus-5-5';
 const EFFORT = process.env.VLAKBIJ_EFFORT || 'low'; // low = snel genoeg voor een mobiele app
 
 let client = null;
-function getClient() {
+export function getClient() {
   // Leest ANTHROPIC_API_KEY (of een `ant auth login`-profiel) uit de omgeving.
   if (!client) client = new Anthropic();
   return client;

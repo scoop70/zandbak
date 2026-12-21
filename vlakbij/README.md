@@ -53,9 +53,23 @@ Een plek komt alleen in aanmerking als hij **bijzonder** is volgens de tags (sco
 | naam met molen/fort/sluis/veer/herberg/oude … | +1,5 |
 
 Heeft de plek een `wikipedia`-tag, dan is dat artikel de brontekst; anders schrijft Claude alleen op basis van de
-OSM-gegevens (de server haalt het object zelf op via Overpass). **OpenStreetMap bevat geen beoordelingen of
-Michelinsterren**; de kaart toont soort, keuken, openingstijden en website uit OSM. De artifact-versie
-(`artifact/`) zoekt wél ratings via Claude-webzoeken.
+OSM-gegevens (de server haalt het object zelf op via Overpass). De kaart toont soort, keuken, openingstijden
+en website uit OSM.
+
+### Beoordelingen en Michelinsterren
+OpenStreetMap heeft geen beoordelingen, dus `/api/rating` haalt ze elders op. Naam en ligging komen daarbij uit
+OSM zelf (de client stuurt alleen `osmType` + `osmId`):
+
+| Bron | Wanneer | Hoe wordt gecontroleerd |
+|---|---|---|
+| **Google Places API (New)**, Text Search | `GOOGLE_PLACES_API_KEY` ingesteld | Resultaat moet binnen 300 m van het OSM-punt liggen én een overeenkomende naam hebben |
+| **Claude met webzoeken** (`web_search`) | anders, als de AI aan staat | Cijfer telt alleen als de bron-URL echt in de zoekresultaten zat; Michelinsterren alleen met een gevonden `guide.michelin.com`-pagina |
+
+Niets gevonden of niet te controleren → geen rating op de kaart. De beoordeling laadt los van de tekst
+("Beoordeling zoeken…") en komt ook in de gekopieerde tekst, bijv. `⭐ 4,6 van 5 op Google (1.234 beoordelingen)`.
+Google-gegevens bewaart de app kort (6 uur), in lijn met de voorwaarden van Google Maps Platform; toon bij
+gebruik van Google ook hun naamsvermelding (staat op de kaart als "volgens Google"). Michelinsterren geeft
+Google niet; die komen alleen via webzoeken.
 
 ### Betrouwbaarheid
 - **Alleen de brontekst**: het model krijgt uitsluitend het Wikipedia-artikel en mag niets toevoegen.
@@ -75,6 +89,7 @@ Michelinsterren**; de kaart toont soort, keuken, openingstijden en website uit O
 | Plaatsnamen (Nominatim) | browser 30 dagen, server 7 dagen | max. 1 verzoek/s naar Nominatim |
 | Horeca (Overpass) per cel | browser | 3 dagen; server max. 1 verzoek/s naar Overpass |
 | Gemaakte weetjes | server | 7 dagen |
+| Beoordelingen | browser + server | Google 6 uur, webzoeken 7 dagen; max. 10 opzoekingen/min per IP |
 | Rate limit | server | 20 weetjes/min per IP, 30 geocodes/min per IP |
 
 Het volgende weetje wordt alvast op de achtergrond voorbereid, zodat **Opnieuw** meestal direct reageert.
@@ -87,6 +102,8 @@ Het volgende weetje wordt alvast op de achtergrond voorbereid, zodat **Opnieuw**
 | `VLAKBIJ_MODEL` | `claude-opus-5-5` | Claude-model |
 | `VLAKBIJ_EFFORT` | `low` | `low`/`medium`/`high`: hoger = zorgvuldiger keuze, maar trager en duurder |
 | `VLAKBIJ_AI` | – | `off` om AI uit te zetten |
+| `GOOGLE_PLACES_API_KEY` | – | Optioneel: ratings via Google Places (kosten per opzoeking, zie Google) |
+| `VLAKBIJ_RATINGS` | – | `off` om ratings via webzoeken uit te zetten |
 | `PORT` | `8080` | Poort |
 | `VLAKBIJ_USER_AGENT` | `Vlakbij/1.0 …` | User-Agent richting Wikipedia/Nominatim (zet hier liefst je contactgegevens) |
 
@@ -98,8 +115,9 @@ Nominatim (die ondersteunen CORS) en gebruikt hij sjabloonteksten. Draait de ser
 ## Projectstructuur
 
 ```
-server.js            Node-server: statische bestanden + /api/health, /api/geocode/*, /api/weetje
+server.js            Node-server: statische bestanden + /api/health, /api/geocode/*, /api/weetje, /api/rating
 server/ai.js         Claude-aanroep, prompt, JSON-schema, citaatcontrole
+server/ratings.js    beoordelingen: Google Places of Claude-webzoeken, met bron- en locatiecontrole
 server/util.js       cache, rate limiter, throttle
 public/index.html    interface
 public/styles.css    vormgeving (mobile-first)

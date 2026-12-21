@@ -257,3 +257,36 @@ export function quoteInSource(quote, source) {
 export function wordCount(s) {
   return (s || '').trim().split(/\s+/).filter(Boolean).length;
 }
+
+// ── Ratings ──────────────────────────────────────────────────────────────
+/** Alleen plausibele ratings doorlaten; alles wat niet klopt wordt null. */
+export function cleanRating(r) {
+  if (!r || typeof r !== 'object') return null;
+  const scale = Number(r.scale) === 10 ? 10 : 5;
+  const value = Number(r.value);
+  const count = Math.round(Number(r.count));
+  const stars = Math.round(Number(r.michelin));
+  const url = (u) => (typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u) ? u : '');
+  const out = {
+    value: Number.isFinite(value) && value > 0 && value <= scale ? Math.round(value * 10) / 10 : null,
+    scale,
+    count: Number.isFinite(count) && count > 0 ? count : null,
+    source: typeof r.source === 'string' ? r.source.trim().slice(0, 40) : '',
+    url: url(r.url),
+    michelin: stars >= 1 && stars <= 3 ? stars : null,
+    michelinUrl: url(r.michelinUrl),
+  };
+  if (!out.source) out.value = null; // een cijfer zonder bron tonen we niet
+  return out.value || out.michelin ? out : null;
+}
+
+const nlNum = (n, d = 0) => n.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** Eén regel voor in de deeltekst, bv. "⭐ 4,6 van 5 op Google (1.234 beoordelingen)". */
+export function ratingLine(r) {
+  if (!r) return '';
+  const parts = [];
+  if (r.michelin) parts.push(`⭐ ${r.michelin} Michelinster${r.michelin > 1 ? 'ren' : ''}`);
+  if (r.value) parts.push(`⭐ ${nlNum(r.value, 1)} van ${r.scale} op ${r.source}${r.count ? ` (${nlNum(r.count)} beoordelingen)` : ''}`);
+  return parts.join(' · ');
+}
