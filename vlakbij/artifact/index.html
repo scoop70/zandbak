@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vlakbij – bijzondere weetjes om je heen</title>
-<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 10 kilometer van een plaats die je intypt. Elk weetje verschijnt als een korte, pakkende tekst met emoji en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Tussendoor tipt de app ook bijzondere horeca- en uitgaansplekken, met hun beoordeling en eventuele Michelinsterren. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
+<meta name="claude:search" content="Vlakbij is een mobiele app die verrassende, weinig bekende weetjes zoekt binnen ongeveer 20 kilometer van een plaats die je intypt. Elk weetje verschijnt als een korte, pakkende tekst met emoji en een bronlink, met een knop om te kopiëren en een knop voor een nieuw weetje. Lichte, Instagram-achtige kaartjes met een kleurverloop van oranje naar roze naar paars. Tussendoor tipt de app ook bijzondere horeca- en uitgaansplekken, met hun beoordeling en eventuele Michelinsterren. Ook bekend als lokale wist-je-datjes, buurtverhalen of social-media-tekstgenerator.">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f7f5f0,#14120f);--card:light-dark(#fff,#1f1c19);--ink:light-dark(#1d1b19,#f3efe9);
@@ -84,10 +84,10 @@ main{margin-top:16px}
     <input id="place" name="place" placeholder="Waar ben je? Bijv. Lelystad" autocomplete="off" enterkeyhint="search" aria-label="Plaatsnaam">
     <button type="submit">Zoek</button>
   </form>
-  <div class="sub"><span id="where">Zoekradius: 10 km</span><span>Typ je plaats (GPS werkt niet in deze weergave)</span></div>
+  <div class="sub"><span id="where">Zoekradius: 20 km</span><span>Typ je plaats (GPS werkt niet in deze weergave)</span></div>
   <div class="recent" id="recent"></div>
   <main id="stage" aria-live="polite">
-    <section class="box"><div class="big">🧭</div><h2>Waar ben je nu?</h2><p>Typ een plaats, dorp of wijk. Vlakbij zoekt op het web naar verrassende verhalen binnen ongeveer 10 km.</p></section>
+    <section class="box"><div class="big">🧭</div><h2>Waar ben je nu?</h2><p>Typ een plaats, dorp of wijk. Vlakbij zoekt op het web naar verrassende verhalen binnen ongeveer 20 km.</p></section>
   </main>
 </div>
 <div class="bar">
@@ -144,7 +144,7 @@ function loadingView(place) {
   stage.innerHTML = '<section class="box"><div class="radar"></div><h2></h2><p></p><p style="font-size:13px"></p></section>';
   const b = stage.firstElementChild, h = b.querySelector('h2'), ps = b.querySelectorAll('p');
   h.textContent = STEPS[0];
-  ps[0].textContent = `Rond ${place} · straal ±10 km`;
+  ps[0].textContent = `Rond ${place} · straal ±20 km`;
   const t0 = Date.now();
   const iv = setInterval(() => {
     if (!b.isConnected) return clearInterval(iv);
@@ -166,10 +166,10 @@ function renderRecent() {
 function prompt(place, avoid, horecaOnly = false) {
   return `Je bent onderzoeker en redacteur van "Vlakbij", een app die mensen verrast met bijzondere weetjes over hun directe omgeving.
 
-Locatie van de gebruiker: "${place}". Zoekgebied: binnen ongeveer 10 km van deze plek.
+Locatie van de gebruiker: "${place}". Zoekgebied: binnen ongeveer 20 km van deze plek.
 
 OPDRACHT
-${horecaOnly ? `Zoek op het web naar 3 verschillende BIJZONDERE UITGAANS- OF HORECAPLEKKEN binnen ~10 km: geen gewone ketens, maar plekken met een verhaal of een opvallend kenmerk (bijv. een restaurant met Michelinster, een café in een molen of op een schip, het oudste café van de streek, een lokale brouwerij of stokerij, een bijzondere strandtent, theehuis, wijngaard met proeverij, een opmerkelijke club of muziekkroeg). Kies alleen plekken die volgens je bronnen nu nog open zijn. Ze krijgen allemaal "kind": "horeca". Is er binnen 10 km echt niets bijzonders, kijk dan tot ~20 km en noem de afstand.` : `Zoek op het web naar 4 verschillende, VERRASSENDE en weinig bekende weetjes die écht aan een plek binnen ~10 km gekoppeld zijn. Denk aan: opmerkelijke historische gebeurtenissen, verdwenen of verborgen plekken, vreemde of grappige lokale voorvallen, bijzondere personen die hier geboren zijn of woonden, ongewone straatnamen, records en primeurs, bijzondere natuur, dieren en planten, water en landschap, lokale legendes en volksverhalen. Vermijd de bekende toeristische highlights en algemene weetjes die niets met deze plek te maken hebben. Varieer in onderwerp. Geen restaurants of cafés: die zoeken we apart.`}
+${horecaOnly ? `Zoek op het web naar 3 verschillende BIJZONDERE UITGAANS- OF HORECAPLEKKEN binnen ~20 km: geen gewone ketens, maar plekken met een verhaal of een opvallend kenmerk (bijv. een restaurant met Michelinster, een café in een molen of op een schip, het oudste café van de streek, een lokale brouwerij of stokerij, een bijzondere strandtent, theehuis, wijngaard met proeverij, een opmerkelijke club of muziekkroeg). Kies alleen plekken die volgens je bronnen nu nog open zijn. Ze krijgen allemaal "kind": "horeca".` : `Zoek op het web naar 4 verschillende, VERRASSENDE en weinig bekende weetjes die écht aan een plek binnen ~20 km gekoppeld zijn. Wissel plekken dichtbij af met plekken verderop in het gebied. Denk aan: opmerkelijke historische gebeurtenissen, verdwenen of verborgen plekken, vreemde of grappige lokale voorvallen, bijzondere personen die hier geboren zijn of woonden, ongewone straatnamen, records en primeurs, bijzondere natuur, dieren en planten, water en landschap, lokale legendes en volksverhalen. Vermijd de bekende toeristische highlights en algemene weetjes die niets met deze plek te maken hebben. Varieer in onderwerp. Geen restaurants of cafés: die zoeken we apart.`}
 ${avoid.length ? `Deze onderwerpen zijn al getoond, kies iets anders: ${avoid.map((a) => `"${a}"`).join(', ')}.` : ''}
 
 BETROUWBAARHEID (heel belangrijk)
@@ -409,7 +409,7 @@ function start(place) {
   if (place.length < 2) return;
   st = { place, queue: [], hq: [], since: 0, current: null };
   loading = null; hLoading = null; hEmpty = 0;
-  $('where').textContent = `📍 ${place} · zoekradius 10 km`;
+  $('where').textContent = `📍 ${place} · zoekradius 20 km`;
   store.set(RECENT_KEY, [place, ...store.get(RECENT_KEY, []).filter((p) => p.toLowerCase() !== place.toLowerCase())].slice(0, 6));
   renderRecent();
   input.blur();
@@ -426,7 +426,7 @@ renderRecent();
 function boot(d) {
   if (d?.st?.place) {
     st = { hq: [], since: 0, ...d.st }; input.value = st.place;
-    $('where').textContent = `📍 ${st.place} · zoekradius 10 km`;
+    $('where').textContent = `📍 ${st.place} · zoekradius 20 km`;
     if (st.current) renderPost(st.current);
     again.disabled = false;
   }

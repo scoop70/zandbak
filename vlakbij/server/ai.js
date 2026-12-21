@@ -22,7 +22,7 @@ export function aiConfigured() {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.VLAKBIJ_AI === 'on');
 }
 
-const SYSTEM = `Je bent de redacteur van "Vlakbij", een app die mensen verrast met bijzondere weetjes over hun directe omgeving (binnen 10 km).
+const SYSTEM = `Je bent de redacteur van "Vlakbij", een app die mensen verrast met bijzondere weetjes over hun directe omgeving (binnen 20 km).
 
 Je krijgt de tekst van één Wikipedia-artikel, of de gegevens van één plek uit OpenStreetMap. Jouw taak:
 1. Kies uit de brontekst het ENE meest verrassende, plaatsgebonden weetje: iets waarvan een lokale bewoner denkt "Wauw, dat wist ik niet, en dat is gewoon hier vlakbij!". Denk aan opmerkelijke gebeurtenissen, vreemde details, records, verdwenen plekken, bijzondere personen, natuur of lokale eigenaardigheden. Vermijd saaie basisfeiten (inwonertal, oppervlakte, stichtingsjaar zonder twist) en de meest voor de hand liggende toeristische kenmerken.
@@ -79,7 +79,7 @@ export async function makeWeetje({ article, placeName, distanceKm, personPlace, 
     `Onderwerp van het artikel: ${article.title}`,
     distanceKm != null ? `Afstand vanaf de gebruiker: ${formatDistance(distanceKm)}` : null,
     personPlace
-      ? `Dit artikel gaat over een persoon die volgens Wikidata geboren is in ${personPlace} (binnen 10 km). Verbind het weetje met die plek.`
+      ? `Dit artikel gaat over een persoon die volgens Wikidata geboren is in ${personPlace} (binnen 20 km). Verbind het weetje met die plek.`
       : null,
     horeca
       ? 'Dit is een bijzondere horeca- of uitgaansplek: schrijf het als uitgaanstip en vertel wat de plek bijzonder maakt. Verzin GEEN menu, gerechten, prijzen, sfeer, beoordelingen of sterren: gebruik alleen wat in de brontekst staat.'

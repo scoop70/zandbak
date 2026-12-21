@@ -36,13 +36,13 @@ const NAME_RE = /\b(molen|fort|kasteel|sluis|veer|pont|boot|schip|herberg|tol|to
 
 export function overpassAroundQuery(center, radiusM = RADIUS_KM * 1000) {
   const a = `(around:${Math.round(radiusM)},${center.lat.toFixed(5)},${center.lon.toFixed(5)})`;
-  return `[out:json][timeout:25];
+  return `[out:json][timeout:40];
 (
   nwr["amenity"~"^(restaurant|cafe|bar|pub|biergarten|nightclub)$"]["name"][!"brand"][!"brand:wikidata"]${a};
   nwr["craft"~"^(brewery|distillery|winery)$"]["name"][!"brand"]${a};
   nwr["microbrewery"="yes"]["name"]${a};
 );
-out center tags 1500;`;
+out center tags 4000;`;
 }
 
 export function overpassByIdQuery(type, id) {

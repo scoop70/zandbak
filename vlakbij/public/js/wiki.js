@@ -1,7 +1,7 @@
 // Vlakbij – bronnen: Wikipedia (geosearch + artikeltekst) en Wikidata (personen).
 // Werkt in de browser én in Node: de fetch-functie en headers worden meegegeven.
 
-import { RADIUS_KM, haversineKm, scoreCandidate, cleanWikiExtract } from './core.js';
+import { RADIUS_KM, GEOSEARCH_MAX_KM, haversineKm, scoreCandidate, cleanWikiExtract, coverCenters } from './core.js';
 
 const TIMEOUT_MS = 12000;
 
@@ -30,13 +30,29 @@ export function articleUrl(lang, title) {
 
 /**
  * Alle Wikipedia-artikelen met coördinaten binnen RADIUS_KM.
- * Wikipedia-geosearch kapt af op 10 000 m en 500 resultaten.
+ * Wikipedia-geosearch kapt af op 10 000 m en 500 resultaten per zoekopdracht; voor 20 km zoeken we
+ * daarom in 7 cirkels van 10 km (midden + ring) en voegen de resultaten samen.
  */
 export async function wikiGeoCandidates(lang, center, opts = {}) {
+  const pages = new Map();
+  const circles = coverCenters(center);
+  // Max. 3 tegelijk: vriendelijk voor de Wikipedia-API.
+  for (let i = 0; i < circles.length; i += 3) {
+    const batch = await Promise.allSettled(circles.slice(i, i + 3).map((c) => geosearchCircle(lang, c, opts)));
+    if (i === 0 && batch[0].status === 'rejected') throw batch[0].reason; // middelpunt mislukt = echte fout
+    for (const r of batch) if (r.status === 'fulfilled') for (const p of r.value) {
+      const prev = pages.get(p.pageid) || {};
+      pages.set(p.pageid, { ...prev, ...p, coordinates: p.coordinates || prev.coordinates });
+    }
+  }
+  return toCandidates(lang, center, pages.values());
+}
+
+async function geosearchCircle(lang, center, opts) {
   const params = {
     generator: 'geosearch',
-    ggscoord: `${center.lat}|${center.lon}`,
-    ggsradius: Math.min(10000, RADIUS_KM * 1000),
+    ggscoord: `${center.lat.toFixed(5)}|${center.lon.toFixed(5)}`,
+    ggsradius: Math.min(GEOSEARCH_MAX_KM, RADIUS_KM) * 1000,
     ggslimit: 500,
     ggsnamespace: 0,
     prop: 'coordinates|description|info|pageprops',
@@ -54,8 +70,12 @@ export async function wikiGeoCandidates(lang, center, opts = {}) {
     if (!data.continue) break;
     cont = data.continue;
   }
+  return pages.values();
+}
+
+function toCandidates(lang, center, pages) {
   const out = [];
-  for (const p of pages.values()) {
+  for (const p of pages) {
     if (p.pageprops && 'disambiguation' in p.pageprops) continue;
     const co = p.coordinates?.[0];
     if (!co) continue;
@@ -96,7 +116,7 @@ SELECT ?person ?personLabel ?placeLabel ?loc ?dist ?article WHERE {
   ?person wdt:P19 ?place ; wdt:P31 wd:Q5 .
   ?article schema:about ?person ; schema:isPartOf <https://nl.wikipedia.org/> .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
-} LIMIT 400`;
+} ORDER BY ?dist LIMIT 800`;
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`;
   const data = await getJson(url, { ...opts, timeout: 20000, headers: { Accept: 'application/sparql-results+json', ...(opts.headers || {}) } });
   const seen = new Set();

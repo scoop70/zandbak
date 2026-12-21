@@ -57,7 +57,7 @@ function fakeFetch(url) {
   return jsonResponse({ error: 'onbekend' }, 404);
 }
 
-test('geosearch: binnen 10 km, zonder doorverwijspagina, met vervolgpagina', async () => {
+test('geosearch: binnen 20 km, zonder doorverwijspagina, met vervolgpagina', async () => {
   const c = await wikiGeoCandidates('nl', CENTER, { fetchImpl: fakeFetch });
   const titles = c.map((x) => x.title).sort();
   assert.deepEqual(titles, ['Galgenveld Proefland', 'Station Proefland', 'Testkolk']);

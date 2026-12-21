@@ -39,13 +39,13 @@ test('openingstijden leesbaar in het Nederlands', () => {
   assert.equal(openingHoursNl('24/7'), 'dag en nacht open');
 });
 
-test('overpass-query: straal 10 km, ketens eruit', () => {
+test('overpass-query: straal 20 km, ketens eruit', () => {
   const q = overpassAroundQuery({ lat: 52.5, lon: 5.5 });
-  assert.match(q, /around:10000,52\.50000,5\.50000/);
+  assert.match(q, /around:20000,52\.50000,5\.50000/);
   assert.match(q, /\[!"brand"\]/);
 });
 
-test('kandidaten: alleen bijzondere plekken binnen 10 km', async () => {
+test('kandidaten: alleen bijzondere plekken binnen 20 km', async () => {
   const fake = async (url) => {
     assert.match(decodeURIComponent(url), /overpass-api\.de\/api\/interpreter\?data=/);
     return new Response(

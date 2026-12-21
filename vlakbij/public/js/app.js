@@ -1,4 +1,4 @@
-// Vlakbij – de app: locatie → kandidaten binnen 10 km (Wikipedia, Wikidata, OSM-horeca) → weetje → tekst.
+// Vlakbij – de app: locatie → kandidaten binnen 20 km (Wikipedia, Wikidata, OSM-horeca) → weetje → tekst.
 import {
   cleanCaption,
   formatDistance,
@@ -222,7 +222,7 @@ async function setCenter(center, knownPlace = null, accuracy = null) {
   state.place = place;
   el.locName.textContent = place.label;
 
-  renderLoading('Verhalen zoeken binnen 10 km…', `Rond ${place.short}`);
+  renderLoading(`Verhalen zoeken binnen ${RADIUS_KM} km…`, `Rond ${place.short}`);
   try {
     await buildPool(gen);
     if (gen !== state.gen) return;
@@ -250,10 +250,10 @@ async function buildPool(gen) {
   langs.push('en');
 
   const wikiJobs = langs.map((lang) =>
-    cached(`geo:${lang}:${cellKey}`, 3 * DAY, () => wikiGeoCandidates(lang, center)).then(recompute)
+    cached(`geo${RADIUS_KM}:${lang}:${cellKey}`, 3 * DAY, () => wikiGeoCandidates(lang, center)).then(recompute)
   );
-  const peopleJob = cached(`people:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute);
-  const horecaJob = cached(`horeca:${cellKey}`, 3 * DAY, () => osmHorecaCandidates(center)).then(recompute);
+  const peopleJob = cached(`people${RADIUS_KM}:${cellKey}`, 7 * DAY, () => wikidataPeople(center)).then(recompute);
+  const horecaJob = cached(`horeca${RADIUS_KM}:${cellKey}`, 3 * DAY, () => osmHorecaCandidates(center)).then(recompute);
 
   const results = await Promise.allSettled(wikiJobs);
   if (gen !== state.gen) return;
@@ -750,7 +750,7 @@ function handleError(e) {
     renderNotice({
       emoji: '🏝️',
       title: 'Hier is het stil…',
-      text: 'We vonden geen verhalen binnen 10 km. Kies een andere plaats om op ontdekkingstocht te gaan.',
+      text: `We vonden geen verhalen binnen ${RADIUS_KM} km. Kies een andere plaats om op ontdekkingstocht te gaan.`,
       action: { label: 'Andere plaats', run: () => openSheet() },
     });
   } else {

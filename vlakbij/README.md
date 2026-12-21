@@ -1,6 +1,6 @@
 # VLAKBIJ – Ontdek de bijzondere verhalen om je heen
 
-Mobiele webapp die op basis van je GPS-locatie verrassende weetjes zoekt **binnen 10 km** en er direct een
+Mobiele webapp die op basis van je GPS-locatie verrassende weetjes zoekt **binnen 20 km** en er direct een
 Instagram-tekst van maakt, die je kunt kopiëren en plakken.
 
 ## Snel starten
@@ -20,9 +20,9 @@ npm start                             # → http://localhost:8080
 ```
 GPS (Geolocation API)
   └─► Nominatim reverse geocoding ............ plaats/wijk bovenaan
-  └─► Wikipedia geosearch (nl + lokale taal + en, r = 10 km, max 500 per taal)
-  └─► Wikidata SPARQL wikibase:around ......... personen geboren in plaatsen binnen 10 km
-  └─► OpenStreetMap Overpass (around:10000) .... bijzondere horeca/uitgaansplekken (± 1 op 4 weetjes)
+  └─► Wikipedia geosearch (nl + lokale taal + en; 7 zoekcirkels van 10 km = 20 km, max 500 per cirkel)
+  └─► Wikidata SPARQL wikibase:around ......... personen geboren in plaatsen binnen 20 km
+  └─► OpenStreetMap Overpass (around:20000) .... bijzondere horeca/uitgaansplekken (± 1 op 4 weetjes)
         │
         ▼
   Kandidaten scoren (verrassing ↑, saaie onderwerpen zoals stations/sportclubs/lijsten ↓,
@@ -37,8 +37,16 @@ GPS (Geolocation API)
   anders wordt het weetje afgekeurd en volgt de volgende kandidaat
 ```
 
+### Zoekgebied van 20 km
+Wikipedia-geosearch zoekt per keer maximaal **10 km** rond een punt (en geeft max. 500 resultaten). Voor een straal
+van 20 km zoekt de app daarom in **7 cirkels van 10 km**: één in het midden en zes in een ring op √3 × 10 ≈ 17,3 km
+(om de 60°). Die afstand is precies zo gekozen dat de 20 km-cirkel volledig gedekt is (zie `coverCenters` in
+`core.js` en de test die dat narekent). Resultaten worden op `pageid` ontdubbeld en daarna opnieuw op afstand gefilterd.
+Wikidata (`wikibase:around`, straal 20 km, dichtstbijzijnde 800 eerst) en Overpass (`around:20000`) kunnen 20 km in één keer.
+Dichterbij weegt iets zwaarder: −0,07 punt per km.
+
 ### Uitgaanstips uit OpenStreetMap
-Overpass-query (straal 10 km, ketens met `brand`/`brand:wikidata` eruit):
+Overpass-query (straal 20 km, ketens met `brand`/`brand:wikidata` eruit):
 `amenity ∈ {restaurant, cafe, bar, pub, biergarten, nightclub}`, `craft ∈ {brewery, distillery, winery}` en `microbrewery=yes`.
 
 Een plek komt alleen in aanmerking als hij **bijzonder** is volgens de tags (score ≥ 2,5):
@@ -137,6 +145,6 @@ npm test
 
 ## Uitbreidingsideeën
 - Extra bronnen: Rijksmonumentenregister (RCE linked data), Erfgoedkaart, Waarneming.nl, Delpher-krantenknipsels.
-- Kaartweergave (MapLibre) met alle kandidaten en de 10 km-buffer.
+- Kaartweergave (MapLibre) met alle kandidaten en de 20 km-buffer.
 - Instagram-afbeelding genereren (canvas) met foto, kop en locatie.
 - Voorkeuren: alleen natuur, alleen oorlog, alleen legendes.

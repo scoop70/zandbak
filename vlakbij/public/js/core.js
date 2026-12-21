@@ -1,7 +1,28 @@
 // Vlakbij – pure functies, gedeeld door browser, server en tests.
 // Geen DOM, geen netwerk: alleen rekenen, scoren en tekst bewerken.
 
-export const RADIUS_KM = 10;
+export const RADIUS_KM = 20;
+export const GEOSEARCH_MAX_KM = 10; // Wikipedia-geosearch zoekt per keer maximaal 10 km rond een punt
+
+/** Punt op `km` afstand in richting `bearingDeg` (0 = noord), op de bol. */
+export function destination(p, km, bearingDeg) {
+  const R = 6371.0088, d = km / R, b = (bearingDeg * Math.PI) / 180;
+  const la1 = (p.lat * Math.PI) / 180, lo1 = (p.lon * Math.PI) / 180;
+  const la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(b));
+  const lo2 = lo1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
+  return { lat: (la2 * 180) / Math.PI, lon: ((((lo2 * 180) / Math.PI) + 540) % 360) - 180 };
+}
+
+/**
+ * Zoekcirkels (straal r) die samen een cirkel met straal R afdekken.
+ * R ≤ r: alleen het midden. R ≤ 2r: midden + 6 cirkels op √3·r (precies sluitend bij R = 2r).
+ */
+export function coverCenters(center, R = RADIUS_KM, r = GEOSEARCH_MAX_KM) {
+  if (R <= r) return [center];
+  if (R > 2 * r) throw new Error('coverCenters: straal te groot voor één ring');
+  const d = Math.sqrt(3) * r * Math.min(1, R / (2 * r));
+  return [center, ...[0, 60, 120, 180, 240, 300].map((b) => destination(center, d, b))];
+}
 
 /* ---------- Geo ---------- */
 
@@ -61,7 +82,7 @@ export function scoreCandidate(c) {
   if (c.length) score += Math.max(-1, Math.min(3, Math.log2(c.length / 2500)));
   if (c.kind === 'persoon') score += 1.5;
   if (c.secondary) score -= 1; // anderstalige Wikipedia: alleen als aanvulling
-  if (typeof c.distKm === 'number') score -= c.distKm * 0.12; // dichterbij = iets beter
+  if (typeof c.distKm === 'number') score -= c.distKm * 0.07; // dichterbij = iets beter (max. −1,4 op 20 km)
   return Math.round(score * 100) / 100;
 }
 

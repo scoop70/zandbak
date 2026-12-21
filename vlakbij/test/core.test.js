@@ -110,3 +110,20 @@ test('opschonen: hashtags, slotvraag en Instagram-opmerking verdwijnen', () => {
   // Een vraag middenin blijft staan, net als de eerste alinea.
   assert.equal(cleanCaption('Wie had dat gedacht?'), 'Wie had dat gedacht?');
 });
+
+test('coverCenters: 7 zoekcirkels van 10 km dekken de hele 20 km-cirkel', async () => {
+  const { coverCenters, destination, haversineKm, RADIUS_KM } = await import('../public/js/core.js');
+  assert.equal(RADIUS_KM, 20);
+  const c = { lat: 52.37, lon: 4.89 };
+  const circles = coverCenters(c);
+  assert.equal(circles.length, 7);
+  let worst = 0;
+  for (let km = 0; km <= 20; km += 0.5) {
+    for (let b = 0; b < 360; b += 2) {
+      const p = destination(c, km, b);
+      worst = Math.max(worst, Math.min(...circles.map((x) => haversineKm(p, x))));
+    }
+  }
+  assert.ok(worst <= 10.01, `slechtst gedekte punt ligt ${worst.toFixed(3)} km van een zoekcirkel`);
+  assert.equal(coverCenters(c, 8, 10).length, 1);
+});
