@@ -42,6 +42,8 @@ main{margin-top:16px}
 .stars{position:relative;display:inline-block;font-size:18px;line-height:1;letter-spacing:2px;color:light-dark(#e4ded5,#45403a)}
 .stars::before{content:'★★★★★'}.stars i{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:#f5a524;font-style:normal}.stars i::before{content:'★★★★★'}
 .mich{background:#b0224f;color:#fff;border-radius:99px;padding:3px 10px;font-weight:700;font-size:12.5px}
+.hinfo{margin-top:14px;padding:12px 14px;border-radius:14px;background:light-dark(#fdf3f6,#2c1f24);display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.hinfo a{font-weight:600;text-underline-offset:2px}.hinfo small{color:var(--muted);font-size:12.5px}
 .hero{aspect-ratio:21/9;min-height:130px;background:var(--grad);display:flex;align-items:flex-end;padding:18px;color:#fff;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 0 28px rgba(255,255,255,.08),0 0 0 60px rgba(255,255,255,.05)}
 .hero p{margin:0;font-weight:750;font-size:clamp(22px,6vw,30px);line-height:1.12;text-shadow:0 2px 12px rgba(0,0,0,.18);position:relative}
@@ -174,7 +176,7 @@ BETROUWBAARHEID (heel belangrijk)
 - Gebruik alleen informatie die je via webzoeken in een betrouwbare bron hebt gevonden (bijv. Wikipedia, gemeente, provincie, Rijksdienst voor het Cultureel Erfgoed, archieven, historische verenigingen, regionale omroep of krant, natuurorganisaties).
 - Verzin nooit feiten, jaartallen, namen of getallen. Weet je iets niet zeker, laat het weg.
 - "kind": "feit" (bewezen), "onzeker" (bron is niet zeker: formuleer dan ook voorzichtig), "legende" (sage/volksverhaal: maak in de tekst duidelijk dat het een legende is), "persoon" (over iemand die hier geboren is of woonde), "horeca" (de uitgaans- of horecaplek).
-- Voor "horeca": vul "rating" (het gemiddelde cijfer), "rating_scale" (5 of 10), "rating_count" (aantal beoordelingen) en "rating_source" (bijv. Google, Tripadvisor, TheFork) ALLEEN in met waarden die je letterlijk bij het zoeken hebt gevonden; anders null. "michelin_stars": 1, 2 of 3 als de plek volgens de Michelingids sterren heeft, anders null. Noem de rating of de sterren ook kort in de tekst als je ze gevonden hebt. Voor andere soorten zijn deze velden null.
+- Voor "horeca": vul "rating" (het gemiddelde cijfer), "rating_scale" (5 of 10), "rating_count" (aantal beoordelingen) en "rating_source" (bijv. Google, Tripadvisor, TheFork) ALLEEN in met waarden die je letterlijk bij het zoeken hebt gevonden; anders null. "michelin_stars": 1, 2 of 3 als de plek volgens de Michelingids sterren heeft, anders null. Noem de rating of de sterren ook kort in de tekst als je ze gevonden hebt. Vul ook "venue_type" (bijv. restaurant, café, brouwerij, strandtent), "cuisine" (keuken, of null), "opening_hours" (kort, zoals gevonden, of null) en "website" (officiële website, of null) in – alleen wat je echt gevonden hebt. Voor andere soorten zijn al deze velden null.
 - "source_url" is de exacte URL van de pagina waar het feit staat, zoals gevonden bij het zoeken.
 
 TEKST ("caption"), Nederlands, 50–100 woorden:
@@ -183,7 +185,7 @@ TEKST ("caption"), Nederlands, 50–100 woorden:
 - GEEN hashtags, GEEN afsluitende vraag aan de lezer, en geen opmerking als "klaar voor Instagram". Eindig gewoon met het verhaal.
 
 ANTWOORD: uitsluitend JSON, zonder uitleg ervoor of erna, in deze vorm:
-{"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon|horeca","caption":"...","rating":getal of null,"rating_scale":5 of 10 of null,"rating_count":getal of null,"rating_source":"tekst of null","michelin_stars":getal of null,"source_name":"naam van de bron","source_url":"https://..."}]}`;
+{"weetjes":[{"title":"onderwerp in 2-5 woorden","headline":"pakkende kop, max 8 woorden","location":"exacte plek of dorp","distance_km":getal of null (alleen als je de afstand tot ${place} goed kunt inschatten),"kind":"feit|onzeker|legende|persoon|horeca","caption":"...","rating":getal of null,"rating_scale":5 of 10 of null,"rating_count":getal of null,"rating_source":"tekst of null","michelin_stars":getal of null,"venue_type":"tekst of null","cuisine":"tekst of null","opening_hours":"tekst of null","website":"https://... of null","source_name":"naam van de bron","source_url":"https://..."}]}`;
 }
 
 function parseJson(text) {
@@ -225,6 +227,7 @@ async function fetchBatch(place) {
         checked: canSearch && url ? (found.has(norm(url)) ? 'exact' : hosts.has(host) ? 'site' : 'no') : 'no',
         kind: KIND[w.kind] ? w.kind : 'feit',
         rating: cleanRating(w),
+        venue: w.kind === 'horeca' ? cleanVenue(w) : null,
       };
     })
     .filter((w) => !seenFor(place).includes(w.title));
@@ -246,6 +249,16 @@ function cleanRating(w) {
   return out.value || out.michelin ? out : null;
 }
 
+function cleanVenue(w) {
+  const txt = (v, n) => (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'null' ? v.trim().slice(0, n) : '');
+  return {
+    type: txt(w.venue_type, 40),
+    cuisine: txt(w.cuisine, 60),
+    hours: txt(w.opening_hours, 120),
+    website: /^https:\/\//.test(w.website || '') ? w.website : '',
+  };
+}
+
 const nl = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 function shuffle(a) {
@@ -261,7 +274,7 @@ function renderPost(w) {
   stage.innerHTML = `<article class="post">
     <div class="head"><span class="av">V</span><span class="who"><strong>vlakbij</strong><span class="loc"></span></span><span class="badge"></span></div>
     <div class="hero"><p class="hl"></p></div>
-    <div class="body"><div class="rating" hidden></div><p class="cap"></p>
+    <div class="body"><div class="rating" hidden></div><p class="cap"></p><div class="hinfo" hidden></div>
       <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1Zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16h-9V7h9v14Z"/></svg><span>Kopieer tekst</span></button>
       <div class="meta"><span class="m1"></span><a class="map" target="_blank" rel="noopener">Bekijk op kaart (OpenStreetMap)</a><span class="m2"></span></div>
     </div></article>`;
@@ -290,6 +303,15 @@ function renderPost(w) {
       box.appendChild(m);
     }
     box.hidden = false;
+  }
+  if (w.venue) {
+    const v = w.venue, h = q('.hinfo');
+    const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; h.appendChild(e); return e; };
+    if (v.type || v.cuisine) add('span', `🍽️ ${[v.type && v.type[0].toUpperCase() + v.type.slice(1), v.cuisine].filter(Boolean).join(' · ')}`);
+    if (v.hours) add('span', `🕒 ${v.hours}`);
+    if (v.website) { const a = add('a', '🔗 Website'); a.href = v.website; a.target = '_blank'; a.rel = 'noopener'; }
+    add('small', 'Gevonden bij het zoeken – controleer openingstijden en rating voordat je gaat.');
+    h.hidden = false;
   }
   q('.m1').textContent = `📍 ${w.title} – ${w.location || st.place}${dist ? `${dist} van ${st.place}` : ''}`;
   q('.map').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${w.title}, ${w.location || st.place}`)}`;
@@ -346,7 +368,10 @@ async function next() {
       if (place !== st.place) return;
       st.queue.push(...shuffle(got));
     }
-    const w = st.queue.shift();
+    // Nooit twee uitgaanstips achter elkaar.
+    let i = 0;
+    if (st.current?.kind === 'horeca') { i = st.queue.findIndex((x) => x.kind !== 'horeca'); if (i < 0) i = 0; }
+    const w = st.queue.splice(i, 1)[0];
     if (!w) return box('🏝️', 'Geen nieuwe verhalen gevonden', 'Probeer een nabijgelegen dorp of wijk, of iets later opnieuw.');
     st.current = w; addSeen(place, w.title); renderPost(w); save();
     if (st.queue.length < 2) refill(place).then((g) => { if (place === st.place) { st.queue.push(...shuffle(g).filter((x) => !st.queue.some((y) => y.title === x.title))); save(); } }).catch(() => {});
