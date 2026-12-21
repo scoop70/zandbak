@@ -79,6 +79,21 @@ Google-gegevens bewaart de app kort (6 uur), in lijn met de voorwaarden van Goog
 gebruik van Google ook hun naamsvermelding (staat op de kaart als "volgens Google"). Michelinsterren geeft
 Google niet; die komen alleen via webzoeken.
 
+### Variatie: eerst een categorie, dan een verhaal
+Bronnen verschillen sterk in omvang (binnen 20 km levert Wikidata soms honderden personen op). Daarom kiest de app
+eerst een **categorie** en pas daarna een verhaal daarbinnen (`categoryOf` / `pickCategory` in `core.js`):
+
+| Categorie | Kans-gewicht |
+|---|---|
+| Natuur & landschap, Gebouwen & techniek | 1,2 |
+| Legendes, Rampen & misdaad, Oorlog, Archeologie, Overig | 1 |
+| Dorpen, straten & namen | 0,9 |
+| Personen | 0,8 |
+
+Alleen categorieën met nog ongeziene verhalen doen mee, en dezelfde categorie als de vorige krijgt een kwart van
+zijn kans. Uitgaanstips staan hier los van (± 1 op 4). Resultaat bij 800 personen tegenover 10 verhalen per
+andere categorie: personen ± 9%, elke andere categorie 10–13%.
+
 ### Betrouwbaarheid
 - **Alleen de brontekst**: het model krijgt uitsluitend het Wikipedia-artikel en mag niets toevoegen.
 - **Citaatcontrole**: elk weetje heeft een letterlijk citaat uit de bron; staat dat er niet in, dan wordt het weetje afgekeurd.

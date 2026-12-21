@@ -7,6 +7,8 @@ import {
   pickFactSentences,
   bestSentenceScore,
   templateCaption,
+  categoryOf,
+  pickCategory,
   cleanRating,
   ratingLine,
   RADIUS_KM,
@@ -315,7 +317,14 @@ function pickCandidate() {
   const rest = fresh.filter((c) => c.kind !== 'horeca');
   const wantHoreca = horeca.length && (!rest.length || (state.current?.kind !== 'horeca' && Math.random() < HORECA_SHARE));
   fresh = wantHoreca ? horeca : rest;
-  // Eerst uit de beste helft kiezen (gewogen), zodat de kwaliteit hoog blijft maar het verrassend blijft.
+  if (!wantHoreca) {
+    // Eerst een categorie (natuur, oorlog, gebouwen, personen, …), dan een verhaal daarbinnen.
+    const groups = {};
+    for (const c of fresh) (groups[categoryOf(c)] ||= []).push(c);
+    const cat = pickCategory(groups, state.lastCategory);
+    if (cat) fresh = groups[cat];
+  }
+  // Binnen de categorie uit de beste helft kiezen (gewogen), zodat de kwaliteit hoog blijft maar het verrassend blijft.
   const sorted = [...fresh].sort((a, b) => b.score - a.score);
   const top = sorted.slice(0, Math.max(12, Math.ceil(sorted.length * 0.4)));
   return weightedPick(top);
@@ -331,7 +340,7 @@ async function produceWeetje(gen, onStage = () => {}) {
     markSeen(cand.key);
     try {
       const w = await buildWeetje(cand, onStage);
-      if (w) return w;
+      if (w) return { ...w, category: categoryOf(cand) };
       cand.failed = true;
     } catch (e) {
       cand.failed = true;
@@ -530,6 +539,7 @@ async function showNext(gen = state.gen) {
     if (!w) w = await produceWeetje(gen, stage);
     if (gen !== state.gen) return;
     state.current = w;
+    state.lastCategory = w.category;
     renderWeetje(w);
     // Alvast het volgende weetje voorbereiden, zodat "Opnieuw" direct werkt.
     state.prefetch = produceWeetje(gen).catch(() => null);

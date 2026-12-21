@@ -311,3 +311,41 @@ export function ratingLine(r) {
   if (r.value) parts.push(`⭐ ${nlNum(r.value, 1)} van ${r.scale} op ${r.source}${r.count ? ` (${nlNum(r.count)} beoordelingen)` : ''}`);
   return parts.join(' · ');
 }
+
+// ── Categorieën en variatie ──────────────────────────────────────────────
+// Eerst een categorie kiezen, dan een verhaal daarbinnen. Zo bepaalt de GROOTTE van een bron
+// (bv. honderden personen uit Wikidata) niet meer hoe vaak je die soort ziet.
+export const CATEGORIES = [
+  // [id, label, regex op titel + beschrijving, gewicht]
+  ['legende', 'Legendes & mysteries', /\b(legende|sage|volksverhaal|spook|heks|duivel|kabouter|witte wieven|weerwolf|mysterie|raadsel|bijgeloof)/, 1],
+  ['ramp', 'Rampen & misdaad', /\b(ramp|schipbreuk|scheepswrak|wrak|neergestort|crash|explosie|ontploffing|watersnood|overstroming|dijkdoorbraak|stormvloed|brand\b|galg|gerechtsplaats|executie|moord|smokkel|roof|bende|gevangenis|tuchthuis)/, 1],
+  ['oorlog', 'Oorlog & verdediging', /\b(oorlog|verzet|onderduik|bevrijding|razzia|kamp\b|oorlogsgraf|slag bij|beleg|fort|schans|linie|bunker|kazemat|vesting|stelling|tankgracht|vliegveld|vliegbasis|kazerne)/, 1],
+  ['oudheid', 'Archeologie & oudheid', /\b(hunebed|grafheuvel|urnenveld|terp|wierde|vliedberg|motte|ringwalburg|vondst|opgraving|archeolog|romein|viking|prehistor|fossiel|mammoet|meteoriet)/, 1],
+  ['natuur', 'Natuur & landschap', /\b(natuur|reservaat|bos\b|bossen|landgoed|ven\b|veen|duin|heide|moeras|bron\b|kwelder|oerbos|boom\b|eik\b|linde\b|zwerfkei|meer\b|plas\b|rivier|beek|kreek|eiland|polder|vogel|dieren|plant)/, 1.2],
+  ['bouw', 'Gebouwen & techniek', /\b(kasteel|ruïne|burcht|molen|gemaal|sluis|vuurtoren|watertoren|tolhuis|herberg|brug|tunnel|toren|kerk|kapel|klooster|abdij|kerkhof|begraafplaats|monument|boerderij|villa|huis\b|gebouw|station|haven|dijk)/, 1.2],
+  ['plaats', 'Dorpen, straten & namen', /\b(buurtschap|gehucht|dorp|wijk|straat|plein|kern\b|woonplaats|stad\b|voormalige gemeente|plaats in)/, 0.9],
+  ['overig', 'Overig', /(?:)/, 1],
+];
+export const CATEGORY_WEIGHT = { persoon: 0.8, ...Object.fromEntries(CATEGORIES.map(([id, , , w]) => [id, w])) };
+
+export function categoryOf(c) {
+  if (c.kind === 'horeca' || c.kind === 'persoon') return c.kind;
+  const hay = `${c.title || ''} | ${c.description || ''}`.toLowerCase();
+  for (const [id, , re] of CATEGORIES) if (re.test(hay)) return id;
+  return 'overig';
+}
+
+/**
+ * Kies een categorie: elke categorie met verhalen krijgt een vaste kans (gewicht), ongeacht hoeveel
+ * verhalen erin zitten. Dezelfde categorie als de vorige krijgt maar een kwart van zijn kans.
+ */
+export function pickCategory(groups, previous, rng = Math.random) {
+  const opts = Object.keys(groups)
+    .filter((k) => groups[k]?.length)
+    .map((k) => [k, (CATEGORY_WEIGHT[k] ?? 1) * (k === previous ? 0.25 : 1)]);
+  if (!opts.length) return null;
+  const total = opts.reduce((s, [, w]) => s + w, 0);
+  let r = rng() * total;
+  for (const [k, w] of opts) if ((r -= w) < 0) return k;
+  return opts[opts.length - 1][0];
+}

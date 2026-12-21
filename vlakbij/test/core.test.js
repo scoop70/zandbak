@@ -127,3 +127,29 @@ test('coverCenters: 7 zoekcirkels van 10 km dekken de hele 20 km-cirkel', async 
   assert.ok(worst <= 10.01, `slechtst gedekte punt ligt ${worst.toFixed(3)} km van een zoekcirkel`);
   assert.equal(coverCenters(c, 8, 10).length, 1);
 });
+
+test('categorieën: personen domineren niet meer, ook al zijn het er honderden', async () => {
+  const { categoryOf, pickCategory } = await import('../public/js/core.js');
+  assert.equal(categoryOf({ kind: 'persoon', title: 'Jan' }), 'persoon');
+  assert.equal(categoryOf({ title: 'Galgenveld', description: 'voormalige gerechtsplaats' }), 'ramp');
+  assert.equal(categoryOf({ title: 'Fort bij Proefland', description: '' }), 'oorlog');
+  assert.equal(categoryOf({ title: 'De Groene Plas', description: 'natuurgebied' }), 'natuur');
+  assert.equal(categoryOf({ title: 'Iets', description: '' }), 'overig');
+
+  // 800 personen tegenover 10 verhalen per andere categorie.
+  const groups = { persoon: Array(800).fill(1) };
+  for (const k of ['legende', 'ramp', 'oorlog', 'oudheid', 'natuur', 'bouw', 'plaats', 'overig']) groups[k] = Array(10).fill(1);
+  let seed = 7;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const n = 10000;
+  const count = {};
+  let prev = null;
+  for (let i = 0; i < n; i++) {
+    prev = pickCategory(groups, prev, rng);
+    count[prev] = (count[prev] || 0) + 1;
+  }
+  const share = (k) => count[k] / n;
+  assert.ok(share('persoon') < 0.12, `personen ${(share('persoon') * 100).toFixed(1)}%`);
+  for (const k of ['natuur', 'bouw', 'oorlog']) assert.ok(share(k) > 0.09, `${k} ${(share(k) * 100).toFixed(1)}%`);
+  console.log('verdeling:', Object.entries(count).map(([k, v]) => `${k} ${((v / n) * 100).toFixed(0)}%`).join(', '));
+});
