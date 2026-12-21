@@ -108,6 +108,8 @@ Het volgende weetje wordt alvast op de achtergrond voorbereid, zodat **Opnieuw**
 | `VLAKBIJ_USER_AGENT` | `Vlakbij/1.0 …` | User-Agent richting Wikipedia/Nominatim (zet hier liefst je contactgegevens) |
 
 ### Alleen de frontend hosten (bijv. GitHub Pages)
+Online via GitHub Pages: **https://scoop70.github.io/zandbak/vlakbij/** (elke push naar `main` wordt automatisch gepubliceerd; zonder server draait de app daar in sjabloonmodus).
+
 `public/` is een statische site. Zonder bereikbare server praat hij rechtstreeks met Wikipedia, Wikidata en
 Nominatim (die ondersteunen CORS) en gebruikt hij sjabloonteksten. Draait de server ergens anders, vul dan in
 `public/config.js` `window.VLAKBIJ_API_BASE` in. Voor AI-teksten is de server nodig, zodat de API-sleutel nooit in de browser komt.
