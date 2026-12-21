@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vlakbij – Ontdek de bijzondere verhalen om je heen</title>
+  <meta name="description" content="Vlakbij zoekt verrassende, betrouwbare weetjes binnen 10 km van je locatie en maakt er direct een Instagram-tekst van.">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <h1 class="logo">VLAKBIJ</h1>
+        <p class="tagline">Ontdek de bijzondere verhalen om je heen.</p>
+      </div>
+      <div class="locbar">
+        <button class="loc" id="locButton" type="button" aria-label="Andere plaats kiezen">
+          <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 6.1 11.4 6.4 11.7a.8.8 0 0 0 1.2 0c.3-.3 6.4-6.6 6.4-11.7a7 7 0 0 0-7-7Zm0 9.7a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4Z"/></svg>
+          <span class="loc-text">
+            <span class="loc-name" id="locName">Locatie bepalen…</span>
+            <span class="loc-sub" id="locSub">straal 10 km</span>
+          </span>
+        </button>
+        <button class="icon-btn" id="refreshLocation" type="button" aria-label="Ververs locatie" title="Ververs locatie">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 3h-1.1A8 8 0 0 0 13 4.1V3a1 1 0 1 0-2 0v1.1A8 8 0 0 0 4.1 11H3a1 1 0 1 0 0 2h1.1a8 8 0 0 0 6.9 6.9V21a1 1 0 1 0 2 0v-1.1a8 8 0 0 0 6.9-6.9H21a1 1 0 1 0 0-2Zm-9 7a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-live="polite">
+      <!-- wordt gevuld door app.js -->
+    </main>
+
+    <footer class="actions">
+      <button class="btn-primary" id="againButton" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3Z"/></svg>
+        Opnieuw
+      </button>
+      <p class="powered" id="powered"></p>
+    </footer>
+  </div>
+
+  <dialog class="sheet" id="placeSheet" aria-labelledby="placeTitle">
+    <form class="sheet-body" id="placeForm" method="dialog">
+      <h2 id="placeTitle">Kies een plaats</h2>
+      <p class="sheet-note" id="placeNote">Typ een plaatsnaam, wijk of adres.</p>
+      <div class="field">
+        <input id="placeInput" name="q" type="search" placeholder="Bijv. Lelystad of Urk" autocomplete="off" enterkeyhint="search" required minlength="2">
+        <button class="btn-small" type="submit" id="placeSubmit">Zoek</button>
+      </div>
+      <ul class="results" id="placeResults"></ul>
+      <div class="sheet-foot">
+        <button class="link-btn" type="button" id="useGps">📍 Gebruik mijn GPS-locatie</button>
+        <button class="link-btn" type="button" id="closeSheet">Sluiten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="cardTpl">
+    <article class="post">
+      <div class="post-head">
+        <span class="avatar" aria-hidden="true">V</span>
+        <span class="post-who">
+          <strong>vlakbij</strong>
+          <span class="post-where"></span>
+        </span>
+        <span class="badge"></span>
+      </div>
+      <figure class="post-media" hidden>
+        <img alt="" loading="eager" decoding="async">
+        <figcaption><a target="_blank" rel="noopener">Afbeelding: Wikimedia Commons</a></figcaption>
+      </figure>
+      <div class="post-body">
+        <h2 class="headline"></h2>
+        <p class="caption"></p>
+        <button class="btn-copy" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1Zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16h-9V7h9v14Z"/></svg>
+          <span>Kopieer tekst</span>
+        </button>
+        <details class="proof" hidden>
+          <summary>Waar komt dit vandaan?</summary>
+          <blockquote></blockquote>
+        </details>
+        <div class="meta">
+          <span class="meta-place"></span>
+          <a class="meta-map" target="_blank" rel="noopener">Bekijk op kaart</a>
+          <a class="meta-source" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

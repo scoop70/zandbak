@@ -1,0 +1,251 @@
+// Vlakbij – pure functies, gedeeld door browser, server en tests.
+// Geen DOM, geen netwerk: alleen rekenen, scoren en tekst bewerken.
+
+export const RADIUS_KM = 10;
+
+/* ---------- Geo ---------- */
+
+export function haversineKm(a, b) {
+  const R = 6371.0088;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function formatDistance(km) {
+  if (km == null || Number.isNaN(km)) return '';
+  if (km < 0.95) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`;
+  return `${km.toFixed(1).replace('.', ',')} km`;
+}
+
+/* ---------- Kandidaten scoren ---------- */
+
+// Woorden die wijzen op een verrassend, plaatsgebonden verhaal.
+const BOOSTS = [
+  [/\b(ramp|schipbreuk|scheepswrak|wrak|neergestort|vliegtuigcrash|crash|bommenwerper|explosie|ontploffing|watersnood|overstroming|dijkdoorbraak|aardbeving|stormvloed)/, 3],
+  [/\b(legende|sage|volksverhaal|spook|heks|duivel|kabouter|witte wieven|weerwolf|mysterie|raadsel)/, 3],
+  [/\b(galg|gerechtsplaats|executie|moord|smokkel|roof|bende|gevangenis|tuchthuis)/, 3],
+  [/\b(verdronken|verdwenen|ondergelopen|vergeten|geheime?|verborgen|onderaardse?)/, 3],
+  [/\b(kleinste|oudste|grootste|langste|hoogste|diepste|enige|eerste|laatste|record|curiosum|unieke?)/, 3],
+  [/\b(meteoriet|zwerfkei|fossiel|mammoet|hunebed|grafheuvel|urnenveld|terp|wierde|vliedberg|motte|ringwalburg)/, 3],
+  [/\b(kasteel|ruïne|burcht|fort|schans|linie|bunker|kazemat|vesting|stelling|tankgracht|vliegveld)/, 2],
+  [/\b(slag bij|beleg|oorlog|verzet|onderduik|bevrijding|razzia|kamp\b|oorlogsgraf|gedenkteken|monument)/, 2],
+  [/\b(vondst|opgraving|archeolog|romein|middeleeuw|viking|klooster|abdij|kapel|bedevaart)/, 2],
+  [/\b(eendenkooi|molen|gemaal|sluis|vuurtoren|watertoren|tolhuis|herberg|veerpont|pont|brug|tunnel|toren)/, 2],
+  [/\b(natuurgebied|natuurreservaat|landgoed|buitenplaats|ven\b|veen|duin|heide|moeras|bron\b|kwelder|oerbos|boom\b|eik\b|linde\b)/, 2],
+  [/\b(kunstwerk|beeld\b|standbeeld|kunstenaar|schrijver|schilder|uitvind|ontdekk)/, 1],
+  [/\b(buurtschap|gehucht|rijksmonument|gemeentelijk monument|begraafplaats|kerkhof|museum)/, 1],
+];
+
+// Onderwerpen die zelden een "wauw"-verhaal opleveren.
+const PENALTIES = [
+  [/^lijst van\b/, 8],
+  [/\b(doorverwijspagina|disambiguation)/, 8],
+  [/\b(station|spoorwegstation|spoorlijn|metrostation|bushalte|tramhalte|busstation)\b/, 3],
+  [/\b(rijksweg|autosnelweg|provinciale weg|snelweg|afrit|verkeersknooppunt|knooppunt|rotonde)\b/, 3],
+  [/\b(voetbalclub|sportclub|sportvereniging|sportpark|stadion|hockeyclub|korfbalvereniging|tennisclub|zwembad)\b/, 3],
+  [/\b(basisschool|middelbare school|scholengemeenschap|lyceum|college|hogeschool)\b/, 2],
+  [/\b(supermarkt|winkelcentrum|bedrijventerrein|bedrijf|onderneming|omroep|radiozender|krant|muziekgroep|band)\b/, 3],
+  [/\b(kieskring|postcode|waterschap|gemeentebestuur|politieke partij)\b/, 3],
+];
+
+export function scoreCandidate(c) {
+  const hay = `${c.title || ''} | ${c.description || ''}`.toLowerCase();
+  let score = 0;
+  for (const [re, w] of BOOSTS) if (re.test(hay)) score += w;
+  for (const [re, w] of PENALTIES) if (re.test(hay)) score -= w;
+  if (c.length) score += Math.max(-1, Math.min(3, Math.log2(c.length / 2500)));
+  if (c.kind === 'persoon') score += 1.5;
+  if (c.secondary) score -= 1; // anderstalige Wikipedia: alleen als aanvulling
+  if (typeof c.distKm === 'number') score -= c.distKm * 0.12; // dichterbij = iets beter
+  return Math.round(score * 100) / 100;
+}
+
+// Gewogen willekeurige keuze: hoge score vaker, maar nooit voorspelbaar.
+export function weightedPick(items, rng = Math.random) {
+  if (!items.length) return null;
+  const weights = items.map((it) => Math.exp((it.score ?? 0) / 2));
+  const total = weights.reduce((s, w) => s + w, 0);
+  let r = rng() * total;
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+
+/* ---------- Wikipedia-tekst opschonen ---------- */
+
+const DROP_SECTIONS =
+  /^(externe? links?|zie ook|bronnen|bronvermelding|referenties|noten|voetnoten|literatuur|afbeeldingen|galerij|fotogalerij|weblinks?|see also|references|external links|further reading|notes|bibliography|gallery|einzelnachweise|literatur|enlaces externos|referencias|véase también)$/i;
+
+// Verwacht een extract met exsectionformat=wiki ("== Kop ==").
+export function cleanWikiExtract(raw, maxChars = 14000) {
+  if (!raw) return '';
+  const parts = raw.split(/\n(={2,6})\s*(.+?)\s*\1\n/);
+  // parts: [intro, '==', 'Kop', tekst, '==', 'Kop', tekst, ...]
+  const out = [];
+  const intro = parts[0].trim();
+  if (intro) out.push(intro);
+  let skipLevel = 0;
+  for (let i = 1; i < parts.length; i += 3) {
+    const level = parts[i].length;
+    const heading = parts[i + 1].trim();
+    const body = (parts[i + 2] || '').trim();
+    if (skipLevel && level > skipLevel) continue;
+    skipLevel = 0;
+    if (DROP_SECTIONS.test(heading)) {
+      skipLevel = level;
+      continue;
+    }
+    if (body) out.push(`## ${heading}\n${body}`);
+  }
+  let text = out.join('\n\n').replace(/\n{3,}/g, '\n\n');
+  if (text.length > maxChars) {
+    const cut = text.lastIndexOf('\n', maxChars);
+    text = text.slice(0, cut > maxChars * 0.7 ? cut : maxChars) + '\n[…]';
+  }
+  return text;
+}
+
+/* ---------- Zinnen en feiten ---------- */
+
+export function splitSentences(text) {
+  return text
+    .replace(/^## .*$/gm, ' ')
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[.!?])\s+(?=["'“(]?[A-ZÀ-ÝĲ0-9])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export const LEGEND_RE =
+  /\b(legende|sage|volksverhaal|volksverhalen|overlevering|mythe|bijgeloof|spookt|spoken|witte wieven|naar verluidt|volgens het verhaal)\b/i;
+export const UNCERTAIN_RE =
+  /\b(vermoedelijk|waarschijnlijk|mogelijk|naar verluidt|onduidelijk|onbekend is|zou (?:hebben|zijn)|zouden (?:hebben|zijn))\b/i;
+
+const SURPRISE_RE =
+  /\b(kleinste|oudste|grootste|langste|hoogste|diepste|enige|eerste|laatste|record|opmerkelijk|bijzonder|vreemd|merkwaardig|curieus|uniek|legende|sage|spook|spookt|heks|ramp|neergestort|verdween|verdwenen|verdronken|overstroomd|vondst|gevonden|ontdekt|geheim|smokkel|galg|beroemd|bekend om|bijnaam|ooit|nog steeds|tot op de dag van vandaag)\b/i;
+
+export function scoreSentence(s) {
+  let sc = 0;
+  if (SURPRISE_RE.test(s)) sc += 3;
+  if (LEGEND_RE.test(s)) sc += 1;
+  if (/\b(1[0-9]{3}|[5-9][0-9]{2})\b/.test(s)) sc += 1; // jaartal
+  if (/\d/.test(s)) sc += 0.5;
+  if (s.length < 50) sc -= 2;
+  if (s.length > 320) sc -= 2;
+  if (/^(Het|De|Dit|Deze) (dorp|plaats|gemeente|stad) (telt|heeft|had) .*inwoners/i.test(s)) sc -= 3;
+  if (/\b(inwoners|postcode|oppervlakte|km²)\b/i.test(s)) sc -= 1.5;
+  if (/^(Hij|Zij|Ze|Het|Dit|Deze|Daar)\b/.test(s)) sc -= 0.5; // vaak zonder context
+  return sc;
+}
+
+export function pickFactSentences(text, max = 2) {
+  const sentences = splitSentences(text);
+  if (!sentences.length) return [];
+  let bestIdx = 0;
+  let bestScore = -Infinity;
+  sentences.forEach((s, i) => {
+    const sc = scoreSentence(s);
+    if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+  });
+  const chosen = [sentences[bestIdx]];
+  // Neem de volgende zin mee voor context, zolang de tekst kort blijft (< ~75 woorden).
+  const next = sentences[bestIdx + 1];
+  if (max > 1 && next && wordCount(chosen[0]) + wordCount(next) <= 75) chosen.push(next);
+  return chosen;
+}
+
+export function bestSentenceScore(text) {
+  return splitSentences(text).reduce((m, s) => Math.max(m, scoreSentence(s)), -Infinity);
+}
+
+/* ---------- Instagram-tekst zonder AI (veilige terugvaloptie) ---------- */
+
+export function hashtagify(s) {
+  return (
+    '#' +
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Za-z0-9]+/g, ' ')
+      .trim()
+      .split(' ')
+      .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+      .join('')
+  );
+}
+
+export function themeOf(text) {
+  const t = text.toLowerCase();
+  if (LEGEND_RE.test(t)) return { tag: '#legende', emoji: '👻' };
+  if (/\b(natuur|bos|vogel|plant|boom|duin|ven|heide|moeras|dieren?|zwerfkei|water)\b/.test(t)) return { tag: '#natuur', emoji: '🌿' };
+  if (/\b(oorlog|bunker|fort|verzet|bevrijding|slag)\b/.test(t)) return { tag: '#oorlogsgeschiedenis', emoji: '🕰️' };
+  if (/\b(monument|kasteel|molen|kerk|toren|gebouw|architect)\b/.test(t)) return { tag: '#erfgoed', emoji: '🏛️' };
+  return { tag: '#geschiedenis', emoji: '📜' };
+}
+
+const OPENERS = [
+  (p) => `Hier vlakbij ${p} ligt een plek met een bijzonder verhaal…`,
+  (p, d) => `Wist je dat hier, op nog geen ${d} van ${p}, iets opmerkelijks schuilgaat?`,
+  () => `Je loopt er misschien dagelijks langs, maar wist je dit?`,
+  () => `Een opmerkelijk stukje geschiedenis, gewoon hier om de hoek!`,
+  () => `Dit is misschien wel een van de vreemdste weetjes uit deze omgeving…`,
+  () => `Wat veel mensen niet weten over deze plek…`,
+];
+
+const QUESTIONS = [
+  'Wist jij dit al? 👇',
+  'Ben jij hier weleens geweest?',
+  'Kende jij dit verhaal? Laat het weten in de reacties!',
+  'Wie gaat er binnenkort een kijkje nemen? 👀',
+];
+
+export function templateCaption({ title, placeName, distanceKm, sentences, kind, personPlace }, rng = Math.random) {
+  const place = placeName || title;
+  const d = formatDistance(Math.max(distanceKm ?? 1, 1));
+  const opener = OPENERS[Math.floor(rng() * OPENERS.length)](place, d);
+  let body = sentences.join(' ');
+  const isLegend = kind === 'legende' || LEGEND_RE.test(body);
+  if (personPlace) body = `${title} werd geboren in ${personPlace}. ${body}`;
+  if (isLegend && !LEGEND_RE.test(sentences[0] || '')) body = `Volgens de overlevering: ${body}`;
+  const theme = themeOf(`${title} ${body}`);
+  const tags = [...new Set(['#vlakbij', hashtagify(place), theme.tag, '#wistjedat'])].slice(0, 5);
+  const question = QUESTIONS[Math.floor(rng() * QUESTIONS.length)];
+  const caption = `${opener} ${theme.emoji}\n\n📍 ${title}\n${body}\n\n${question}\n\n${tags.join(' ')}`;
+  return { caption, headline: title, kind: isLegend ? 'legende' : personPlace ? 'persoon' : UNCERTAIN_RE.test(body) ? 'onzeker' : 'feit' };
+}
+
+/* ---------- Bronverificatie ---------- */
+
+export function normalizeForMatch(s) {
+  return (s || '')
+    .toLowerCase()
+    .replace(/[“”„"'‘’`´]/g, '')
+    .replace(/[–—-]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Staat het citaat (vrijwel) letterlijk in de brontekst?
+export function quoteInSource(quote, source) {
+  const q = normalizeForMatch(quote).replace(/[.…]+$/, '');
+  if (q.length < 20) return false;
+  const src = normalizeForMatch(source);
+  if (src.includes(q)) return true;
+  // Sta kleine afwijkingen toe: kijk of een groot aaneengesloten stuk erin staat.
+  const chunk = Math.min(60, Math.floor(q.length * 0.6));
+  for (let i = 0; i + chunk <= q.length; i += Math.max(5, Math.floor(chunk / 3))) {
+    if (src.includes(q.slice(i, i + chunk))) return true;
+  }
+  return false;
+}
+
+export function wordCount(s) {
+  return (s || '').trim().split(/\s+/).filter(Boolean).length;
+}

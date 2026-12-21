@@ -1,0 +1,104 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  haversineKm,
+  formatDistance,
+  scoreCandidate,
+  weightedPick,
+  cleanWikiExtract,
+  splitSentences,
+  pickFactSentences,
+  templateCaption,
+  quoteInSource,
+  hashtagify,
+  wordCount,
+} from '../public/js/core.js';
+
+// Let op: alle teksten hieronder zijn verzonnen testdata over het fictieve "Testdorp".
+const ARTICLE = `Testdorp is een dorp in de fictieve gemeente Proefland. Het dorp telt 1200 inwoners.
+
+== Geschiedenis ==
+In 1653 werd bij Testdorp een walvis aangespoeld, wat honderden nieuwsgierigen trok. Het skelet hing daarna jarenlang in de kerk.
+
+=== Middeleeuwen ===
+Over de middeleeuwen is weinig bekend.
+
+== Sagen ==
+Volgens de legende spookt er bij de oude brug een witte dame.
+
+== Externe link ==
+Website van de gemeente`;
+
+test('haversine: Lelystad → Almere ± 24 km', () => {
+  const d = haversineKm({ lat: 52.5185, lon: 5.4714 }, { lat: 52.3508, lon: 5.2647 });
+  assert.ok(d > 22 && d < 25, `afstand ${d}`);
+});
+
+test('afstand netjes geformatteerd', () => {
+  assert.equal(formatDistance(0.234), '230 m');
+  assert.equal(formatDistance(3.26), '3,3 km');
+});
+
+test('scoren: verrassende onderwerpen boven saaie', () => {
+  const wreck = scoreCandidate({ title: 'Scheepswrak bij Testdorp', description: 'wrak', length: 6000, distKm: 3 });
+  const station = scoreCandidate({ title: 'Station Testdorp', description: 'spoorwegstation in Nederland', length: 6000, distKm: 3 });
+  const list = scoreCandidate({ title: 'Lijst van rijksmonumenten in Testdorp', length: 50000, distKm: 1 });
+  assert.ok(wreck > station, `${wreck} > ${station}`);
+  assert.ok(station > list);
+});
+
+test('gewogen keuze geeft altijd een item terug en is deterministisch met vaste rng', () => {
+  const items = [{ score: 0 }, { score: 5 }, { score: -3 }];
+  assert.equal(weightedPick(items, () => 0.99), items[2]);
+  assert.equal(weightedPick(items, () => 0.5), items[1]);
+  assert.equal(weightedPick([]), null);
+});
+
+test('wiki-extract: bronnen/externe links weg, subsecties blijven', () => {
+  const clean = cleanWikiExtract(ARTICLE);
+  assert.match(clean, /## Geschiedenis/);
+  assert.match(clean, /## Middeleeuwen/);
+  assert.doesNotMatch(clean, /Externe link|Website van de gemeente/);
+});
+
+test('zinnen splitsen respecteert jaartallen en hoofdletters', () => {
+  const s = splitSentences('In 1653 gebeurde iets. Daarna niets meer! Klaar?');
+  assert.deepEqual(s, ['In 1653 gebeurde iets.', 'Daarna niets meer!', 'Klaar?']);
+});
+
+test('beste feitzin is een opvallende zin, niet het inwonertal', () => {
+  const s = pickFactSentences(cleanWikiExtract(ARTICLE));
+  assert.ok(/walvis|witte dame/.test(s[0]), s.join(' | '));
+  assert.ok(!s.join(' ').includes('inwoners'));
+});
+
+test('sjabloontekst: plaatsnaam, bronzin, max 5 hashtags, legende gemarkeerd', () => {
+  const t = templateCaption(
+    {
+      title: 'Oude brug (Testdorp)',
+      placeName: 'Testdorp',
+      distanceKm: 2.4,
+      sentences: ['Volgens de legende spookt er bij de oude brug een witte dame.'],
+    },
+    () => 0
+  );
+  assert.equal(t.kind, 'legende');
+  assert.match(t.caption, /Testdorp/);
+  assert.match(t.caption, /witte dame/);
+  const tags = t.caption.match(/#\S+/g);
+  assert.ok(tags.length >= 3 && tags.length <= 5, tags.join(' '));
+  assert.ok(wordCount(t.caption.replace(/#\S+/g, '')) <= 110);
+});
+
+test('citaatcontrole: echt citaat ja, verzonnen citaat nee', () => {
+  const src = cleanWikiExtract(ARTICLE);
+  assert.equal(quoteInSource('In 1653 werd bij Testdorp een walvis aangespoeld, wat honderden nieuwsgierigen trok.', src), true);
+  assert.equal(quoteInSource('“In 1653 werd bij Testdorp een walvis aangespoeld”', src), true);
+  assert.equal(quoteInSource('In 1712 landde er een luchtballon op het kerkplein van Testdorp.', src), false);
+  assert.equal(quoteInSource('kort', src), false);
+});
+
+test('hashtags zonder accenten of spaties', () => {
+  assert.equal(hashtagify("'s-Hertogenbosch"), '#sHertogenbosch');
+  assert.equal(hashtagify('Zuid-Scharwoude'), '#zuidScharwoude');
+});

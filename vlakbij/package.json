@@ -1,0 +1,16 @@
+{
+  "name": "vlakbij",
+  "version": "1.0.0",
+  "description": "Vlakbij – bijzondere weetjes om je heen, als Instagram-tekst",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}
