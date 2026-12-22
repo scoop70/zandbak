@@ -142,6 +142,17 @@ Het volgende weetje wordt alvast op de achtergrond voorbereid, zodat **Opnieuw**
 | `PORT` | `8080` | Poort |
 | `VLAKBIJ_USER_AGENT` | `Vlakbij/1.0 …` | User-Agent richting Wikipedia/Nominatim (zet hier liefst je contactgegevens) |
 
+### Eigen Claude-sleutel (zonder server)
+Op GitHub Pages draait geen server. Via **✨ Nederlandse tekst met Claude** (onderaan de app) kun je een eigen
+Anthropic API-sleutel invullen. De app roept Claude dan rechtstreeks aan vanuit de browser
+(`public/js/claude-direct.js`) met precies dezelfde opdracht als de server (`public/js/prompt.js`): vertalen naar
+het Nederlands, kort en bondig (40–80 woorden), en een letterlijk citaat uit de bron dat wordt gecontroleerd.
+
+- De sleutel staat alleen in de localStorage van dat apparaat en gaat alleen naar `api.anthropic.com`.
+- Kosten ca. 2–3 cent per weetje (effort `low`); elk resultaat wordt 7 dagen bewaard, dus niet twee keer betaald.
+- Foute sleutel of tegoed op → melding, en de app valt terug op teksten letterlijk uit de bron.
+- Gebruik bij voorkeur een aparte sleutel met een bestedingslimiet.
+
 ### Alleen de frontend hosten (bijv. GitHub Pages)
 Online via GitHub Pages: **https://scoop70.github.io/zandbak/vlakbij/** (elke push naar `main` wordt automatisch gepubliceerd; zonder server draait de app daar in sjabloonmodus).
 
@@ -153,7 +164,9 @@ Nominatim (die ondersteunen CORS) en gebruikt hij sjabloonteksten. Draait de ser
 
 ```
 server.js            Node-server: statische bestanden + /api/health, /api/geocode/*, /api/weetje, /api/rating
-server/ai.js         Claude-aanroep, prompt, JSON-schema, citaatcontrole
+server/ai.js         Claude-aanroep via de SDK (server)
+public/js/prompt.js  gedeelde opdracht aan Claude: prompt, JSON-schema, citaatcontrole
+public/js/claude-direct.js  Claude vanuit de browser met eigen sleutel (GitHub Pages)
 server/ratings.js    beoordelingen: Google Places of Claude-webzoeken, met bron- en locatiecontrole
 server/util.js       cache, rate limiter, throttle
 public/index.html    interface

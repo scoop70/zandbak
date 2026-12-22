@@ -18,6 +18,7 @@ import {
 } from './core.js';
 import { wikiGeoCandidates, wikidataPeople, wikiArticle, localLanguageFor } from './wiki.js';
 import { cached, cacheGet, cacheSet, isSeen, markSeen, unmarkSeen } from './store.js';
+import { getDirectKey, setDirectKey, looksLikeKey, makeWeetjeDirect } from './claude-direct.js';
 import { osmHorecaCandidates, osmFactsText, osmSentences, osmUrl, parseWikipediaTag, horecaTypeNl, cuisineNl, openingHoursNl } from './osm.js';
 
 const API = String(window.VLAKBIJ_API_BASE ?? '').replace(/\/$/, '');
@@ -106,10 +107,82 @@ async function detectBackend() {
   updatePowered();
 }
 
+function useDirect() {
+  return !state.ai && Boolean(getDirectKey()) && !state.directKeyBad;
+}
+
 function updatePowered() {
   el.powered.textContent = state.ai
     ? 'Bronnen: Wikipedia & OpenStreetMap · tekst door AI, gecontroleerd tegen de bron'
-    : 'Bronnen: Wikipedia & OpenStreetMap · tekst letterlijk uit de bron samengesteld';
+    : useDirect()
+      ? 'Bronnen: Wikipedia & OpenStreetMap · tekst door Claude (eigen sleutel), gecontroleerd tegen de bron ·'
+      : 'Bronnen: Wikipedia & OpenStreetMap · tekst letterlijk uit de bron samengesteld ·';
+  const kb = document.getElementById('keyButton');
+  if (kb) {
+    kb.hidden = state.ai; // met een server is er al AI
+    kb.textContent = useDirect() ? '⚙️ Claude-sleutel' : '✨ Nederlandse tekst met Claude';
+  }
+}
+
+/* ================= Eigen Claude-sleutel ================= */
+
+// Weetje via Claude met de eigen sleutel; resultaat 7 dagen bewaard zodat je niet twee keer betaalt.
+async function directWeetje(cand, article, { horeca = false } = {}) {
+  try {
+    return await cached(`ai1:${cand.key}|${state.place?.short || ''}`, 7 * DAY, () =>
+      makeWeetjeDirect({ article, placeName: state.place?.short, distanceKm: cand.distKm, personPlace: cand.personPlace, horeca })
+    );
+  } catch (e) {
+    console.warn('Vlakbij: Claude (eigen sleutel) mislukt, terugval op sjabloon', e);
+    if ([401, 403].includes(e.status) || /tegoed/.test(e.message)) {
+      state.directKeyBad = true; // niet blijven proberen tot de sleutel is aangepast
+      updatePowered();
+      toast(`${e.message} Teksten nu zonder AI – pas de sleutel aan via ⚙️.`, 5000);
+    } else if (!state.directWarned) {
+      state.directWarned = true;
+      toast(`${e.message} Deze tekst komt letterlijk uit de bron.`, 3500);
+    }
+    return undefined; // undefined = val terug op het sjabloon
+  }
+}
+
+function setupKeySheet() {
+  const sheet = document.getElementById('keySheet');
+  const input = document.getElementById('keyInput');
+  const status = document.getElementById('keyStatus');
+  const show = (msg, ok) => {
+    status.textContent = msg;
+    status.className = `key-status ${ok ? 'ok' : 'bad'}`;
+  };
+  document.getElementById('keyButton').addEventListener('click', () => {
+    input.value = '';
+    const k = getDirectKey();
+    if (k) show(`Sleutel ingesteld (…${k.slice(-4)})${state.directKeyBad ? ' – werkte niet' : ''}`, !state.directKeyBad);
+    else status.textContent = '';
+    sheet.showModal();
+  });
+  document.getElementById('keyForm').addEventListener('submit', (ev) => {
+    const v = input.value.trim();
+    if (!looksLikeKey(v)) {
+      ev.preventDefault();
+      show('Dat lijkt geen Claude API-sleutel (die begint met sk-ant-).', false);
+      return;
+    }
+    setDirectKey(v);
+    state.directKeyBad = false;
+    state.directWarned = false;
+    state.prefetch = null; // het volgende weetje opnieuw maken, nu met Claude
+    updatePowered();
+    toast('Sleutel opgeslagen – nieuwe weetjes krijgen een Nederlandse tekst.', 3000);
+  });
+  document.getElementById('keyRemove').addEventListener('click', () => {
+    setDirectKey('');
+    state.directKeyBad = false;
+    updatePowered();
+    sheet.close();
+    toast('Sleutel verwijderd.');
+  });
+  document.getElementById('keyClose').addEventListener('click', () => sheet.close());
 }
 
 /* ================= Geocoding ================= */
@@ -431,6 +504,13 @@ async function buildWeetje(cand, onStage, { relaxed = false } = {}) {
     }
   }
 
+  if (useDirect()) {
+    onStage('Het verhaal schrijven…', 'Claude vertaalt en kort in; gecontroleerd tegen de bron.');
+    const r = await directWeetje(cand, article);
+    if (r && !r.usable) return null;
+    if (r) return { ...base, headline: r.headline, caption: cleanCaption(r.caption), kind: r.kind, quote: r.quote, verified: r.verified, ai: true };
+  }
+
   // Zonder AI: alleen gebruiken als er echt een opvallende zin in staat.
   if (bestSentenceScore(article.text) < minSentenceScore({ relaxed }) && !cand.personPlace) return null;
   const sentences = pickFactSentences(article.text);
@@ -530,6 +610,14 @@ async function buildHoreca(cand, onStage) {
       }
       console.warn('Vlakbij: AI niet beschikbaar, terugval op sjabloon', e);
     }
+  }
+
+  if (useDirect()) {
+    onStage('Een uitgaanstip schrijven…', 'Claude schrijft op basis van de gegevens uit de bron.');
+    const src = article || { title: cand.title, url: info.osmUrl, text: osmFactsText(t), lang: 'osm', osm: true };
+    const r = await directWeetje(cand, src, { horeca: true });
+    if (r && !r.usable) return null;
+    if (r) return { ...base, headline: r.headline, caption: cleanCaption(r.caption), kind: r.kind === 'legende' ? 'legende' : 'horeca', quote: r.quote, verified: r.verified, ai: true };
   }
 
   // Zonder AI: feitelijke zinnen uit OSM, eventueel aangevuld met de beste zin uit Wikipedia.
@@ -867,6 +955,7 @@ window.addEventListener('online', () => toast('Je bent weer online'));
 window.addEventListener('offline', () => toast('Je bent offline', 3000));
 
 (async function init() {
+  setupKeySheet();
   await detectBackend();
   locate();
 })();

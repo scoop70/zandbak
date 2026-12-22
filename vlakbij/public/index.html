@@ -45,7 +45,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3Z"/></svg>
         Opnieuw
       </button>
-      <p class="powered" id="powered"></p>
+      <p class="powered"><span id="powered"></span> <button class="link-btn key-link" type="button" id="keyButton" hidden>✨ Nederlandse tekst met Claude</button></p>
     </footer>
   </div>
 
@@ -61,6 +61,23 @@
       <div class="sheet-foot">
         <button class="link-btn" type="button" id="useGps">📍 Gebruik mijn GPS-locatie</button>
         <button class="link-btn" type="button" id="closeSheet">Sluiten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="keySheet" aria-labelledby="keyTitle">
+    <form class="sheet-body" id="keyForm" method="dialog">
+      <h2 id="keyTitle">Teksten door Claude</h2>
+      <p class="sheet-note">Met je eigen Claude API-sleutel vertaalt Vlakbij buitenlandse bronnen naar het Nederlands en maakt er een korte, pakkende Instagram-tekst van. Elk weetje wordt gecontroleerd tegen de bron.</p>
+      <div class="field">
+        <input id="keyInput" name="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <button class="btn-small" type="submit" id="keySave">Opslaan</button>
+      </div>
+      <p class="key-status" id="keyStatus"></p>
+      <p class="sheet-note small">De sleutel blijft alleen op dit apparaat en gaat alleen naar api.anthropic.com. Kosten: ca. 2–3 cent per weetje, via je eigen account (console.anthropic.com). Tip: maak een aparte sleutel met een bestedingslimiet.</p>
+      <div class="sheet-foot">
+        <button class="link-btn" type="button" id="keyRemove">Sleutel verwijderen</button>
+        <button class="link-btn" type="button" id="keyClose">Sluiten</button>
       </div>
     </form>
   </dialog>

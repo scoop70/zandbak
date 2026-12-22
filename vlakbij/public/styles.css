@@ -286,3 +286,10 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 @media (min-width: 600px) {
   .app { padding-top: 12px; }
 }
+
+/* Eigen Claude-sleutel */
+.key-link { font-size: inherit; padding: 0; margin-left: 2px; }
+.key-status { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+.key-status.ok { color: #1f7a45; }
+.key-status.bad { color: #b0224f; }
+.sheet-note.small { font-size: 13px; }
