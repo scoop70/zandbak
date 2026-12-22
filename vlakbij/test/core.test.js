@@ -167,3 +167,17 @@ test('isPersonArticle: herkent artikelen over mensen aan de Wikidata-beschrijvin
   assert.ok(!isPersonArticle({ description: 'rijksmonument in Lelystad' }));
   assert.ok(!isPersonArticle({ description: 'plas ontstaan door dijkdoorbraak' }));
 });
+
+test('zonder AI ook bruikbaar in het buitenland: Spaanse en Engelse zinnen herkend', async () => {
+  const { bestSentenceScore, minSentenceScore, categoryOf, isPersonArticle } = await import('../public/js/core.js');
+  const es = 'El castillo de Monteagudo es una de las fortalezas más antiguas de la región. Según la leyenda, en la cueva vivía una mora encantada que aparecía en la noche de San Juan.';
+  const en = 'The oldest surviving water wheel in the region was built here in 1450.';
+  assert.ok(bestSentenceScore(es) >= minSentenceScore());
+  assert.ok(bestSentenceScore(en) >= minSentenceScore());
+  assert.ok(bestSentenceScore('La población tiene 2.345 habitantes.') < minSentenceScore({ relaxed: true }));
+  assert.ok(bestSentenceScore('La iglesia fue construida en 1750 por el arquitecto local.') >= minSentenceScore({ relaxed: true }));
+  assert.notEqual(categoryOf({ title: 'Castillo de Monteagudo', description: 'castillo en Murcia' }), 'overig');
+  assert.notEqual(categoryOf({ title: 'Parque regional El Valle', description: 'espacio natural protegido' }), 'overig');
+  assert.ok(isPersonArticle({ description: 'pintor español' }));
+  assert.ok(!isPersonArticle({ description: 'pedanía de Murcia' }));
+});

@@ -60,6 +60,14 @@ const BOOSTS = [
   [/\b(natuurgebied|natuurreservaat|landgoed|buitenplaats|ven\b|veen|duin|heide|moeras|bron\b|kwelder|oerbos|boom\b|eik\b|linde\b)/, 2],
   [/\b(kunstwerk|beeld\b|standbeeld|kunstenaar|schrijver|schilder|uitvind|ontdekk)/, 1],
   [/\b(buurtschap|gehucht|rijksmonument|gemeentelijk monument|begraafplaats|kerkhof|museum)/, 1],
+  // Anderstalige titels en beschrijvingen (buitenland)
+  [/\b(castle|castillo|castell|burg\b|château|castello|fortress|fortaleza|alcazaba|alcázar|ruins?|ruinas?|tower|torre|watchtower|atalaya)/, 2],
+  [/\b(battle|batalla|schlacht|bataille|war\b|guerra|siege|asedio)/, 2],
+  [/\b(archaeolog|arqueol|yacimiento|roman\b|romano|romana|ibér|iber|necrópolis|necropolis|dolmen|cave|cueva|abrigo|rock art|arte rupestre)/, 2],
+  [/\b(monastery|monasterio|convent|convento|hermitage|ermita|santuario|sanctuary|abbey|abadía|church|iglesia|cathedral|catedral)/, 1],
+  [/\b(mill|molino|noria|aqueduct|acueducto|bridge|puente|lighthouse|faro|dam\b|presa|embalse|reservoir|canal|acequia)/, 2],
+  [/\b(natural park|parque natural|parque regional|nature reserve|reserva natural|sierra|mountain|monte|gorge|cañón|garganta|lagoon|laguna|wetland|humedal|river|río|spring|manantial|fuente)/, 2],
+  [/\b(legend|leyenda|ghost|fantasma|mystery|misterio|disaster|desastre|shipwreck|naufragio|earthquake|terremoto|flood|riada|inundación)/, 3],
 ];
 
 // Onderwerpen die zelden een "wauw"-verhaal opleveren.
@@ -144,13 +152,32 @@ export function splitSentences(text) {
     .filter(Boolean);
 }
 
-export const LEGEND_RE =
-  /\b(legende|sage|volksverhaal|volksverhalen|overlevering|mythe|bijgeloof|spookt|spoken|witte wieven|naar verluidt|volgens het verhaal)\b/i;
+export const LEGEND_RE = new RegExp(
+  `(?<![\\p{L}])(?:legende|sage|volksverhaal|volksverhalen|overlevering|mythe|bijgeloof|spookt|spoken|witte wieven|naar verluidt|volgens het verhaal|legend|folklore|haunted|according to legend|leyenda|cuenta la leyenda|según la leyenda|légende|leggenda|lenda)(?![\\p{L}])`,
+  'iu'
+);
 export const UNCERTAIN_RE =
   /\b(vermoedelijk|waarschijnlijk|mogelijk|naar verluidt|onduidelijk|onbekend is|zou (?:hebben|zijn)|zouden (?:hebben|zijn))\b/i;
 
-const SURPRISE_RE =
-  /\b(kleinste|oudste|grootste|langste|hoogste|diepste|enige|eerste|laatste|record|opmerkelijk|bijzonder|vreemd|merkwaardig|curieus|uniek|legende|sage|spook|spookt|heks|ramp|neergestort|verdween|verdwenen|verdronken|overstroomd|vondst|gevonden|ontdekt|geheim|smokkel|galg|beroemd|bekend om|bijnaam|ooit|nog steeds|tot op de dag van vandaag)\b/i;
+// Woordgrens die ook met letters als á, é, ü werkt (\b doet dat niet).
+const W = (alts) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${alts})(?![\\p{L}\\p{N}])`, 'iu');
+
+// "Verrassende" signaalwoorden, ook in het Engels, Spaans, Duits, Frans, Italiaans en Portugees:
+// zonder AI gebruikt de app alleen artikelen met zo'n zin, en in het buitenland zijn die vaak anderstalig.
+const SURPRISE_RE = W([
+  // nl
+  'kleinste|oudste|grootste|langste|hoogste|diepste|enige|eerste|laatste|record|opmerkelijk|bijzonder|vreemd|merkwaardig|curieus|uniek|legende|sage|spook|spookt|heks|ramp|neergestort|verdween|verdwenen|verdronken|overstroomd|vondst|gevonden|ontdekt|geheim|smokkel|galg|beroemd|bekend om|bijnaam|ooit|nog steeds|tot op de dag van vandaag',
+  // en
+  'oldest|largest|biggest|smallest|longest|tallest|highest|deepest|only|first|last|record|unusual|remarkable|unique|legend|myth|ghost|haunted|witch|disaster|crashed|vanished|disappeared|sunk|flooded|discovered|found|secret|smuggl\\w*|gallows|famous|nicknamed|once|still|to this day',
+  // es
+  'más antigu[oa]s?|más grandes?|más pequeñ[oa]s?|más alt[oa]s?|mayor|únic[oa]|primer[oa]?|últim[oa]|récord|curios[oa]|insólit[oa]|singular|leyendas?|mitos?|fantasmas?|bruja|desastre|catástrofe|riada|inundación|terremoto|naufragio|desaparecid[oa]s?|descubiert[oa]s?|hallazgo|halló|secret[oa]|contrabando|famos[oa]|conocid[oa] como|apodad[oa]|todavía|aún hoy|hasta hoy',
+  // de
+  'älteste[nrs]?|größte[nrs]?|kleinste[nrs]?|höchste[nrs]?|einzige[nrs]?|erste[nrs]?|letzte[nrs]?|rekord|merkwürdig|einzigartig|sage|legende|geist|spukt|hexe|katastrophe|verschwunden|versunken|entdeckt|geheim|schmuggel|berühmt|bis heute',
+  // fr
+  'plus ancien(?:ne)?s?|plus grand(?:e)?s?|plus petit(?:e)?s?|seul(?:e)?|premier|première|dernier|dernière|record|insolite|curieux|unique|légendes?|mythe|fantôme|hanté|sorcière|catastrophe|disparu(?:e)?s?|englouti|découvert(?:e)?s?|secret|contrebande|célèbre|surnommé|encore aujourd.hui',
+  // it / pt
+  'più antic[oa]|più grande|unic[oa]|leggenda|fantasma|disastro|scompars[oa]|scopert[oa]|famos[oa]|mais antig[oa]|maior|únic[oa]|lenda|desaparecid[oa]|descobert[oa]',
+].join('|'));
 
 export function scoreSentence(s) {
   let sc = 0;
@@ -161,7 +188,7 @@ export function scoreSentence(s) {
   if (s.length < 50) sc -= 2;
   if (s.length > 320) sc -= 2;
   if (/^(Het|De|Dit|Deze) (dorp|plaats|gemeente|stad) (telt|heeft|had) .*inwoners/i.test(s)) sc -= 3;
-  if (/\b(inwoners|postcode|oppervlakte|km²)\b/i.test(s)) sc -= 1.5;
+  if (/\b(inwoners|postcode|oppervlakte|km²|inhabitants|population|habitantes|población|einwohner|habitants|abitanti)\b/i.test(s)) sc -= 1.5;
   if (/^(Hij|Zij|Ze|Het|Dit|Deze|Daar)\b/.test(s)) sc -= 0.5; // vaak zonder context
   return sc;
 }
@@ -180,6 +207,11 @@ export function pickFactSentences(text, max = 2) {
   const next = sentences[bestIdx + 1];
   if (max > 1 && next && wordCount(chosen[0]) + wordCount(next) <= 75) chosen.push(next);
   return chosen;
+}
+
+/** Minimale zinscore om zonder AI een artikel te gebruiken. Ontspannen = na een paar mislukte pogingen. */
+export function minSentenceScore({ relaxed = false } = {}) {
+  return relaxed ? 1 : 2.5;
 }
 
 export function bestSentenceScore(text) {
@@ -317,13 +349,13 @@ export function ratingLine(r) {
 // (bv. honderden personen uit Wikidata) niet meer hoe vaak je die soort ziet.
 export const CATEGORIES = [
   // [id, label, regex op titel + beschrijving, gewicht]
-  ['legende', 'Legendes & mysteries', /\b(legende|sage|volksverhaal|spook|heks|duivel|kabouter|witte wieven|weerwolf|mysterie|raadsel|bijgeloof)/, 1],
+  ['legende', 'Legendes & mysteries', /\b(legende|sage|volksverhaal|spook|heks|duivel|kabouter|witte wieven|weerwolf|mysterie|raadsel|bijgeloof|legend|leyenda|ghost|fantasma|myth|mito|misterio|mystery)/, 1],
   ['ramp', 'Rampen & misdaad', /\b(ramp|schipbreuk|scheepswrak|wrak|neergestort|crash|explosie|ontploffing|watersnood|overstroming|dijkdoorbraak|stormvloed|brand\b|galg|gerechtsplaats|executie|moord|smokkel|roof|bende|gevangenis|tuchthuis)/, 1],
-  ['oorlog', 'Oorlog & verdediging', /\b(oorlog|verzet|onderduik|bevrijding|razzia|kamp\b|oorlogsgraf|slag bij|beleg|fort|schans|linie|bunker|kazemat|vesting|stelling|tankgracht|vliegveld|vliegbasis|kazerne)/, 1],
-  ['oudheid', 'Archeologie & oudheid', /\b(hunebed|grafheuvel|urnenveld|terp|wierde|vliedberg|motte|ringwalburg|vondst|opgraving|archeolog|romein|viking|prehistor|fossiel|mammoet|meteoriet)/, 1],
-  ['natuur', 'Natuur & landschap', /\b(natuur|reservaat|bos\b|bossen|landgoed|ven\b|veen|duin|heide|moeras|bron\b|kwelder|oerbos|boom\b|eik\b|linde\b|zwerfkei|meer\b|plas\b|rivier|beek|kreek|eiland|polder|vogel|dieren|plant)/, 1.2],
-  ['bouw', 'Gebouwen & techniek', /\b(kasteel|ruïne|burcht|molen|gemaal|sluis|vuurtoren|watertoren|tolhuis|herberg|brug|tunnel|toren|kerk|kapel|klooster|abdij|kerkhof|begraafplaats|monument|boerderij|villa|huis\b|gebouw|station|haven|dijk)/, 1.2],
-  ['plaats', 'Dorpen, straten & namen', /\b(buurtschap|gehucht|dorp|wijk|straat|plein|kern\b|woonplaats|stad\b|voormalige gemeente|plaats in)/, 0.9],
+  ['oorlog', 'Oorlog & verdediging', /\b(oorlog|verzet|onderduik|bevrijding|razzia|kamp\b|oorlogsgraf|slag bij|beleg|fort|schans|linie|bunker|kazemat|vesting|stelling|tankgracht|vliegveld|vliegbasis|kazerne|battle|batalla|guerra|war\b|siege|fortress|fortaleza|alcazaba|atalaya|watchtower|air base|base aérea)/, 1],
+  ['oudheid', 'Archeologie & oudheid', /\b(hunebed|grafheuvel|urnenveld|terp|wierde|vliedberg|motte|ringwalburg|vondst|opgraving|archeolog|arqueol|yacimiento|romein|roman\b|romano|ibér|iber|necrópolis|dolmen|cueva|cave|viking|prehistor|fossiel|fossil|mammoet|meteoriet)/, 1],
+  ['natuur', 'Natuur & landschap', /\b(natuur|reservaat|bos\b|bossen|landgoed|ven\b|veen|duin|heide|moeras|bron\b|kwelder|oerbos|boom\b|eik\b|linde\b|zwerfkei|meer\b|plas\b|rivier|beek|kreek|eiland|polder|vogel|dieren|plant|natural park|parque|reserva|sierra|mountain|monte\b|peak|pico|gorge|cañón|lagoon|laguna|wetland|humedal|river|río|rambla|spring|manantial|island|isla|beach|playa)/, 1.2],
+  ['bouw', 'Gebouwen & techniek', /\b(kasteel|ruïne|burcht|molen|gemaal|sluis|vuurtoren|watertoren|tolhuis|herberg|brug|tunnel|toren|kerk|kapel|klooster|abdij|kerkhof|begraafplaats|monument|boerderij|villa|huis\b|gebouw|station|haven|dijk|castle|castillo|tower|torre|church|iglesia|ermita|hermitage|monastery|monasterio|convento|cathedral|catedral|palace|palacio|mill|molino|noria|bridge|puente|aqueduct|acueducto|dam\b|presa|embalse|lighthouse|faro|building|edificio)/, 1.2],
+  ['plaats', 'Dorpen, straten & namen', /\b(buurtschap|gehucht|dorp|wijk|straat|plein|kern\b|woonplaats|stad\b|voormalige gemeente|plaats in|village|pedanía|municipality|municipio|town\b|pueblo|barrio|neighbourhood|neighborhood|street|calle|plaza)/, 0.9],
   ['overig', 'Overig', /(?:)/, 1],
 ];
 // Personen staan uit: geen Wikidata-personen, en Wikipedia-artikelen over mensen worden overgeslagen.
@@ -332,7 +364,7 @@ export const INCLUDE_PEOPLE = false;
 export const CATEGORY_WEIGHT = { persoon: INCLUDE_PEOPLE ? 0.8 : 0, ...Object.fromEntries(CATEGORIES.map(([id, , , w]) => [id, w])) };
 
 // Wikidata-beschrijvingen van mensen: "Nederlands kunstschilder (1850-1920)", "Duits politicus", …
-const PERSON_RE = /\(\s*(\*|geb\.?|geboren)\s*\d{3,4}\s*\)|\(\s*\d{3,4}\s*[-–]\s*\d{3,4}\s*\)|\b(schrijver|schrijfster|auteur|dichter|dichteres|kunstschilder|schilder|kunstenaar|kunstenares|beeldhouwer|fotograaf|illustrator|politicus|politica|staatsman|voetballer|wielrenner|schaatser|atleet|sporter|zanger|zangeres|musicus|componist|dirigent|acteur|actrice|regisseur|cabaretier|presentator|presentatrice|journalist|predikant|dominee|pastoor|bisschop|theoloog|filosoof|historicus|wetenschapper|natuurkundige|scheikundige|botanicus|arts|uitvinder|ondernemer|zakenman|burgemeester|militair|officier|verzetsstrijder|edelman|edelvrouw|graaf|gravin)\b/;
+const PERSON_RE = /\(\s*(\*|geb\.?|geboren)\s*\d{3,4}\s*\)|\(\s*\d{3,4}\s*[-–]\s*\d{3,4}\s*\)|\b(schrijver|schrijfster|auteur|dichter|dichteres|kunstschilder|schilder|kunstenaar|kunstenares|beeldhouwer|fotograaf|illustrator|politicus|politica|staatsman|voetballer|wielrenner|schaatser|atleet|sporter|zanger|zangeres|musicus|componist|dirigent|acteur|actrice|regisseur|cabaretier|presentator|presentatrice|journalist|predikant|dominee|pastoor|bisschop|theoloog|filosoof|historicus|wetenschapper|natuurkundige|scheikundige|botanicus|arts|uitvinder|ondernemer|zakenman|burgemeester|militair|officier|verzetsstrijder|edelman|edelvrouw|graaf|gravin|painter|writer|poet|politician|footballer|cyclist|singer|actor|actress|composer|pintor|pintora|escritor|escritora|poeta|político|política|futbolista|ciclista|cantante|actriz|compositor|maler|schriftsteller|politiker|fußballspieler|peintre|écrivain|homme politique|footballeur)\b/;
 export function isPersonArticle(c) {
   return c.kind === 'persoon' || PERSON_RE.test(String(c.description || '').toLowerCase().trim());
 }

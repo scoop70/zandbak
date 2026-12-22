@@ -6,6 +6,7 @@ import {
   weightedPick,
   pickFactSentences,
   bestSentenceScore,
+  minSentenceScore,
   templateCaption,
   categoryOf,
   isPersonArticle,
@@ -253,6 +254,9 @@ async function buildPool(gen) {
   const langs = ['nl'];
   const local = localLanguageFor(place?.cc);
   if (local && local !== 'nl') langs.push(local);
+  // In het buitenland ook altijd Engels: beter leesbaar dan bv. Spaans, en vaak meer artikelen dan nl.
+  const abroad = place?.cc && !['nl', 'be'].includes(String(place.cc).toLowerCase());
+  if (abroad) langs.push('en');
 
   // Alleen complete resultaten 3 dagen bewaren; een half resultaat (sommige cirkels mislukt) 10 minuten.
   const geo = async (lang) => {
@@ -280,7 +284,7 @@ async function buildPool(gen) {
   const noPeople = (l) => (INCLUDE_PEOPLE ? l : l.filter((c) => !isPersonArticle(c)));
   mergeIntoPool(noPeople(lists.flat()));
   // Weinig gevonden? Dan Engelstalige Wikipedia erbij (op de achtergrond, of erop wachten als er bijna niets is).
-  if (state.pool.length < 40) {
+  if (!abroad && state.pool.length < 40) {
     const enJob = geo('en')
       .then((l) => gen === state.gen && mergeIntoPool(noPeople(l)))
       .catch((e) => console.warn('Vlakbij: Engelstalige Wikipedia niet bereikbaar', e));
@@ -360,7 +364,8 @@ async function produceWeetje(gen, onStage = () => {}) {
     if (!cand) break;
     markSeen(cand.key);
     try {
-      const w = await buildWeetje(cand, onStage);
+      // Na 3 mislukte pogingen een soepelere drempel, zodat er altijd iets komt als er bronnen zijn.
+      const w = await buildWeetje(cand, onStage, { relaxed: attempt >= 3 });
       if (w) return { ...w, category: categoryOf(cand) };
       cand.failed = true;
     } catch (e) {
@@ -373,7 +378,7 @@ async function produceWeetje(gen, onStage = () => {}) {
   throw Object.assign(new Error('Geen geschikt weetje gevonden.'), { kind: 'noweetje' });
 }
 
-async function buildWeetje(cand, onStage) {
+async function buildWeetje(cand, onStage, { relaxed = false } = {}) {
   onStage('Het mooiste verhaal kiezen…', `${cand.title} · ${formatDistance(cand.distKm)}`);
   if (cand.source === 'osm') return buildHoreca(cand, onStage);
   let article;
@@ -427,7 +432,7 @@ async function buildWeetje(cand, onStage) {
   }
 
   // Zonder AI: alleen gebruiken als er echt een opvallende zin in staat.
-  if (bestSentenceScore(article.text) < 2.5 && !cand.personPlace) return null;
+  if (bestSentenceScore(article.text) < minSentenceScore({ relaxed }) && !cand.personPlace) return null;
   const sentences = pickFactSentences(article.text);
   if (!sentences.length) return null;
   const t = templateCaption({

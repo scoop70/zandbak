@@ -93,6 +93,14 @@ eerst een **categorie** en pas daarna een verhaal daarbinnen (`categoryOf` / `pi
 Alleen categorieën met nog ongeziene verhalen doen mee, en dezelfde categorie als de vorige krijgt een kwart van
 zijn kans. Uitgaanstips staan hier los van (± 1 op 4). Elke categorie komt zo op 11–15%.
 
+### In het buitenland
+Buiten Nederland en België zoekt de app in de Nederlandse, de lokale (bv. Spaanse) én de Engelse Wikipedia.
+Zonder AI gebruikt hij alleen artikelen met een "verrassende" zin; de signaalwoorden daarvoor bestaan in het
+Nederlands, Engels, Spaans, Duits, Frans, Italiaans en Portugees (*más antiguo*, *leyenda*, *oldest*, *legend*, …).
+Na 3 mislukte pogingen gaat een soepelere drempel gelden (een zin met een jaartal volstaat), zodat er altijd iets
+komt als er bronnen zijn. Let op: zonder AI blijft de brontekst in de oorspronkelijke taal; met de server en
+Claude wordt het weetje in het Nederlands geschreven.
+
 ### Personen staan uit
 Weetjes over personen komen niet voor: de Wikidata-query naar mensen die hier geboren zijn wordt niet meer
 uitgevoerd, en Wikipedia-artikelen over mensen worden overgeslagen (`isPersonArticle`: beroep in de beschrijving,
