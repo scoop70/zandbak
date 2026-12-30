@@ -86,7 +86,8 @@
       "distanceSource": "Orion B-moleculaire wolk (L1630); Gaia-extinctiestudies ~400–420 pc.",
       "description": "Het paardenhoofd is een stofwolk die zich aftekent tegen de rode gloed van IC 434. Bovenaan de Vlamnevel (NGC 2024) en de felle gordelster Alnitak (ζ Ori).",
       "photos": [
-        { "src": "images/b33-paardenkopnevel.jpg", "originalFile": "IMG_5185.jpeg", "fovDeg": 1.42, "paUpDeg": 0, "estimated": true }
+        { "src": "images/b33-paardenkopnevel.jpg", "originalFile": "IMG_5185.jpeg", "fovDeg": 1.42, "paUpDeg": 0, "estimated": true },
+        { "src": "images/b33-paardenkop-vlam.jpg", "originalFile": "IMG_2314.jpeg", "fovDeg": 2.42, "paUpDeg": 342, "centerPx": [1245, 844], "note": "Paardenkop met de Vlamnevel (NGC 2024), Alnitak (ζ Ori) en σ Orionis. Opgelost uit Alnitak en σ Ori: 3,38″/px, bovenrand PA 342°; de berekende plek van de Paardenkop valt binnen enkele pixels op de foto." }
       ]
     },
     {
