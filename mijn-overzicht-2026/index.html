@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Fotowaaier</title>
+<meta name="claude:search" content="Photo gallery to Instagram video maker, in Dutch. Upload photos, see them as a fan of instant-film cards on a tartan, linen, wood or velvet background, set timing and transitions, play the preview and export an H.264 MP4 for Reels, Stories or feed. All processing happens in the browser. Also known as a polaroid reel or slideshow maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Maak van je foto's een waaier van instantfoto's en download hem als MP4 voor Instagram. Alles blijft op je eigen apparaat.">
+<meta name="theme-color" content="#2b0c10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236d1720'/%3E%3Cg stroke='%236d1720'%3E%3Crect x='10' y='7' width='12' height='18' rx='1.5' fill='%23cbbfae' transform='rotate(-22 16 30)'/%3E%3Crect x='10' y='7' width='12' height='18' rx='1.5' fill='%23cbbfae' transform='rotate(22 16 30)'/%3E%3Crect x='10' y='5' width='12' height='19' rx='1.5' fill='%23f6f1e7'/%3E%3C/g%3E%3Crect x='12' y='7.5' width='8' height='10' fill='%23d9767a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Fotowaaier</h1>
+  <nav aria-label="Stappen">
+    <button data-step="fotos" id="tab-fotos">Foto's <b id="count" aria-label="aantal foto's"></b></button>
+    <button data-step="stijl" id="tab-stijl">Presentatie</button>
+    <button data-step="video" id="tab-video">Video</button>
+  </nav>
+</header>
+
+<main>
+  <section class="viewer" aria-label="Galerij">
+    <div id="area" tabindex="0" role="group" aria-roledescription="fotogalerij" aria-label="Fotowaaier. Blader met de pijltjestoetsen of veeg.">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <div id="world"></div>
+      <div id="frame" aria-hidden="true"><canvas id="over"></canvas></div>
+    </div>
+    <div class="transport">
+      <button id="play" class="round" aria-label="Afspelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button id="prev" class="ghost" aria-label="Vorige foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" class="line"/></svg></button>
+      <div class="middle">
+        <div id="dots" role="group" aria-label="Ga naar foto"></div>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Positie in de video">
+      </div>
+      <button id="next" class="ghost" aria-label="Volgende foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" class="line"/></svg></button>
+      <output id="clock"></output>
+    </div>
+  </section>
+
+  <aside>
+    <section id="p-fotos" aria-labelledby="tab-fotos">
+      <h2>Kies je foto's</h2>
+      <div id="drop">
+        <button id="pick" class="primary">Foto's toevoegen</button>
+        <p>of sleep ze ergens op dit scherm. JPG, PNG of HEIC.</p>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif" multiple hidden>
+      </div>
+      <p id="sampleNote" class="hint" hidden>Je ziet nu voorbeeldfoto's. Ze verdwijnen zodra je eigen foto's toevoegt.</p>
+      <div id="importing" hidden><p id="importText" role="status"></p><progress id="importBar" max="1" value="0"></progress></div>
+      <p class="hint" id="sortHint">Versleep om de volgorde te wijzigen. Op je telefoon: houd een foto even vast.</p>
+      <ol id="grid" aria-label="Volgorde van je foto's"></ol>
+      <div id="edit" hidden>
+        <label for="caption">Bijschrift bij foto <span id="editNr"></span></label>
+        <input id="caption" type="text" maxlength="40" placeholder="Bijvoorbeeld 15 sept" autocomplete="off">
+        <div id="focusRow"><label for="focus">Uitsnede verschuiven</label><input id="focus" type="range" min="0" max="100"></div>
+        <div class="row">
+          <button id="mvL">Naar voren</button><button id="mvR">Naar achteren</button>
+          <button id="first">Maak openingsfoto</button><button id="del">Verwijder</button>
+        </div>
+      </div>
+      <button id="clear" class="text">Alle foto's wissen</button>
+      <p class="hint">Je foto's blijven op dit apparaat. Er wordt niets naar een server gestuurd.</p>
+      <button class="primary go" data-step="stijl">Verder naar presentatie</button>
+    </section>
+
+    <section id="p-stijl" aria-labelledby="tab-stijl" hidden>
+      <h2>Stel de presentatie in</h2>
+      <fieldset><legend>Achtergrond</legend><div id="bgs" class="swatches"></div>
+        <label id="colorRow" for="color">Kies een kleur <input id="color" type="color"></label></fieldset>
+      <fieldset><legend>Overgang</legend><div id="transitions" class="seg"></div></fieldset>
+      <div class="slider"><label for="hold">Tijd per foto</label><output id="holdOut"></output><input id="hold" type="range" min="0.5" max="6" step="0.1"></div>
+      <div class="slider"><label for="speed">Animatiesnelheid</label><output id="speedOut"></output><input id="speed" type="range" min="0.5" max="2" step="0.05"></div>
+      <fieldset><legend>Foto in de kaart</legend><div id="fits" class="seg"></div></fieldset>
+      <fieldset class="toggles"><legend>Details</legend>
+        <label><input type="checkbox" id="border"> Polaroidrand</label>
+        <label><input type="checkbox" id="shadow"> Schaduw onder de kaarten</label>
+        <label><input type="checkbox" id="captions"> Bijschriften op de kaarten</label>
+        <label><input type="checkbox" id="dotsOn"> Voortgangsdots in de video</label>
+        <label><input type="checkbox" id="blur"> Bewegingsonscherpte in de video</label>
+      </fieldset>
+      <label class="field" for="title">Tekst in beeld (optioneel)</label>
+      <textarea id="title" rows="2" maxlength="90" placeholder="Bijvoorbeeld: ons jaar in foto's"></textarea>
+      <button id="reset" class="text">Standaardinstellingen terugzetten</button>
+      <button class="primary go" data-step="video">Verder naar video</button>
+    </section>
+
+    <section id="p-video" aria-labelledby="tab-video" hidden>
+      <h2>Maak de video</h2>
+      <fieldset><legend>Formaat</legend><div id="formats" class="formats"></div></fieldset>
+      <p id="spec"></p><p id="tip" class="hint"></p>
+      <button id="preview">Bekijk de hele presentatie</button>
+      <button id="make" class="primary">Maak mijn video</button>
+      <div id="rendering" hidden>
+        <p><strong id="pct">0%</strong> <span id="status" role="status"></span></p>
+        <progress id="bar" max="1" value="0" aria-label="Voortgang van de video"></progress>
+        <p class="hint" id="eta">Houd dit venster open.</p>
+        <button id="cancel">Annuleren</button>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div id="result" hidden>
+        <h3>Je video is klaar</h3>
+        <p id="stale" class="hint" hidden>Je hebt hierna nog iets gewijzigd. Maak de video opnieuw om dat mee te nemen.</p>
+        <video id="movie" controls playsinline loop muted></video>
+        <p id="info"></p>
+        <a id="save" class="button primary" download>Download MP4</a>
+        <button id="share" hidden>Delen of bewaren in Foto's</button>
+        <p class="hint">De video heeft geen geluid. Muziek voeg je toe in Instagram zelf.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+<div id="veil" hidden><p>Laat los om toe te voegen</p></div>
+<div id="toast" role="status"><span></span><button hidden>Ongedaan maken</button></div>
+<script src="js/engine.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
